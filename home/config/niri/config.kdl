@@ -45,6 +45,18 @@ layout {
     }
 }
 
+// Fixed workspaces 1-9 like before: niri deletes empty unnamed workspaces the moment you
+// leave them, so Super+N would do nothing without a window there. Named ones persist.
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
 prefer-no-csd
 hotkey-overlay {
     skip-at-startup
