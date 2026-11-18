@@ -476,10 +476,15 @@ in where it has none."
 ;; its own background so the whole tab fills.
 (defun my/fix-tab-line-highlight (&rest _)
   (when (and (facep 'tab-line-highlight) (fboundp 'modus-themes-get-color-value))
-    (let ((bg (modus-themes-get-color-value 'bg-hover))
+    (let ((bg (ignore-errors (modus-themes-get-color-value 'bg-hover)))
           (w (or (plist-get (bound-and-true-p spacious-padding-widths) :tab-width) 4)))
-      (set-face-attribute 'tab-line-highlight nil
-                           :box `(:line-width ,w :color ,bg :style nil)))))
+      ;; Runs from `after-make-frame-functions': an error here aborts frame
+      ;; creation (the popup frames then never appear), and the palette can
+      ;; still be `unspecified' that early.
+      (when (and (stringp bg) (not (string-prefix-p "unspecified" bg)))
+        (ignore-errors
+          (set-face-attribute 'tab-line-highlight nil
+                              :box `(:line-width ,w :color ,bg :style nil)))))))
 (with-eval-after-load 'tab-line (my/fix-tab-line-highlight))
 (dolist (hook '(enable-theme-functions after-make-frame-functions))
   (add-hook hook #'my/fix-tab-line-highlight))
