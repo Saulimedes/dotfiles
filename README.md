@@ -8,7 +8,7 @@ flake.nix            hosts, templates, lib.mkProjectShell, apps
 hosts/<name>/        machine specifics (hardware, disko, which modules)
 modules/*.nix        NixOS modules: base, desktop (niri), laptop, podman, vpn, ...
 home/                Home Manager: shell, desktop (systemd user units), emacs, projects
-home/config/         plain config files, linked into ~/.config (fish, kitty, niri, waybar, nvim ...)
+home/config/         plain config files, linked into ~/.config (fish, kitty, niri, quickshell, nvim ...)
 home/emacs/          Emacs Lisp config, symlinked in place so edits need no rebuild
 home/bin/            scripts linked to ~/.local/bin
 theme/               theme definitions + the `theme` switcher
@@ -29,7 +29,7 @@ nix flake update                               # bump inputs
 Edit files under `home/emacs/` and `home/config/nvim/` directly. Everything else needs a rebuild.
 ## Themes
 
-`theme` switches GTK (theme, icons, libadwaita color-scheme), Emacs, waybar, mako, kitty,
+`theme` switches GTK (theme, icons, libadwaita color-scheme), Emacs, the bar, mako, kitty,
 ghostty, hyprlock, btop and the niri borders and background together, live, without a rebuild:
 
 ```sh
@@ -79,7 +79,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    ./install.sh notipa1 /dev/nvme0n1
    ```
 5. Reboot, log in (tuigreet runs `niri-session`, which exports the environment to systemd and starts
-   `graphical-session.target`), which brings up waybar, mako, swaybg, hypridle, the polkit agent,
+   `graphical-session.target`), which brings up the quickshell bar, mako, swaybg, hypridle, the polkit agent,
    wl-clip-persist and the Emacs daemon.
 6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
    ```sh
@@ -123,7 +123,7 @@ theme set tokyo-night          # pick a theme (applied at every activation as we
 Check that the session came up:
 
 ```sh
-systemctl --user status graphical-session.target niri waybar mako swaybg hypridle emacs
+systemctl --user status graphical-session.target niri quickshell mako swaybg hypridle emacs
 journalctl --user -u emacs -b  # when the Emacs popups (Super+Space launcher, Super+Tab windows) misbehave
 emacs-popup launcher           # run from a terminal inside niri to see errors
 ```

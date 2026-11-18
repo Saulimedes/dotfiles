@@ -97,7 +97,7 @@
     hyprlock
     hypridle
     xwayland-satellite # niri starts it on demand for X11 apps
-    waybar
+    quickshell
     mako
     wl-clipboard
     wl-clip-persist

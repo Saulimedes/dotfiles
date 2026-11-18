@@ -32,7 +32,7 @@ in
     "niri/config.kdl".source = ./config/niri/config.kdl;
     # only hypridle + hyprlock remain of the Hypr tools: they work on any compositor
     "hypr" = rec' ./config/hypr;
-    "waybar" = rec' ./config/waybar;
+    "quickshell/bar" = rec' ./config/quickshell/bar;
     # colors come from the theme: include= is re-read by `makoctl reload`
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
@@ -48,8 +48,8 @@ in
   };
 
   systemd.user.services = {
-    waybar = graphicalUnit "Waybar" "${pkgs.waybar}/bin/waybar" {
-      Service.ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
+    # bar; colors live-reload from ~/.config/theme/quickshell.json (written by `theme`)
+    quickshell = graphicalUnit "Quickshell bar" "${pkgs.quickshell}/bin/quickshell -c bar" {
       Service.Restart = "always";
     };
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {
