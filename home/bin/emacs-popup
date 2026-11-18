@@ -4,7 +4,9 @@
 kind=${1:-}
 
 case $kind in
-  launcher|windows|power|capture) expr="(my/popup-$kind)" ;;
+  # the daemon has no display of its own; hand it the compositor's current one
+  launcher|windows|power|capture)
+    expr="(progn (setenv \"WAYLAND_DISPLAY\" \"${WAYLAND_DISPLAY:-wayland-1}\") (my/popup-$kind))" ;;
   frame)    exec emacsclient --no-wait --create-frame ;;
   dired)    exec emacsclient --no-wait --create-frame --eval '(my/popup-dired)' ;;
   vterm)    exec emacsclient --no-wait --create-frame --eval '(vterm (generate-new-buffer-name "*vterm*"))' ;;
