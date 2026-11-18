@@ -46,7 +46,7 @@ Variants {
                 AppName {}
                 Workspaces {}
 
-                Item { Layout.fillWidth: true }
+                Taskbar {}
 
                 Tray {}
                 KbLayout {}
