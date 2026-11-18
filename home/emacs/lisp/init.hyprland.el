@@ -177,12 +177,19 @@ from the compositor or died in an error, are found and removed."
     (dolist (old (frame-list))
       (when (frame-parameter old 'my/popup)
         (ignore-errors (delete-frame old t))))
-    (let ((frame (make-frame `((name . ,(format "emacs-%s" kind))
-                               (title . ,(format "emacs-%s" kind))
-                               (my/popup . t)
-                               (width . ,width)
-                               (height . ,height)
-                               ,@(when mini '((minibuffer . only)))))))
+    (let* ((params `((name . ,(format "emacs-%s" kind))
+                     (title . ,(format "emacs-%s" kind))
+                     (my/popup . t)
+                     (width . ,width)
+                     (height . ,height)
+                     ,@(when mini '((minibuffer . only)))))
+           ;; A daemon only has its initial terminal frame, so a plain
+           ;; `make-frame' would try a tty ("Unknown terminal type"): name the
+           ;; Wayland display. `emacs-popup' passes the compositor's own.
+           (display (getenv "WAYLAND_DISPLAY"))
+           (frame (if display
+                      (make-frame-on-display display params)
+                    (make-frame params))))
       (select-frame-set-input-focus frame)
       ;; pgtk minibuffer-only frames: the width takes, but the initial pixel
       ;; height doesn't, falling back to default-frame-alist's height. An
