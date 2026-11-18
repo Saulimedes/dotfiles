@@ -4,6 +4,7 @@
 (require 'seq)
 (require 'subr-x)
 (require 'xdg)
+(require 'cl-lib)
 
 (defun my/hypr--instance ()
   "Directory of the newest live Hyprland instance in $XDG_RUNTIME_DIR/hypr, or nil."
@@ -156,39 +157,69 @@
   (when (executable-find "notify-send")
     (call-process "notify-send" nil 0 nil "Emacs popup" message)))
 
-(defmacro my/popup--with-frame (&rest body)
-  "Run BODY, then delete the frame that was selected when it started."
-  (declare (indent 0))
+(defconst my/popup-specs
+  '(("launcher" 90 14 t)
+    ("windows" 110 14 t)
+    ("power" 50 8 t)
+    ("capture" 100 28 nil))
+  "Popup kinds: (KIND WIDTH HEIGHT MINIBUFFER-ONLY).
+The frame is named emacs-KIND, which the Hyprland window rules match on.")
+
+(defun my/popup--make-frame (kind)
+  "Create and focus the popup frame for KIND, after deleting stale ones.
+The frame is made here, not by `emacsclient -c': with `--eval' the new frame is
+not reliably the selected one (a daemon with other frames, compositor focus
+arriving late), so the prompt ended up in the wrong frame and the popup stayed
+behind as a window nothing could close. Tagged with `my/popup' (like
+Protesilaos' popup frames) so leftovers from an earlier popup, which was closed
+from the compositor or died in an error, are found and removed."
+  (pcase-let ((`(,_ ,width ,height ,mini) (assoc kind my/popup-specs)))
+    (dolist (old (frame-list))
+      (when (frame-parameter old 'my/popup)
+        (ignore-errors (delete-frame old t))))
+    (let ((frame (make-frame `((name . ,(format "emacs-%s" kind))
+                               (title . ,(format "emacs-%s" kind))
+                               (my/popup . t)
+                               (width . ,width)
+                               (height . ,height)
+                               ,@(when mini '((minibuffer . only)))))))
+      (select-frame-set-input-focus frame)
+      ;; pgtk minibuffer-only frames: the width takes, but the initial pixel
+      ;; height doesn't, falling back to default-frame-alist's height. An
+      ;; explicit resize right after creation makes GTK apply the char height.
+      (set-frame-size frame width height)
+      frame)))
+
+(defmacro my/popup--with-frame (kind &rest body)
+  "Run BODY in a fresh popup frame for KIND and delete the frame afterwards.
+C-g and errors end up here too, so the frame never outlives its prompt."
+  (declare (indent 1))
   (let ((frame (make-symbol "frame")))
-    `(let ((,frame (selected-frame)))
-       ;; pgtk minibuffer-only frames: the width from --frame-parameters
-       ;; takes, but the initial pixel height doesn't, falling back to
-       ;; default-frame-alist's height. An explicit resize right after
-       ;; creation forces GTK to actually apply the requested char height.
-       (set-frame-size ,frame (frame-width ,frame) (frame-height ,frame))
+    `(let ((,frame (my/popup--make-frame ,kind)))
        (unwind-protect
-           (condition-case err
-               (progn ,@body)
-             (quit nil)
-             (error (my/popup--notify (error-message-string err))))
-         (when (and (frame-live-p ,frame) (cdr (frame-list)))
-           (delete-frame ,frame))))))
+           (with-selected-frame ,frame
+             (condition-case err
+                 (progn ,@body)
+               ((quit user-error) nil)
+               (error (my/popup--notify (error-message-string err)))))
+         (when (frame-live-p ,frame)
+           (ignore-errors (delete-frame ,frame t)))))))
 
 (defun my/popup-launcher ()
   "Pick an application and start it."
-  (my/popup--with-frame
+  (my/popup--with-frame "launcher"
     (let* ((entries (my/launcher--entries))
            (choice (my/hypr--completing-read-ordered "Run: " (mapcar #'car entries))))
       (my/launcher--launch (cdr (assoc choice entries))))))
 
 (defun my/popup-windows ()
   "Focus a Hyprland window."
-  (my/popup--with-frame
+  (my/popup--with-frame "windows"
     (my/hypr-switch-window)))
 
 (defun my/popup-power ()
   "Lock, log out, suspend, reboot or power off."
-  (my/popup--with-frame
+  (my/popup--with-frame "power"
     (pcase (completing-read "Power: " '("lock" "logout" "suspend" "reboot" "poweroff") nil t)
       ("lock"     (call-process "loginctl" nil 0 nil "lock-session"))
       ("suspend"  (call-process "systemctl" nil 0 nil "suspend"))
@@ -202,15 +233,26 @@
 (defun my/popup-capture ()
   "Run `org-capture' in the popup frame and close it when finished."
   (require 'org-capture)
-  (let ((frame (selected-frame)))
+  (let ((frame (my/popup--make-frame "capture")))
     (letrec ((cleanup (lambda ()
                         (remove-hook 'org-capture-after-finalize-hook cleanup)
-                        (when (and (frame-live-p frame) (cdr (frame-list)))
-                          (delete-frame frame)))))
+                        (when (frame-live-p frame)
+                          (ignore-errors (delete-frame frame t))))))
       (add-hook 'org-capture-after-finalize-hook cleanup)
-      (condition-case nil
-          (progn (org-capture) (delete-other-windows))
-        (quit (funcall cleanup))))))
+      (condition-case err
+          (with-selected-frame frame
+            ;; org-mks (template menu) rejects ESC as an invalid key and only
+            ;; C-g aborts; here ESC should close the popup like everywhere else.
+            (cl-letf* ((read (symbol-function 'read-char-exclusive))
+                       ((symbol-function 'read-char-exclusive)
+                        (lambda (&rest args)
+                          (let ((char (apply read args)))
+                            (if (eq char ?\e) (user-error "Abort") char)))))
+              (org-capture))
+            (delete-other-windows))
+        ((quit user-error) (funcall cleanup))
+        (error (funcall cleanup)
+               (my/popup--notify (error-message-string err)))))))
 
 (defun my/popup-dired ()
   "Open ~ in dirvish, or dired if dirvish is not loaded."
