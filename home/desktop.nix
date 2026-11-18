@@ -7,6 +7,28 @@ let
   };
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
 
+  # Windows float by default. The `open-floating` window rule covers most apps, but
+  # some (kitty) open tiled anyway, so every new window is also floated from the
+  # event stream. Each id is handled once: a window tiled on purpose stays tiled.
+  autofloat = pkgs.writeShellApplication {
+    name = "niri-autofloat";
+    runtimeInputs = [ pkgs.niri pkgs.jq ];
+    text = ''
+      declare -A seen
+      niri msg --json event-stream \
+        | jq --unbuffered -r '
+            (.WindowsChanged.windows[]? | "seen \(.id)"),
+            (.WindowOpenedOrChanged.window // empty | "win \(.id) \(.is_floating)")' \
+        | while read -r kind id floating; do
+            [[ -v "seen[$id]" ]] && continue
+            seen[$id]=1
+            if [ "$kind" = win ] && [ "$floating" = false ]; then
+              niri msg action move-window-to-floating --id "$id"
+            fi
+          done
+    '';
+  };
+
   # A unit that lives and dies with the graphical session.
   graphicalUnit =
     description: exec: extra:
@@ -57,6 +79,9 @@ in
     };
     # wallpaper generated per theme; `theme` try-restarts this unit to swap it
     swaybg = graphicalUnit "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i %h/.config/theme/current/wallpaper.png" {
+      Service.Restart = "always";
+    };
+    autofloat = graphicalUnit "Float new niri windows" "${autofloat}/bin/niri-autofloat" {
       Service.Restart = "always";
     };
     hypridle = graphicalUnit "Hypridle" "${pkgs.hypridle}/bin/hypridle" { };

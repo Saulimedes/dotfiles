@@ -77,6 +77,12 @@ layer-rule {
     place-within-backdrop true
 }
 
+// Windows float by default (stacking, like a classic desktop); Mod+Shift+F tiles one.
+// Rules below this one can still override it.
+window-rule {
+    open-floating true
+}
+
 // Emacs popups (emacs-popup, init.niri.el): the frame name is the window title
 window-rule {
     match title="^emacs-(launcher|windows|power|clipboard)$"

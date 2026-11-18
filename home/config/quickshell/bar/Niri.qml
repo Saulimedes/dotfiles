@@ -16,6 +16,11 @@ Singleton {
     readonly property var shownWorkspaces: workspaces
         .filter(w => w.is_focused || w.is_active || windows.some(x => x.workspace_id === w.id))
         .sort((a, b) => a.idx - b.idx)
+    // our own Emacs popups are not taskbar material
+    readonly property var taskWindows: windows
+        .filter(w => !/^emacs-(launcher|windows|power|clipboard|capture)$/.test(w.title || ""))
+        .sort((a, b) => a.id - b.id)
+    readonly property var currentWorkspace: workspaces.find(w => w.is_focused) || null
     readonly property var focused: windows.find(w => w.is_focused) || null
     // "org.gnome.Nautilus" -> "Nautilus", the way a macOS menu bar names the app
     readonly property string appName: {
