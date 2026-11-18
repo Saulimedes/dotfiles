@@ -1,0 +1,59 @@
+{ config, lib, pkgs, dotfilesDir, ... }:
+let
+  theme = import ../theme { inherit pkgs lib; };
+in
+{
+  imports = [
+    ./shell.nix
+    ./desktop.nix
+    ./emacs.nix
+    ./projects.nix
+  ];
+
+  _module.args = { inherit theme; };
+
+  home.username = "becker";
+  home.homeDirectory = "/home/becker";
+  home.stateVersion = "26.05";
+
+  home.pointerCursor = {
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Classic";
+    size = 20;
+    x11.enable = true;
+    # gtk.enable stays off: the `theme` script owns gtk-{3,4}.0/settings.ini
+  };
+
+  home.packages = [ theme.script ] ++ theme.packages;
+
+  # fonts the repo cannot ship (BerkeleyMono, private repo) are picked up from here
+  fonts.fontconfig.enable = true;
+
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+    desktop = "${config.home.homeDirectory}/Desktop";
+    download = "${config.home.homeDirectory}/Downloads";
+    documents = "${config.home.homeDirectory}/Documents";
+    music = "${config.home.homeDirectory}/Music";
+    pictures = "${config.home.homeDirectory}/Pictures";
+    videos = "${config.home.homeDirectory}/Videos";
+    templates = "${config.home.homeDirectory}/Templates";
+    publicShare = "${config.home.homeDirectory}/Public";
+    extraConfig.XDG_PROJECTS_DIR = "${config.home.homeDirectory}/Projects";
+  };
+
+  # (re)point ~/.config/theme/current at this generation's store paths
+  home.activation.theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${theme.script}/bin/theme apply || true
+  '';
+
+  # BerkeleyMono etc.: best effort, needs the SSH key; never fails activation
+  home.activation.privateFonts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -d "$HOME/.local/share/fonts/.git" ]; then
+      GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
+        ${pkgs.git}/bin/git clone --depth 1 git@github.com:Saulimedes/fonts.git "$HOME/.local/share/fonts" \
+        >/dev/null 2>&1 || echo "fonts: private repo not cloned (no SSH access); falling back to JetBrainsMono"
+    fi
+  '';
+}
