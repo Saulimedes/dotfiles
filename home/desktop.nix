@@ -1,4 +1,4 @@
-# Hyprland session: configs plus every long-running piece as a systemd user unit.
+# niri session: configs plus every long-running piece as a systemd user unit.
 { config, lib, pkgs, dotfilesDir, ... }:
 let
   rec' = source: {
@@ -28,6 +28,9 @@ let
 in
 {
   xdg.configFile = {
+    # theme.kdl (border colors, background) sits next to it, written by `theme`
+    "niri/config.kdl".source = ./config/niri/config.kdl;
+    # only hypridle + hyprlock remain of the Hypr tools: they work on any compositor
     "hypr" = rec' ./config/hypr;
     "waybar" = rec' ./config/waybar;
     # colors come from the theme: include= is re-read by `makoctl reload`
@@ -44,17 +47,6 @@ in
     '';
   };
 
-  # Hyprland (hyprland.lua) imports its environment into systemd and starts
-  # this target; it is what graphical-session.target hangs off.
-  systemd.user.targets.hyprland-session = {
-    Unit = {
-      Description = "Hyprland compositor session";
-      BindsTo = [ "graphical-session.target" ];
-      Wants = [ "graphical-session-pre.target" ];
-      After = [ "graphical-session-pre.target" ];
-    };
-  };
-
   systemd.user.services = {
     waybar = graphicalUnit "Waybar" "${pkgs.waybar}/bin/waybar" {
       Service.ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
@@ -69,7 +61,7 @@ in
     };
     hypridle = graphicalUnit "Hypridle" "${pkgs.hypridle}/bin/hypridle" { };
     wl-clip-persist = graphicalUnit "Keep clipboard after the source exits" "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular" { };
-    hyprpolkitagent = graphicalUnit "Hyprland polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
+    hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
   };
 
   programs.brave = {

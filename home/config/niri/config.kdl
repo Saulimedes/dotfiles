@@ -1,0 +1,185 @@
+// niri: scrollable-tiling Wayland compositor. KDL v1: blocks need newlines or `;`.
+//
+// Colors and the background come from `theme` (~/.config/niri/theme.kdl is a real
+// file the script rewrites; niri reloads on change). Everything else is static.
+
+input {
+    keyboard {
+        // ~/.config/xkb/symbols: us-semi (";" is a dead diaeresis key), us-de (direct ä ö ü ß); Alt+Shift toggles
+        xkb {
+            layout "us-semi,us-de"
+            options "ctrl:nocaps,grp:alt_shift_toggle"
+        }
+        repeat-delay 250
+        repeat-rate 40
+    }
+    touchpad {
+        tap
+        dwt
+    }
+    focus-follows-mouse
+}
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 20
+    hide-when-typing
+}
+
+layout {
+    gaps 6
+    center-focused-column "never"
+    default-column-width {
+        proportion 0.5
+    }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    focus-ring {
+        off
+    }
+    border {
+        width 2
+    }
+}
+
+prefer-no-csd
+hotkey-overlay {
+    skip-at-startup
+}
+animations {
+    off
+}
+
+screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png"
+
+// Everything long-running is a systemd user unit (home/desktop.nix): niri's own
+// session integration imports the environment and starts graphical-session.target.
+spawn-at-startup "theme" "apply"
+
+// swaybg (wallpaper unit) stays visible behind the overview
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+// Emacs popups (emacs-popup, init.niri.el): the frame name is the window title
+window-rule {
+    match title="^emacs-(launcher|windows|power)$"
+    open-floating true
+    default-column-width {
+        fixed 640
+    }
+    default-window-height {
+        fixed 300
+    }
+}
+window-rule {
+    match title="^emacs-capture$"
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^(nm-connection-editor|\.blueman-manager-wrapped|org\.pulseaudio\.pavucontrol)$"#
+    open-floating true
+}
+window-rule {
+    match title="^(Open File|Save File|Save As|Open Folder|File Operation Progress)$"
+    open-floating true
+}
+
+binds {
+    // Emacs as launcher / window switcher / capture / power menu
+    Mod+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
+    Mod+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
+    Mod+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
+    Mod+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
+    Mod+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
+    Mod+Shift+E { spawn-sh "$HOME/.local/bin/emacs-popup dired"; }
+    Mod+Shift+Return { spawn-sh "$HOME/.local/bin/emacs-popup vterm"; }
+
+    Mod+Return { spawn "kitty"; }
+    Mod+B { spawn "brave-origin"; }
+    Mod+Escape { spawn "loginctl" "lock-session"; }
+
+    // theming: `theme` switches GTK, icons, Emacs, waybar, mako, kitty, borders together
+    Mod+Shift+T { spawn "theme" "next"; }
+    Mod+Alt+T { spawn "theme" "toggle"; }
+
+    Mod+Q { close-window; }
+    Mod+F { fullscreen-window; }
+    Mod+M { maximize-column; }
+    Mod+Shift+F { toggle-window-floating; }
+    Mod+Alt+F { switch-focus-between-floating-and-tiling; }
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+O { toggle-overview; }
+
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down { focus-window-down; }
+    Mod+Up { focus-window-up; }
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+
+    // columns: width presets, resize, stack windows into a column and back out
+    Mod+R { switch-preset-column-width; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+
+    // niri's built-in screenshot UI (saved + copied)
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "-e4" "-n2" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "-e4" "-n2" "set" "5%-"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+}
+
+// theme.kdl (generated by `theme`): border colors and the background color
+include "theme.kdl"

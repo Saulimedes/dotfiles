@@ -1,7 +1,7 @@
 # Runtime-switchable themes.
 #
 # Every theme is generated at build time into one directory in the store
-# (colors for waybar, mako, kitty, ghostty, hyprland, hyprlock, btop, Emacs, GTK
+# (colors for waybar, mako, kitty, ghostty, niri, hyprlock, btop, Emacs, GTK
 # settings ...). `theme set <name>` re-points ~/.config/theme/current at it and
 # tells every running program to reload, so switching needs no rebuild.
 { pkgs, lib }:
@@ -270,10 +270,16 @@ let
       $accent = ${rgba blue "ff"}
       EOF
 
-      # consumed by the `theme` script over the Hyprland socket
-      echo -n ${noHash blue} > $out/hypr-active
-      echo -n ${noHash muted} > $out/hypr-inactive
-      echo -n ${noHash bg} > $out/hypr-bg
+      # niri: included by ~/.config/niri/config.kdl, copied there by `theme`
+      cat > $out/niri.kdl <<'EOF'
+      layout {
+          background-color "${bg}"
+          border {
+              active-color "${blue}"
+              inactive-color "${muted}"
+          }
+      }
+      EOF
 
       # desktop background: a quiet radial gradient in the theme's own colors,
       # shown by the swaybg user unit (the compositor color is only the fallback)
@@ -310,7 +316,6 @@ let
       gnugrep
       procps
       dconf
-      socat
       mako
       libnotify
     ];
@@ -360,18 +365,11 @@ let
         makoctl reload 2>/dev/null || true
         systemctl --user try-restart swaybg.service 2>/dev/null || true
 
-        # Hyprland: hyprctl keyword can't set options under the Lua config
-        # parser, so eval a hl.config() call through the IPC socket.
-        runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-        sig=''${HYPRLAND_INSTANCE_SIGNATURE:-}
-        if [ -z "$sig" ] && [ -d "$runtime/hypr" ]; then
-          sig=$(find "$runtime/hypr" -mindepth 1 -maxdepth 1 -printf '%f\n' | head -1)
-        fi
-        sock="$runtime/hypr/$sig/.socket.sock"
-        if [ -S "$sock" ]; then
-          printf '%s' "dispatch hl.config({general = {[\"col.active_border\"] = \"rgba($(cat "$dir/hypr-active")ff)\", [\"col.inactive_border\"] = \"rgba($(cat "$dir/hypr-inactive")aa)\"}, misc = {background_color = 0xff$(cat "$dir/hypr-bg")}})" \
-            | socat - UNIX-CONNECT:"$sock" >/dev/null 2>&1 || true
-        fi
+        # niri reloads its config (and includes) when the file changes: a real,
+        # freshly written file, since store files all carry the same mtime
+        mkdir -p "$cfg/niri"
+        cp --no-preserve=mode "$dir/niri.kdl" "$cfg/niri/theme.kdl.new"
+        mv -f "$cfg/niri/theme.kdl.new" "$cfg/niri/theme.kdl"
 
         # Emacs daemon: reload the palette live
         if command -v emacsclient >/dev/null; then
