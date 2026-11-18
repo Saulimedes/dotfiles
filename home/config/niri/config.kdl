@@ -79,7 +79,7 @@ layer-rule {
 
 // Emacs popups (emacs-popup, init.niri.el): the frame name is the window title
 window-rule {
-    match title="^emacs-(launcher|windows|power)$"
+    match title="^emacs-(launcher|windows|power|clipboard)$"
     open-floating true
     default-column-width {
         fixed 640
@@ -107,6 +107,7 @@ binds {
     Mod+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
     Mod+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
     Mod+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
+    Mod+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
     Mod+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
     Mod+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
     Mod+Shift+E { spawn-sh "$HOME/.local/bin/emacs-popup dired"; }

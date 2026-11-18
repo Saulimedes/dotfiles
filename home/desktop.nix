@@ -62,6 +62,8 @@ in
     hypridle = graphicalUnit "Hypridle" "${pkgs.hypridle}/bin/hypridle" { };
     wl-clip-persist = graphicalUnit "Keep clipboard after the source exits" "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular" { };
     hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
+    # history of everything copied (text); Emacs reads it back, see init.clipboard.el
+    cliphist = graphicalUnit "Clipboard history" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist -max-items 500 store" { };
   };
 
   programs.brave = {

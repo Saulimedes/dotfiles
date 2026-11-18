@@ -43,7 +43,7 @@
   (apply #'my/niri--call "action" action args))
 
 (defconst my/niri--popup-title-regexp
-  "\\`emacs-\\(launcher\\|windows\\|capture\\|power\\)\\'")
+  "\\`emacs-\\(launcher\\|windows\\|capture\\|power\\|clipboard\\)\\'")
 
 (defun my/niri--focus-time (window)
   (let ((ts (alist-get 'focus_timestamp window)))
@@ -150,6 +150,7 @@
 (defconst my/popup-specs
   '(("launcher" 90 14 t)
     ("windows" 110 14 t)
+    ("clipboard" 110 14 t)
     ("power" 50 8 t)
     ("capture" 100 28 nil))
   "Popup kinds: (KIND WIDTH HEIGHT MINIBUFFER-ONLY).
@@ -215,6 +216,15 @@ C-g and errors end up here too, so the frame never outlives its prompt."
   "Focus a niri window."
   (my/popup--with-frame "windows"
     (my/niri-switch-window)))
+
+(defun my/popup-clipboard ()
+  "Pick from the clipboard history and make it the current clipboard."
+  (my/popup--with-frame "clipboard"
+    (let ((text (my/clipboard-read)))
+      ;; kill ring without touching the clipboard: wl-copy sets that, and keeps it
+      ;; alive after this frame is gone
+      (let ((select-enable-clipboard nil)) (kill-new text))
+      (call-process-region text nil "wl-copy" nil 0 nil))))
 
 (defun my/popup-power ()
   "Lock, log out, suspend, reboot or power off."
