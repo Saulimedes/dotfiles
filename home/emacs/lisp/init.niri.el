@@ -197,7 +197,9 @@ C-g and errors end up here too, so the frame never outlives its prompt."
            (with-selected-frame ,frame
              (condition-case err
                  (progn ,@body)
-               ((quit user-error) nil)
+               (quit nil)
+               ;; user-errors ("No windows", a failed niri call) are worth telling
+               (user-error (my/popup--notify (error-message-string err)))
                (error (my/popup--notify (error-message-string err)))))
          (when (frame-live-p ,frame)
            (ignore-errors (delete-frame ,frame t)))))))
