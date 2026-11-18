@@ -343,6 +343,9 @@ let
 
         # GTK 3/4: settings.ini (real files so they stay writable) + dconf
         # (live for running apps, and the portal's color-scheme for libadwaita/Brave)
+        # a user gtk.css overrides every GTK3 theme (the old hypr-theme wrote a
+        # hardcoded one), so keep it absent
+        rm -f "$cfg/gtk-3.0/gtk.css"
         for v in 3.0 4.0; do
           rm -f "$cfg/gtk-$v/settings.ini"
           cp --no-preserve=mode "$dir/gtk-settings.ini" "$cfg/gtk-$v/settings.ini"

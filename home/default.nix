@@ -43,6 +43,14 @@ in
     extraConfig.XDG_PROJECTS_DIR = "${config.home.homeDirectory}/Projects";
   };
 
+  # Leftovers of the chezmoi era that fight the new setup. hypr-theme (still bound
+  # in sessions started before the migration) wrote a hardcoded gtk-3.0/gtk.css and
+  # replaced the kitty.conf symlink with a plain file (Home Manager now backs such
+  # files up, overwriteBackup); a user gtk.css beats every GTK theme. Runs before Home Manager checks for files in its way.
+  home.activation.legacyCleanup = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+    rm -f "$HOME/.local/bin/hypr-theme" "$HOME/.cache/hypr-theme-current" "$HOME/.config/gtk-3.0/gtk.css"
+  '';
+
   # (re)point ~/.config/theme/current at this generation's store paths
   home.activation.theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${theme.script}/bin/theme apply || true
