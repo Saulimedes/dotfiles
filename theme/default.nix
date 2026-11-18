@@ -23,6 +23,40 @@ let
 
   papirus = pkgs.papirus-icon-theme;
 
+  # Papirus with its folders recolored (papirus-folders), so the icon theme visibly
+  # follows the accent. Papirus-Dark/Light are symlink farms into the base Papirus
+  # directory: a variant only re-points those links at the recolored base and
+  # renames itself, instead of copying the 200 MB of icons once per theme.
+  papirusColored =
+    color:
+    let
+      base = pkgs.papirus-icon-theme.override { inherit color; };
+    in
+    pkgs.runCommand "papirus-icon-theme-${color}"
+      {
+        nativeBuildInputs = [ pkgs.gtk3 ];
+        propagatedBuildInputs = [
+          pkgs.kdePackages.breeze-icons
+          pkgs.hicolor-icon-theme
+        ];
+      }
+      ''
+        mkdir -p $out/share/icons
+        for v in Dark Light; do
+          dst=$out/share/icons/Papirus-$v-${color}
+          cp -a --no-preserve=mode ${base}/share/icons/Papirus-$v $dst
+          rm -f $dst/icon-theme.cache
+          find $dst -type l | while read -r l; do
+            t=$(readlink "$l")
+            case $t in
+              ../Papirus/* | ../../Papirus/*) ln -sfn "${base}/share/icons/Papirus/''${t#*Papirus/}" "$l" ;;
+            esac
+          done
+          sed -i "s/^Name=Papirus-$v\$/Name=Papirus-$v-${color}/" $dst/index.theme
+          gtk-update-icon-cache --force $dst
+        done
+      '';
+
   themes = {
     tokyo-night = {
       scheme = "tokyo-night-terminal-dark";
@@ -59,8 +93,8 @@ let
         name = "Nordic";
       };
       icons = {
-        package = papirus;
-        name = "Papirus-Dark";
+        package = papirusColored "nordic";
+        name = "Papirus-Dark-nordic";
       };
     };
     gruvbox = {
@@ -72,8 +106,8 @@ let
         name = "Gruvbox-Dark";
       };
       icons = {
-        package = papirus;
-        name = "Papirus-Dark";
+        package = papirusColored "orange";
+        name = "Papirus-Dark-orange";
       };
     };
     gruvbox-light = {
@@ -85,8 +119,8 @@ let
         name = "Gruvbox-Light";
       };
       icons = {
-        package = papirus;
-        name = "Papirus-Light";
+        package = papirusColored "orange";
+        name = "Papirus-Light-orange";
       };
     };
   };
@@ -172,7 +206,7 @@ let
         }
       );
     in
-    pkgs.runCommand "theme-${name}" { } ''
+    pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
       mkdir -p $out
       echo -n ${name} > $out/name
       echo -n ${t.gtk.name} > $out/gtk-theme
@@ -239,6 +273,11 @@ let
       # consumed by the `theme` script over the Hyprland socket
       echo -n ${noHash blue} > $out/hypr-active
       echo -n ${noHash muted} > $out/hypr-inactive
+      echo -n ${noHash bg} > $out/hypr-bg
+
+      # desktop background: a quiet radial gradient in the theme's own colors,
+      # shown by the swaybg user unit (the compositor color is only the fallback)
+      magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
 
       cat > $out/btop.theme <<'EOF'
       ${btop}
@@ -319,6 +358,7 @@ let
         pkill -SIGUSR1 kitty 2>/dev/null || true
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
+        systemctl --user try-restart swaybg.service 2>/dev/null || true
 
         # Hyprland: hyprctl keyword can't set options under the Lua config
         # parser, so eval a hl.config() call through the IPC socket.
@@ -329,7 +369,7 @@ let
         fi
         sock="$runtime/hypr/$sig/.socket.sock"
         if [ -S "$sock" ]; then
-          printf '%s' "dispatch hl.config({general = {[\"col.active_border\"] = \"rgba($(cat "$dir/hypr-active")ff)\", [\"col.inactive_border\"] = \"rgba($(cat "$dir/hypr-inactive")aa)\"}})" \
+          printf '%s' "dispatch hl.config({general = {[\"col.active_border\"] = \"rgba($(cat "$dir/hypr-active")ff)\", [\"col.inactive_border\"] = \"rgba($(cat "$dir/hypr-inactive")aa)\"}, misc = {background_color = 0xff$(cat "$dir/hypr-bg")}})" \
             | socat - UNIX-CONNECT:"$sock" >/dev/null 2>&1 || true
         fi
 
