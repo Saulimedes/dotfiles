@@ -116,7 +116,7 @@ binds {
     Mod+B { spawn "brave-origin"; }
     Mod+Escape { spawn "loginctl" "lock-session"; }
 
-    // theming: `theme` switches GTK, icons, Emacs, waybar, mako, kitty, borders together
+    // theming: `theme` switches GTK, icons, Emacs, the bar, mako, kitty, borders together
     Mod+Shift+T { spawn "theme" "next"; }
     Mod+Alt+T { spawn "theme" "toggle"; }
 

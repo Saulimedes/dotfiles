@@ -1,7 +1,7 @@
 # Runtime-switchable themes.
 #
 # Every theme is generated at build time into one directory in the store
-# (colors for waybar, mako, kitty, ghostty, niri, hyprlock, btop, Emacs, GTK
+# (colors for the quickshell bar, mako, kitty, ghostty, niri, hyprlock, btop, Emacs, GTK
 # settings ...). `theme set <name>` re-points ~/.config/theme/current at it and
 # tells every running program to reload, so switching needs no rebuild.
 { pkgs, lib }:
@@ -221,13 +221,8 @@ let
       gtkdir=${t.gtk.package}/share/themes/${t.gtk.name}
       ln -s $gtkdir/gtk-4.0 $out/gtk-4.0 || true
 
-      cat > $out/waybar.css <<'EOF'
-      @define-color bg ${bg};
-      @define-color fg ${fg};
-      @define-color muted ${muted};
-      @define-color accent ${blue};
-      @define-color warning ${yellow};
-      @define-color critical ${red};
+      cat > $out/quickshell.json <<'EOF'
+      { "bg": "${bg}", "fg": "${fg}", "muted": "${muted}", "accent": "${blue}", "warning": "${yellow}", "critical": "${red}" }
       EOF
 
       cat > $out/mako.conf <<'EOF'
@@ -338,7 +333,6 @@ let
         mkdir -p "$state" "$cfg/theme" "$cfg/waybar" "$cfg/btop/themes" "$cfg/gtk-3.0" "$cfg/gtk-4.0"
         echo -n "$name" > "$state/name"
         ln -sfn "$dir" "$cfg/theme/current"
-        ln -sfn "$cfg/theme/current/waybar.css" "$cfg/waybar/colors.css"
         ln -sfn "$cfg/theme/current/btop.theme" "$cfg/btop/themes/current.theme"
 
         # GTK 3/4: settings.ini (real files so they stay writable) + dconf
@@ -362,7 +356,8 @@ let
         dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$dir/color-scheme")'" || true
 
         # running programs; every one of these is allowed to be absent
-        pkill -SIGUSR2 waybar 2>/dev/null || true
+        # quickshell watches this file; written in place so the watch keeps its inode
+        cat "$dir/quickshell.json" > "$cfg/theme/quickshell.json"
         pkill -SIGUSR1 kitty 2>/dev/null || true
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
