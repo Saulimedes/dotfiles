@@ -3,19 +3,19 @@
     "position": "top",
     "height": 26,
     "spacing": 10,
-    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-left": ["niri/workspaces", "niri/window"],
     "modules-center": ["clock"],
-    "modules-right": ["hyprland/language", "wireplumber", "backlight", "network", "battery", "tray"],
+    "modules-right": ["niri/language", "wireplumber", "backlight", "network", "battery", "tray"],
 
-    "hyprland/workspaces": {
-        "format": "{id}",
-        "all-outputs": true
+    "niri/workspaces": {
+        "format": "{index}"
     },
-    "hyprland/window": {
+    "niri/window": {
+        "format": "{title}",
         "max-length": 60,
         "separate-outputs": true
     },
-    "hyprland/language": {
+    "niri/language": {
         "format": "{long}"
     },
     "clock": {

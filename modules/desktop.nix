@@ -5,10 +5,9 @@
   ...
 }:
 {
-  programs.hyprland = {
-    enable = true;
-    xwayland.enable = true;
-  };
+  # niri-session imports the environment into systemd and starts
+  # graphical-session.target, which every user unit hangs off (home/desktop.nix)
+  programs.niri.enable = true;
 
   services.greetd = {
     enable = true;
@@ -21,13 +20,13 @@
         "--asterisks"
         "--remember"
         "--remember-session"
-        "--cmd ${lib.getExe' config.programs.hyprland.package "start-hyprland"}"
+        "--cmd niri-session"
         "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
       ];
     };
   };
 
-  # hyprlock cannot unlock without a PAM service
+  # hyprlock (the screen locker, works on any compositor) cannot unlock without a PAM service
   security.pam.services.hyprlock = { };
 
   security.rtkit.enable = true;
@@ -97,6 +96,7 @@
   environment.systemPackages = with pkgs; [
     hyprlock
     hypridle
+    xwayland-satellite # niri starts it on demand for X11 apps
     waybar
     mako
     wl-clipboard

@@ -1,4 +1,6 @@
 ;; -*- lexical-binding: t; -*-
+;; niri integration: window switcher, application launcher, popup frames.
+;; Talks to the compositor through `niri msg' (its IPC).
 
 (require 'json)
 (require 'seq)
@@ -6,84 +8,76 @@
 (require 'xdg)
 (require 'cl-lib)
 
-(defun my/hypr--instance ()
-  "Directory of the newest live Hyprland instance in $XDG_RUNTIME_DIR/hypr, or nil."
-  (when-let* ((runtime (getenv "XDG_RUNTIME_DIR"))
-              (root (expand-file-name "hypr" runtime))
-              ((file-directory-p root)))
-    (car (sort (seq-filter (lambda (dir)
-                             (file-exists-p (expand-file-name "hyprland.lock" dir)))
-                           (directory-files root t "\\`[^.]"))
-               (lambda (a b)
-                 (time-less-p (file-attribute-modification-time (file-attributes b))
-                              (file-attribute-modification-time (file-attributes a))))))))
+(defun my/niri--socket ()
+  "Socket of the running niri: $NIRI_SOCKET, else the newest in $XDG_RUNTIME_DIR."
+  (let ((env (getenv "NIRI_SOCKET")))
+    (if (and env (file-exists-p env))
+        env
+      (when-let* ((runtime (getenv "XDG_RUNTIME_DIR"))
+                  (socks (directory-files runtime t "\\`niri\\..*\\.sock\\'")))
+        (car (sort socks (lambda (a b)
+                           (time-less-p (file-attribute-modification-time (file-attributes b))
+                                        (file-attribute-modification-time (file-attributes a))))))))))
 
-(defun my/hypr--call (&rest args)
-  "Run `hyprctl ARGS...' against the live instance and return its trimmed output."
-  (let* ((instance (my/hypr--instance))
+(defun my/niri--call (&rest args)
+  "Run `niri msg ARGS...' against the live instance and return its trimmed output."
+  (let* ((socket (my/niri--socket))
          (process-environment
-          (if instance
-              (cons (concat "HYPRLAND_INSTANCE_SIGNATURE=" (file-name-nondirectory instance))
-                    process-environment)
+          (if socket (cons (concat "NIRI_SOCKET=" socket) process-environment)
             process-environment)))
     (with-temp-buffer
-      (let ((status (apply #'call-process "hyprctl" nil t nil args)))
+      (let ((status (apply #'call-process "niri" nil t nil "msg" args)))
         (unless (eq status 0)
-          (user-error "hyprctl %s: exit %s: %s"
+          (user-error "niri msg %s: exit %s: %s"
                       (string-join args " ") status (string-trim (buffer-string))))
         (string-trim (buffer-string))))))
 
-(defun my/hypr--json (&rest args)
-  "Run `hyprctl -j ARGS...' and parse the result into an alist."
-  (json-parse-string (apply #'my/hypr--call "-j" args)
+(defun my/niri--json (&rest args)
+  "Run `niri msg --json ARGS...' and parse the result."
+  (json-parse-string (apply #'my/niri--call "--json" args)
                      :object-type 'alist :array-type 'list
                      :null-object nil :false-object nil))
 
-(defun my/hypr--lua-string (string)
-  "Quote STRING as a Lua long string."
-  (when (string-match-p "\\]==\\]" string)
-    (user-error "Cannot quote %S for Lua" string))
-  (concat "[==[" string "]==]"))
+(defun my/niri-action (action &rest args)
+  "Run the niri ACTION, e.g. (my/niri-action \"focus-window\" \"--id\" \"3\")."
+  (apply #'my/niri--call "action" action args))
 
-(defun my/hypr-dispatch (dispatcher)
-  "Run the Lua dispatcher expression DISPATCHER, e.g. \"hl.dsp.exit()\"."
-  (let ((out (my/hypr--call "dispatch" dispatcher)))
-    (unless (member out '("" "ok"))
-      (message "hyprctl dispatch: %s" out))
-    out))
-
-(defconst my/hypr--popup-title-regexp
+(defconst my/niri--popup-title-regexp
   "\\`emacs-\\(launcher\\|windows\\|capture\\|power\\)\\'")
 
-(defun my/hypr--clients ()
-  "Visible windows, most recently focused first, without our own popups."
-  (let ((clients (seq-filter
-                  (lambda (c)
-                    (and (alist-get 'mapped c)
-                         (not (alist-get 'hidden c))
-                         (not (string-match-p my/hypr--popup-title-regexp
-                                              (or (alist-get 'initialTitle c) "")))))
-                  (my/hypr--json "clients"))))
-    (sort clients
-          (lambda (a b)
-            (< (or (alist-get 'focusHistoryID a) most-positive-fixnum)
-               (or (alist-get 'focusHistoryID b) most-positive-fixnum))))))
+(defun my/niri--focus-time (window)
+  (let ((ts (alist-get 'focus_timestamp window)))
+    (if ts
+        (+ (* 1000000000 (alist-get 'secs ts)) (alist-get 'nanos ts))
+      0)))
 
-(defun my/hypr--window-candidates ()
-  "Alist (LABEL . ADDRESS) of `my/hypr--clients'."
-  (let ((seen (make-hash-table :test #'equal)))
-    (mapcar (lambda (c)
+(defun my/niri--clients ()
+  "Windows, most recently focused first, without our own popups."
+  (sort (seq-remove (lambda (w)
+                      (string-match-p my/niri--popup-title-regexp
+                                      (or (alist-get 'title w) "")))
+                    (my/niri--json "windows"))
+        (lambda (a b) (> (my/niri--focus-time a) (my/niri--focus-time b)))))
+
+(defun my/niri--window-candidates ()
+  "Alist (LABEL . WINDOW-ID) of `my/niri--clients'."
+  (let ((seen (make-hash-table :test #'equal))
+        (workspaces (mapcar (lambda (w) (cons (alist-get 'id w)
+                                              (or (alist-get 'name w)
+                                                  (number-to-string (alist-get 'idx w)))))
+                            (my/niri--json "workspaces"))))
+    (mapcar (lambda (w)
               (let* ((label (format "%-6s %-20s %s"
-                                    (or (alist-get 'name (alist-get 'workspace c)) "?")
+                                    (or (cdr (assq (alist-get 'workspace_id w) workspaces)) "?")
                                     (truncate-string-to-width
-                                     (or (alist-get 'class c) "") 20)
-                                    (or (alist-get 'title c) "")))
+                                     (or (alist-get 'app_id w) "") 20)
+                                    (or (alist-get 'title w) "")))
                      (n (puthash label (1+ (gethash label seen 0)) seen)))
                 (cons (if (> n 1) (format "%s <%d>" label n) label)
-                      (alist-get 'address c))))
-            (my/hypr--clients))))
+                      (alist-get 'id w))))
+            (my/niri--clients))))
 
-(defun my/hypr--completing-read-ordered (prompt candidates)
+(defun my/niri--completing-read-ordered (prompt candidates)
   "`completing-read' over the strings CANDIDATES, keeping their order."
   (completing-read prompt
                    (lambda (string pred action)
@@ -93,21 +87,19 @@
                        (complete-with-action action candidates string pred)))
                    nil t))
 
-(defun my/hypr-switch-window ()
-  "Focus a Hyprland window chosen with completion."
+(defun my/niri-switch-window ()
+  "Focus a niri window chosen with completion."
   (interactive)
-  (let ((candidates (my/hypr--window-candidates)))
+  (let ((candidates (my/niri--window-candidates)))
     (unless candidates (user-error "No windows"))
-    (let ((address (cdr (assoc (my/hypr--completing-read-ordered
-                                "Window: " (mapcar #'car candidates))
-                               candidates))))
-      (unless (and address (string-match-p "\\`0x[0-9a-f]+\\'" address))
-        (user-error "Unexpected window address %S" address))
-      (my/hypr-dispatch
-       (format "hl.dsp.focus({ window = %s })"
-               (my/hypr--lua-string (concat "address:" address)))))))
+    (let ((id (cdr (assoc (my/niri--completing-read-ordered
+                           "Window: " (mapcar #'car candidates))
+                          candidates))))
+      (unless (integerp id)
+        (user-error "Unexpected window id %S" id))
+      (my/niri-action "focus-window" "--id" (number-to-string id)))))
 
-(global-set-key (kbd "C-c h w") #'my/hypr-switch-window)
+(global-set-key (kbd "C-c h w") #'my/niri-switch-window)
 
 (defvar my/launcher-extra-data-dirs
   (list "/run/current-system/sw/share"
@@ -146,12 +138,10 @@
     (sort entries (lambda (a b) (string-collate-lessp (car a) (car b) nil t)))))
 
 (defun my/launcher--launch (file)
-  "Start the application described by the .desktop FILE, through Hyprland."
+  "Start the application described by the .desktop FILE, through niri, so it is not a child of the Emacs daemon."
   (unless (executable-find "gio")
     (user-error "gio (glib) not found"))
-  (my/hypr-dispatch
-   (format "hl.dsp.exec_cmd(%s)"
-           (my/hypr--lua-string (concat "gio launch " (shell-quote-argument file))))))
+  (my/niri-action "spawn" "--" "gio" "launch" file))
 
 (defun my/popup--notify (message)
   (when (executable-find "notify-send")
@@ -163,7 +153,7 @@
     ("power" 50 8 t)
     ("capture" 100 28 nil))
   "Popup kinds: (KIND WIDTH HEIGHT MINIBUFFER-ONLY).
-The frame is named emacs-KIND, which the Hyprland window rules match on.")
+The frame is named emacs-KIND, which the niri window rules match on.")
 
 (defun my/popup--make-frame (kind)
   "Create and focus the popup frame for KIND, after deleting stale ones.
@@ -216,13 +206,13 @@ C-g and errors end up here too, so the frame never outlives its prompt."
   "Pick an application and start it."
   (my/popup--with-frame "launcher"
     (let* ((entries (my/launcher--entries))
-           (choice (my/hypr--completing-read-ordered "Run: " (mapcar #'car entries))))
+           (choice (my/niri--completing-read-ordered "Run: " (mapcar #'car entries))))
       (my/launcher--launch (cdr (assoc choice entries))))))
 
 (defun my/popup-windows ()
-  "Focus a Hyprland window."
+  "Focus a niri window."
   (my/popup--with-frame "windows"
-    (my/hypr-switch-window)))
+    (my/niri-switch-window)))
 
 (defun my/popup-power ()
   "Lock, log out, suspend, reboot or power off."
@@ -230,8 +220,8 @@ C-g and errors end up here too, so the frame never outlives its prompt."
     (pcase (completing-read "Power: " '("lock" "logout" "suspend" "reboot" "poweroff") nil t)
       ("lock"     (call-process "loginctl" nil 0 nil "lock-session"))
       ("suspend"  (call-process "systemctl" nil 0 nil "suspend"))
-      ("logout"   (when (y-or-n-p "Log out of Hyprland? ")
-                    (my/hypr-dispatch "hl.dsp.exit()")))
+      ("logout"   (when (y-or-n-p "Log out of niri? ")
+                    (my/niri-action "quit" "--skip-confirmation")))
       ("reboot"   (when (y-or-n-p "Reboot? ")
                     (call-process "systemctl" nil 0 nil "reboot")))
       ("poweroff" (when (y-or-n-p "Power off? ")
@@ -266,4 +256,4 @@ C-g and errors end up here too, so the frame never outlives its prompt."
   (let ((dir (expand-file-name "~/")))
     (if (fboundp 'dirvish) (dirvish dir) (dired dir))))
 
-(provide 'init.hyprland)
+(provide 'init.niri)
