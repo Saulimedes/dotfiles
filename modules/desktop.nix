@@ -80,6 +80,7 @@
       jetbrains-mono
       nerd-fonts.jetbrains-mono
       nerd-fonts.symbols-only
+      inter
     ];
     # BerkeleyMono (private) lives in ~/.local/share/fonts, see home/default.nix
     fontconfig.defaultFonts = {
