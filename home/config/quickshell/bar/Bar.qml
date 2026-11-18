@@ -50,6 +50,7 @@ Variants {
 
                 Tray {}
                 KbLayout {}
+                ClipboardButton {}
                 Volume {}
                 Bluetooth {}
                 Network {}
