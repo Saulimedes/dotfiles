@@ -63,6 +63,10 @@ in
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {
       Service.Restart = "always";
     };
+    # wallpaper generated per theme; `theme` try-restarts this unit to swap it
+    swaybg = graphicalUnit "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i %h/.config/theme/current/wallpaper.png" {
+      Service.Restart = "always";
+    };
     hypridle = graphicalUnit "Hypridle" "${pkgs.hypridle}/bin/hypridle" { };
     wl-clip-persist = graphicalUnit "Keep clipboard after the source exits" "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular" { };
     hyprpolkitagent = graphicalUnit "Hyprland polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
