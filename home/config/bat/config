@@ -1,0 +1,4 @@
+# General settings
+--paging=never
+--theme="base16"
+--style="snip"

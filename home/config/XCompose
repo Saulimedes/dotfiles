@@ -1,0 +1,6 @@
+include "%L"
+
+<dead_diaeresis> <dead_diaeresis>       : ";"
+<dead_diaeresis> <space>                : "; "
+<dead_diaeresis> <s>                    : "ß"
+<dead_diaeresis> <S>                    : "ẞ"

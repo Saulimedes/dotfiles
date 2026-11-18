@@ -1,0 +1,12 @@
+# per-project identity and credentials: never commit
+.ssh/
+.gnupg/
+pass/
+.aws/
+.kube/
+.oci/
+.azure/
+.gcloud/
+.terraform.d/
+.vault/
+.direnv/

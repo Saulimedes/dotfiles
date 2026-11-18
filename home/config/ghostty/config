@@ -1,0 +1,35 @@
+term = xterm-256color
+
+window-width = 120
+window-height = 45
+window-padding-x = 3
+shell-integration = fish
+shell-integration-features = no-cursor
+cursor-style-blink = true
+cursor-style = block
+adjust-underline-position = 40%
+adjust-underline-thickness = -60%
+font-family = BerkeleyMono Nerd Font
+font-family-bold = BerkeleyMono Nerd Font
+font-family-bold-italic = BerkeleyMono Nerd Font
+font-size = 12
+adjust-cell-height = 10%
+custom-shader = ~/.config/ghostty/shaders/cursor_tail.glsl
+
+window-step-resize = true
+clipboard-read = allow
+clipboard-write = allow
+auto-update = download
+copy-on-select = false
+clipboard-paste-protection = false
+mouse-hide-while-typing = true
+mouse-shift-capture = true
+mouse-scroll-multiplier = 1
+gtk-titlebar-hide-when-maximized = true
+
+keybind = performable:ctrl+shift+c=copy_to_clipboard
+keybind = performable:ctrl+shift+v=paste_from_clipboard
+keybind = performable:f11=toggle_fullscreen
+
+# theme: generated per theme, switched at runtime by `theme`
+config-file = ?~/.config/theme/current/ghostty
