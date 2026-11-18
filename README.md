@@ -27,8 +27,6 @@ nix flake update                               # bump inputs
 ```
 
 Edit files under `home/emacs/` and `home/config/nvim/` directly. Everything else needs a rebuild.
-New machine: `hosts/<name>/default.nix`, one `mkHost` line in `flake.nix`. Install with `install.sh HOST DISK`.
-
 ## Themes
 
 `theme` switches GTK (theme, icons, libadwaita color-scheme), Emacs, waybar, mako, kitty,
@@ -56,10 +54,79 @@ creates a flake devShell + `.envrc` and a git-ignored identity inside the projec
 Azure, gcloud, Vault and Terraform state. `cd` into it activates everything via direnv; leaving
 restores the global environment. Tools come from `packages` in the project's `flake.nix`.
 
-## First boot
+## Bootstrapping
 
-- `identity-setup` writes your git/jj name and email (kept out of this public repo).
-- BerkeleyMono comes from the private fonts repo, cloned to `~/.local/share/fonts` on activation when SSH
-  access is available.
-- The Hyprland session starts `hyprland-session.target`; waybar, mako, hypridle, the polkit agent,
-  wl-clip-persist and the Emacs daemon are systemd user units (`systemctl --user status waybar`).
+The repo must end up at `~/dotfiles` on every machine. Nothing is fetched at rebuild time:
+rebuilds are pure, the one network-dependent step (private fonts) is a best-effort activation hook.
+
+### A. Fresh install on bare metal (live ISO)
+
+1. Boot the NixOS minimal ISO, get network (`nmtui` or plug in a cable), become root: `sudo -i`.
+2. Get the repo (any directory, it gets copied to the new system):
+   ```sh
+   nix-shell -p git
+   git clone https://github.com/<you>/dotfiles && cd dotfiles && git checkout nixos
+   ```
+3. Optional: pre-seed the git identity so it is in place on first login (kept out of the public repo):
+   ```sh
+   printf '[user]\n  name = Your Name\n  email = you@example.org\n' > /tmp/git-identity
+   ```
+4. Install. This asks for the LUKS passphrase and the user password, wipes the disk after you retype
+   its path, partitions it with disko (`hosts/<host>/disko.nix`), generates
+   `hosts/<host>/hardware-configuration.nix`, runs `nixos-install`, sets the password, and copies the
+   repo to `/home/becker/dotfiles`:
+   ```sh
+   ./install.sh notipa1 /dev/nvme0n1
+   ```
+5. Reboot, log in. pick Hyprland in tuigreet (greetd), and `hyprland.lua` starts
+   `hyprland-session.target`, which brings up waybar, mako, hypridle, the polkit agent,
+   wl-clip-persist and the Emacs daemon.
+6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
+   ```sh
+   cd ~/dotfiles && git add hosts && git commit -m "hardware config for <host>"
+   ```
+
+### B. Existing NixOS machine (or migrating off the old chezmoi setup)
+
+```sh
+git clone https://github.com/<you>/dotfiles ~/dotfiles && cd ~/dotfiles && git checkout nixos
+# migrating from chezmoi: mv ~/.local/share/chezmoi ~/dotfiles   (instead of cloning)
+nix run .#build notipa1                              # build first: no root, no switch
+sudo nixos-rebuild switch --flake ~/dotfiles#notipa1 # then switch (hostname is picked automatically afterwards)
+```
+
+Existing files in the way of a link (an old `~/.config/foo`) make Home Manager refuse to activate and
+name the file: move it away and switch again. If you used chezmoi before, the old
+`~/.config/chezmoi/chezmoi.toml` is read once to seed your git identity.
+
+### C. Adding a machine
+
+1. `mkdir hosts/<name>`, copy `hosts/notipa1/{default.nix,disko.nix}` and adjust (hostname, modules, disk layout).
+2. Add one `mkHost` line to `flake.nix`.
+3. Install as in A, or on a machine that already runs NixOS, generate the hardware config there:
+   `nixos-generate-config --show-hardware-config > hosts/<name>/hardware-configuration.nix`.
+   `genmifo1` still carries a placeholder hardware config and has no `disko.nix`: write one, or install
+   with the regular NixOS installer and use B.
+
+### After the first login
+
+Do these once per machine:
+
+```sh
+identity-setup                 # git/jj name + email, skip if seeded in A.3 or from chezmoi.toml
+ssh-keygen -t ed25519          # your own key; add the public key to GitHub
+cd ~/dotfiles && git remote set-url origin git@github.com:<you>/dotfiles.git   # if cloned over https
+sudo nixos-rebuild switch --flake ~/dotfiles   # second switch: now fetches the private BerkeleyMono fonts over ssh
+theme set tokyo-night          # pick a theme (applied at every activation as well)
+```
+
+Check that the session came up:
+
+```sh
+systemctl --user status hyprland-session.target waybar mako hypridle emacs
+journalctl --user -u emacs -b  # when the Emacs popups (Super+Space launcher, Super+Tab windows) misbehave
+emacs-popup launcher           # run from a terminal inside Hyprland to see errors
+```
+
+Not managed by Nix, set up by hand: Bitwarden/Brave sign-in, VPN credentials, GPG key import
+(`gpg --import`), mpv plugins, Qt theming.

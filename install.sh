@@ -60,10 +60,14 @@ nixos-install --root /mnt --no-root-passwd --flake "path:/mnt/etc/nixos#$host"
 
 printf 'becker:%s\n' "$(cat "$userpw")" | nixos-enter --root /mnt -c chpasswd
 
+# the flake lives in ~/dotfiles (Emacs and nvim config are symlinked from there); /etc/nixos is only the install-time copy
+mkdir -p /mnt/home/becker
+mkdir -p /mnt/home/becker/dotfiles
+cp -a "$here"/. /mnt/home/becker/dotfiles/
 if [[ -f $identity ]]; then
-  nixos-enter --root /mnt -c "runuser -u becker -- sh -c 'mkdir -p /home/becker/.config/git /home/becker/dotfiles && cat > /home/becker/.config/git/identity'" < "$identity"
+  mkdir -p /mnt/home/becker/.config/git
+  cp "$identity" /mnt/home/becker/.config/git/identity
 fi
-# the flake lives in /home/becker/dotfiles (files are symlinked from there); /etc/nixos is the install-time copy
-cp -a "$here"/. /mnt/home/becker/dotfiles/ 2>/dev/null && nixos-enter --root /mnt -c "chown -R becker:users /home/becker/dotfiles" || true
+nixos-enter --root /mnt -c "chown -R becker:users /home/becker/dotfiles /home/becker/.config"
 
 echo "done. hosts/$host/hardware-configuration.nix was generated in $here, copy it back into the repo, then reboot."
