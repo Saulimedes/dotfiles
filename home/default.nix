@@ -40,8 +40,20 @@ in
     videos = "${config.home.homeDirectory}/Videos";
     templates = "${config.home.homeDirectory}/Templates";
     publicShare = "${config.home.homeDirectory}/Public";
-    extraConfig.XDG_PROJECTS_DIR = "${config.home.homeDirectory}/Projects";
+    extraConfig.PROJECTS = "${config.home.homeDirectory}/Projects";
   };
+
+  # Thunar's (and every GTK file chooser's) sidebar lists GTK bookmarks, not the XDG
+  # directories; on other desktops xdg-user-dirs-gtk writes this file, here we do.
+  xdg.configFile."gtk-3.0/bookmarks".text = lib.concatMapStrings (d: "file://${config.home.homeDirectory}/${d}\n") [
+    "Documents"
+    "Downloads"
+    "Music"
+    "Pictures"
+    "Videos"
+    "Projects"
+    "dotfiles"
+  ];
 
   # Leftovers of the chezmoi era that fight the new setup. hypr-theme (still bound
   # in sessions started before the migration) wrote a hardcoded gtk-3.0/gtk.css and
