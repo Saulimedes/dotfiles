@@ -110,6 +110,58 @@ let
         name = "Papirus-Dark-orange";
       };
     };
+    black = {
+      palette = palettes.black;
+      dark = true;
+      other = "silver";
+      gtk = {
+        package = pkgs.gnome-themes-extra;
+        name = "Adwaita-dark";
+      };
+      icons = {
+        package = papirus;
+        name = "Papirus-Dark";
+      };
+    };
+    silver = {
+      palette = palettes.silver;
+      dark = false;
+      other = "black";
+      gtk = {
+        package = pkgs.gnome-themes-extra;
+        name = "Adwaita";
+      };
+      icons = {
+        package = papirus;
+        name = "Papirus-Light";
+      };
+    };
+    matrix = {
+      palette = palettes.matrix;
+      dark = true;
+      other = "tokyo-night-light";
+      gtk = {
+        package = pkgs.gnome-themes-extra;
+        name = "Adwaita-dark";
+      };
+      icons = {
+        package = papirusColored "green";
+        name = "Papirus-Dark-green";
+      };
+    };
+    tron = {
+      palette = palettes.tron;
+      dark = true;
+      other = "tokyo-night-light";
+      gtk = {
+        package = pkgs.gnome-themes-extra;
+        name = "Adwaita-dark";
+      };
+      icons = {
+        package = papirusColored "cyan";
+        name = "Papirus-Dark-cyan";
+      };
+    };
     gruvbox-light = {
       scheme = "gruvbox-light-medium";
       dark = false;
@@ -127,10 +179,38 @@ let
 
   default = "tokyo-night";
 
+  # full base16 palettes for themes without a tinted-theming scheme
+  palettes = {
+    black = {
+      base00 = "000000"; base01 = "0a0a0a"; base02 = "1c1c1c"; base03 = "6e6e6e";
+      base04 = "9a9a9a"; base05 = "f2f2f2"; base06 = "ffffff"; base07 = "ffffff";
+      base08 = "ff5f5f"; base09 = "ffa05f"; base0A = "ffd75f"; base0B = "7ee787";
+      base0C = "5fd7d7"; base0D = "8ab4ff"; base0E = "c792ea"; base0F = "b08968";
+    };
+    silver = {
+      base00 = "e6e6e6"; base01 = "d8d8d8"; base02 = "c8c8c8"; base03 = "7a7a7a";
+      base04 = "5a5a5a"; base05 = "1c1c1c"; base06 = "111111"; base07 = "000000";
+      base08 = "c62828"; base09 = "e65100"; base0A = "9a7b00"; base0B = "2e7d32";
+      base0C = "00838f"; base0D = "1f5fbf"; base0E = "7b3fb5"; base0F = "8d6e63";
+    };
+    matrix = {
+      base00 = "000000"; base01 = "050a05"; base02 = "0b2a12"; base03 = "2d7a3e";
+      base04 = "3fa356"; base05 = "00d936"; base06 = "66ff88"; base07 = "b8ffc8";
+      base08 = "ff3b3b"; base09 = "ffa028"; base0A = "d4ff3a"; base0B = "00ff41";
+      base0C = "00e5a8"; base0D = "39ff14"; base0E = "9dff00"; base0F = "00a82d";
+    };
+    tron = {
+      base00 = "000000"; base01 = "020c14"; base02 = "06283d"; base03 = "2a6f8f";
+      base04 = "4aa3c7"; base05 = "7fdbff"; base06 = "b5ecff"; base07 = "e6faff";
+      base08 = "ff3d3d"; base09 = "ff8a00"; base0A = "ffd24a"; base0B = "2bf5b0";
+      base0C = "00e5ff"; base0D = "00c8ff"; base0E = "7a6bff"; base0F = "0a7fa8";
+    };
+  };
+
   mkTheme =
     name: t:
     let
-      p = readScheme t.scheme;
+      p = if t ? palette then t.palette else readScheme t.scheme;
       c = k: "#${p.${k}}";
       # semantic roles (tinted base16 convention)
       bg = c "base00";
