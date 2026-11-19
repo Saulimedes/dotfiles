@@ -146,6 +146,7 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 | `R`, `-`, `=`, `M` | cycle width presets, resize column, maximize column |
 | `[` `]` | pull the neighbour window into the column / push it out |
 | `F`, `Shift+F`, `Alt+F`, `W` | fullscreen, float, float/tile focus, tabbed column |
+| `Alt` + left drag / right drag | move / resize any window (floating or tiled) |
 | `O` | overview |
 | `Shift+T`, `Alt+T` | next theme, light/dark toggle |
 | `Print`, `Ctrl+Print`, `Alt+Print` | screenshot region / screen / window |

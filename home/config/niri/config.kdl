@@ -4,6 +4,11 @@
 // file the script rewrites; niri reloads on change). Everything else is static.
 
 input {
+    // "Mod" is only what niri hardcodes for mouse drags: Alt+left drag moves, Alt+right drag
+    // resizes (also floating windows). Every binding below spells out Super.
+    mod-key "Alt"
+    mod-key-nested "Alt"
+
     keyboard {
         // ~/.config/xkb/symbols: us-semi (";" is a dead diaeresis key), us-de (direct ä ö ü ß); Alt+Shift toggles
         xkb {
@@ -110,78 +115,78 @@ window-rule {
 
 binds {
     // Emacs as launcher / window switcher / capture / power menu
-    Mod+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
-    Mod+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
-    Mod+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
-    Mod+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
-    Mod+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
-    Mod+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
-    Mod+Shift+E { spawn-sh "$HOME/.local/bin/emacs-popup dired"; }
-    Mod+Shift+Return { spawn-sh "$HOME/.local/bin/emacs-popup vterm"; }
+    Super+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
+    Super+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
+    Super+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
+    Super+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
+    Super+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
+    Super+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
+    Super+Shift+E { spawn-sh "$HOME/.local/bin/emacs-popup dired"; }
+    Super+Shift+Return { spawn-sh "$HOME/.local/bin/emacs-popup vterm"; }
 
-    Mod+Return { spawn "kitty"; }
-    Mod+B { spawn "brave-origin"; }
-    Mod+Escape { spawn "loginctl" "lock-session"; }
+    Super+Return { spawn "kitty"; }
+    Super+B { spawn "brave-origin"; }
+    Super+Escape { spawn "loginctl" "lock-session"; }
 
     // theming: `theme` switches GTK, icons, Emacs, the bar, mako, kitty, borders together
-    Mod+Shift+T { spawn "theme" "next"; }
-    Mod+Alt+T { spawn "theme" "toggle"; }
+    Super+Shift+T { spawn "theme" "next"; }
+    Super+Alt+T { spawn "theme" "toggle"; }
 
-    Mod+Q { close-window; }
-    Mod+F { fullscreen-window; }
-    Mod+M { maximize-column; }
-    Mod+Shift+F { toggle-window-floating; }
-    Mod+Alt+F { switch-focus-between-floating-and-tiling; }
-    Mod+W { toggle-column-tabbed-display; }
-    Mod+O { toggle-overview; }
+    Super+Q { close-window; }
+    Super+F { fullscreen-window; }
+    Super+M { maximize-column; }
+    Super+Shift+F { toggle-window-floating; }
+    Super+Alt+F { switch-focus-between-floating-and-tiling; }
+    Super+W { toggle-column-tabbed-display; }
+    Super+O { toggle-overview; }
 
-    Mod+Left { focus-column-left; }
-    Mod+Right { focus-column-right; }
-    Mod+Down { focus-window-down; }
-    Mod+Up { focus-window-up; }
-    Mod+H { focus-column-left; }
-    Mod+L { focus-column-right; }
-    Mod+J { focus-window-down; }
-    Mod+K { focus-window-up; }
+    Super+Left { focus-column-left; }
+    Super+Right { focus-column-right; }
+    Super+Down { focus-window-down; }
+    Super+Up { focus-window-up; }
+    Super+H { focus-column-left; }
+    Super+L { focus-column-right; }
+    Super+J { focus-window-down; }
+    Super+K { focus-window-up; }
 
-    Mod+Shift+Left { move-column-left; }
-    Mod+Shift+Right { move-column-right; }
-    Mod+Shift+Down { move-window-down; }
-    Mod+Shift+Up { move-window-up; }
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+L { move-column-right; }
-    Mod+Shift+J { move-window-down; }
-    Mod+Shift+K { move-window-up; }
+    Super+Shift+Left { move-column-left; }
+    Super+Shift+Right { move-column-right; }
+    Super+Shift+Down { move-window-down; }
+    Super+Shift+Up { move-window-up; }
+    Super+Shift+H { move-column-left; }
+    Super+Shift+L { move-column-right; }
+    Super+Shift+J { move-window-down; }
+    Super+Shift+K { move-window-up; }
 
     // columns: width presets, resize, stack windows into a column and back out
-    Mod+R { switch-preset-column-width; }
-    Mod+Minus { set-column-width "-10%"; }
-    Mod+Equal { set-column-width "+10%"; }
-    Mod+BracketLeft { consume-or-expel-window-left; }
-    Mod+BracketRight { consume-or-expel-window-right; }
+    Super+R { switch-preset-column-width; }
+    Super+Minus { set-column-width "-10%"; }
+    Super+Equal { set-column-width "+10%"; }
+    Super+BracketLeft { consume-or-expel-window-left; }
+    Super+BracketRight { consume-or-expel-window-right; }
 
-    Mod+1 { focus-workspace "1"; }
-    Mod+2 { focus-workspace "2"; }
-    Mod+3 { focus-workspace "3"; }
-    Mod+4 { focus-workspace "4"; }
-    Mod+5 { focus-workspace "5"; }
-    Mod+6 { focus-workspace "6"; }
-    Mod+7 { focus-workspace "7"; }
-    Mod+8 { focus-workspace "8"; }
-    Mod+9 { focus-workspace "9"; }
-    Mod+Shift+1 { move-column-to-workspace "1"; }
-    Mod+Shift+2 { move-column-to-workspace "2"; }
-    Mod+Shift+3 { move-column-to-workspace "3"; }
-    Mod+Shift+4 { move-column-to-workspace "4"; }
-    Mod+Shift+5 { move-column-to-workspace "5"; }
-    Mod+Shift+6 { move-column-to-workspace "6"; }
-    Mod+Shift+7 { move-column-to-workspace "7"; }
-    Mod+Shift+8 { move-column-to-workspace "8"; }
-    Mod+Shift+9 { move-column-to-workspace "9"; }
-    Mod+Page_Down { focus-workspace-down; }
-    Mod+Page_Up { focus-workspace-up; }
-    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
-    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Super+1 { focus-workspace "1"; }
+    Super+2 { focus-workspace "2"; }
+    Super+3 { focus-workspace "3"; }
+    Super+4 { focus-workspace "4"; }
+    Super+5 { focus-workspace "5"; }
+    Super+6 { focus-workspace "6"; }
+    Super+7 { focus-workspace "7"; }
+    Super+8 { focus-workspace "8"; }
+    Super+9 { focus-workspace "9"; }
+    Super+Shift+1 { move-column-to-workspace "1"; }
+    Super+Shift+2 { move-column-to-workspace "2"; }
+    Super+Shift+3 { move-column-to-workspace "3"; }
+    Super+Shift+4 { move-column-to-workspace "4"; }
+    Super+Shift+5 { move-column-to-workspace "5"; }
+    Super+Shift+6 { move-column-to-workspace "6"; }
+    Super+Shift+7 { move-column-to-workspace "7"; }
+    Super+Shift+8 { move-column-to-workspace "8"; }
+    Super+Shift+9 { move-column-to-workspace "9"; }
+    Super+Page_Down { focus-workspace-down; }
+    Super+Page_Up { focus-workspace-up; }
+    Super+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Super+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
 
     // niri's built-in screenshot UI (saved + copied)
     Print { screenshot; }
