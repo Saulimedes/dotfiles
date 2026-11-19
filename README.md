@@ -147,6 +147,7 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 | `[` `]` | pull the neighbour window into the column / push it out |
 | `F`, `Shift+F`, `Alt+F`, `W` | fullscreen, float, float/tile focus, tabbed column |
 | `Alt` + left drag / right drag | move / resize any window (floating or tiled) |
+| `P` | displays: resolution, scale, rotation, position, main screen (Emacs popup; Save remembers the layout per monitor in `~/.config/niri/outputs.kdl`) |
 | `O` | overview |
 | `Shift+T`, `Alt+T` | next theme, light/dark toggle |
 | `Print`, `Ctrl+Print`, `Alt+Print` | screenshot region / screen / window |

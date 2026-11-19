@@ -4,10 +4,11 @@ import QtQuick.Layouts
 import ".."
 
 Row {
+    property string output: ""
     Layout.fillHeight: true
     spacing: 2
     Repeater {
-        model: Niri.shownWorkspaces
+        model: Niri.workspacesFor(output)
         Pill {
             required property var modelData
             height: parent.height

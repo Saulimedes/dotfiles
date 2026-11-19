@@ -29,6 +29,21 @@ Singleton {
         return last.charAt(0).toUpperCase() + last.slice(1)
     }
 
+    // per monitor: niri keeps workspaces (and so windows) on one output each
+    function workspacesFor(output) {
+        return shownWorkspaces.filter(w => w.output === output)
+    }
+    function tasksFor(output) {
+        const ids = workspaces.filter(w => w.output === output).map(w => w.id)
+        return taskWindows.filter(w => ids.includes(w.workspace_id))
+    }
+
+    // is the window on the workspace currently shown on that output?
+    function activeOn(output, workspaceId) {
+        const w = workspaces.find(x => x.output === output && x.is_active)
+        return w ? w.id === workspaceId : false
+    }
+
     function action(...args) { Quickshell.execDetached(["niri", "msg", "action", ...args]) }
 
     Process {
