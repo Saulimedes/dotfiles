@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import ".."
 
 Item {
+    property string output: ""
     Layout.fillWidth: true
     Layout.fillHeight: true
     clip: true
@@ -16,13 +17,13 @@ Item {
         height: parent.height
         spacing: 2
         Repeater {
-            model: Niri.taskWindows
+            model: Niri.tasksFor(output)
             Pill {
                 required property var modelData
                 readonly property var entry: DesktopEntries.heuristicLookup(modelData.app_id || "")
                 height: parent.height
                 active: modelData.is_focused
-                opacity: Niri.currentWorkspace && modelData.workspace_id === Niri.currentWorkspace.id ? 1 : 0.5
+                opacity: Niri.activeOn(output, modelData.workspace_id) ? 1 : 0.5
 
                 IconImage {
                     implicitSize: 18

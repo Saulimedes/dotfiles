@@ -43,7 +43,7 @@
   (apply #'my/niri--call "action" action args))
 
 (defconst my/niri--popup-title-regexp
-  "\\`emacs-\\(launcher\\|windows\\|capture\\|power\\|clipboard\\)\\'")
+  "\\`emacs-\\(launcher\\|windows\\|capture\\|power\\|clipboard\\|displays\\)\\'")
 
 (defun my/niri--focus-time (window)
   (let ((ts (alist-get 'focus_timestamp window)))
@@ -151,6 +151,7 @@
   '(("launcher" 90 14 t)
     ("windows" 110 14 t)
     ("clipboard" 110 14 t)
+    ("displays" 110 14 t)
     ("power" 50 8 t)
     ("capture" 100 28 nil))
   "Popup kinds: (KIND WIDTH HEIGHT MINIBUFFER-ONLY).

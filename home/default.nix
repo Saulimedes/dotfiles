@@ -63,6 +63,17 @@ in
     rm -f "$HOME/.local/bin/hypr-theme" "$HOME/.cache/hypr-theme-current" "$HOME/.config/gtk-3.0/gtk.css"
   '';
 
+  # config.kdl includes these; niri refuses to start when one is missing
+  home.activation.niriIncludes = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    mkdir -p "$HOME/.config/niri"
+    [ -e "$HOME/.config/niri/outputs.kdl" ] || echo "// monitor layout, see Super+P" > "$HOME/.config/niri/outputs.kdl"
+  '';
+
+  # a fitting icon for the dotfiles folder in Thunar and file dialogs (gio metadata, not declarative)
+  home.activation.dotfilesIcon = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    ${pkgs.glib}/bin/gio set "${dotfilesDir}" metadata::custom-icon-name folder-git 2>/dev/null || true
+  '';
+
   # (re)point ~/.config/theme/current at this generation's store paths
   home.activation.theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${theme.script}/bin/theme apply || true

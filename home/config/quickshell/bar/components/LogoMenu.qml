@@ -15,6 +15,7 @@ PopupWindow {
         ["Windows…", [popup, "windows"], "Super Tab"],
         ["Clipboard History…", [popup, "clipboard"], "Super V"],
         ["Quick Capture", [popup, "capture"], "Super C"],
+        ["Displays…", [popup, "displays"], "Super P"],
         "-",
         ["Terminal", ["kitty"], "Super Return"],
         ["Browser", ["brave-origin"], "Super B"],

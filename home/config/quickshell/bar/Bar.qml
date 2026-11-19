@@ -44,9 +44,9 @@ Variants {
 
                 Logo {}
                 AppName {}
-                Workspaces {}
+                Workspaces { output: modelData.name }
 
-                Taskbar {}
+                Taskbar { output: modelData.name }
 
                 Tray {}
                 KbLayout {}
