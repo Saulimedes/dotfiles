@@ -14,7 +14,7 @@ Singleton {
 
     // occupied or focused ones only: the nine fixed workspaces would fill the bar
     readonly property var shownWorkspaces: workspaces
-        .filter(w => w.is_focused || w.is_active || windows.some(x => x.workspace_id === w.id))
+        .filter(w => w.name !== "stash" && (w.is_focused || w.is_active || windows.some(x => x.workspace_id === w.id)))
         .sort((a, b) => a.idx - b.idx)
     // our own Emacs popups are not taskbar material
     readonly property var taskWindows: windows
@@ -34,7 +34,7 @@ Singleton {
         return shownWorkspaces.filter(w => w.output === output)
     }
     function tasksFor(output) {
-        const ids = workspaces.filter(w => w.output === output).map(w => w.id)
+        const ids = workspaces.filter(w => w.output === output && w.name !== "stash").map(w => w.id)
         return taskWindows.filter(w => ids.includes(w.workspace_id))
     }
 

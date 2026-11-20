@@ -70,6 +70,7 @@ Variants {
                 Battery {}
                 Clock {}
                 FloatToggle {}
+                ShowDesktop {}
             }
         }
     }
