@@ -46,7 +46,6 @@ Variants {
                 spacing: 0
 
                 Logo {}
-                AppName {}
                 Workspaces { output: modelData.name }
             }
 
