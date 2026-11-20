@@ -223,6 +223,9 @@ binds {
     Super+Page_Up { focus-workspace-up; }
     Super+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Super+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    // touchpad two-finger scroll is a separate event from the wheel
+    Super+TouchpadScrollDown cooldown-ms=250 { focus-workspace-down; }
+    Super+TouchpadScrollUp cooldown-ms=250 { focus-workspace-up; }
 
     // niri's built-in screenshot UI (saved + copied)
     Print { screenshot; }
