@@ -22,8 +22,13 @@ let
         | while read -r kind id floating; do
             [[ -v "seen[$id]" ]] && continue
             seen[$id]=1
-            if [ "$kind" = win ] && [ "$floating" = false ]; then
-              niri msg action move-window-to-floating --id "$id"
+            if [ "$kind" = win ]; then
+              if [ "$floating" = false ]; then
+                niri msg action move-window-to-floating --id "$id"
+              fi
+              # windows that resize after mapping (or were tiled first) end up
+              # off-center: center once they have settled
+              ( sleep 0.5; niri msg action center-window --id "$id" ) &
             fi
           done
     '';

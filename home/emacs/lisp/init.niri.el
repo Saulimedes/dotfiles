@@ -172,6 +172,11 @@ from the compositor or died in an error, are found and removed."
     (let* ((params `((name . ,(format "emacs-%s" kind))
                      (title . ,(format "emacs-%s" kind))
                      (my/popup . t)
+                     ;; new frames start with stale default colors (black), which
+                     ;; the fringes then show as bars left and right of the text
+                     ,@(when my/nix-theme-colors
+                         `((background-color . ,(plist-get my/nix-theme-colors :base00))
+                           (foreground-color . ,(plist-get my/nix-theme-colors :base05))))
                      (width . ,width)
                      (height . ,height)
                      ,@(when mini '((minibuffer . only)))))

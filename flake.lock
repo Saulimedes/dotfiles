@@ -89,6 +89,41 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1792773339,
+        "narHash": "sha256-rZLrzrC6i+jnTAlvPZHogKDulY7WWDEv9hJeHieO7Zw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "3ec636362e1816bc2f0888fa0fa2c69f1bc9e504",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "psysonic": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1792964179,
+        "narHash": "sha256-e+jnQ6Z9FON4ZJ/zI/ZF8nRhoaTOGZCd+GE8N4g9mmo=",
+        "owner": "Psysonic",
+        "repo": "psysonic",
+        "rev": "d889daf7081ab72ad9745644939e1ed289876809",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Psysonic",
+        "ref": "release",
+        "repo": "psysonic",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "claude-code-ide-el": "claude-code-ide-el",
@@ -96,6 +131,7 @@
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "psysonic": "psysonic",
         "scan-mode": "scan-mode"
       }
     },

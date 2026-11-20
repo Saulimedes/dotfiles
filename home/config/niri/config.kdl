@@ -61,6 +61,7 @@ workspace "6"
 workspace "7"
 workspace "8"
 workspace "9"
+workspace "stash"   // where show-desktop parks windows (hidden from the bar)
 
 prefer-no-csd
 hotkey-overlay {
@@ -86,6 +87,18 @@ layer-rule {
 // Rules below this one can still override it.
 window-rule {
     open-floating true
+}
+
+// Emacs frames default to 160x60 characters, larger than a laptop screen (the overflow
+// was clipped on the right/bottom): open them filling the working area (a hair under 100%: the border is drawn outside the window).
+window-rule {
+    match app-id="^emacs$"
+    default-column-width {
+        proportion 0.99
+    }
+    default-window-height {
+        proportion 0.99
+    }
 }
 
 // Emacs popups (emacs-popup, init.niri.el): the frame name is the window title
