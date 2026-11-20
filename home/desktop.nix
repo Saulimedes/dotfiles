@@ -9,23 +9,30 @@ let
 
   # Windows float by default. The `open-floating` window rule covers most apps, but
   # some (kitty) open tiled anyway, so every new window is also floated from the
-  # event stream. Each id is handled once: a window tiled on purpose stays tiled.
+  # event stream, or tiled when `layout-mode` (the bar button) says so. Each id is handled once.
   autofloat = pkgs.writeShellApplication {
     name = "niri-autofloat";
     runtimeInputs = [ pkgs.niri pkgs.jq ];
     text = ''
       declare -A seen
+      state="''${XDG_RUNTIME_DIR:-/tmp}/layout-mode"
       niri msg --json event-stream \
         | jq --unbuffered -r '
-            (.WindowsChanged.windows[]? | "seen \(.id)"),
-            (.WindowOpenedOrChanged.window // empty | "win \(.id) \(.is_floating)")' \
-        | while read -r kind id floating; do
+            (.WindowsChanged.windows[]? | "seen\t\(.id)\t\t"),
+            (.WindowOpenedOrChanged.window // empty | "win\t\(.id)\t\(.is_floating)\t\(.title // "")")' \
+        | while IFS=$'\t' read -r kind id floating title; do
             [[ -v "seen[$id]" ]] && continue
             seen[$id]=1
-            if [ "$kind" = win ]; then
-              if [ "$floating" = false ]; then
-                niri msg action move-window-to-floating --id "$id"
-              fi
+            [ "$kind" = win ] || continue
+            # our Emacs popups stay floating whatever the mode is
+            if [[ "$title" =~ ^emacs-(launcher|windows|power|clipboard|displays|capture)$ ]]; then
+              continue
+            fi
+            mode=$(cat "$state" 2>/dev/null || echo floating)
+            if [ "$mode" = tiling ]; then
+              [ "$floating" = true ] && niri msg action move-window-to-tiling --id "$id"
+            else
+              [ "$floating" = false ] && niri msg action move-window-to-floating --id "$id"
               # windows that resize after mapping (or were tiled first) end up
               # off-center: center once they have settled
               ( sleep 0.5; niri msg action center-window --id "$id" ) &
