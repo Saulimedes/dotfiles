@@ -1,0 +1,5 @@
+#!/bin/sh
+# eshell: Emacs' eshell inside this terminal (a tty frame of the running Emacs daemon),
+# starting in the current directory. Quit with `exit`; the frame closes with it.
+dir=$(printf '%s' "$PWD" | sed 's/\\/\\\\/g; s/"/\\"/g')
+exec emacsclient -t -a '' -e "(let ((default-directory \"$dir/\")) (switch-to-buffer (eshell t)) (add-hook 'eshell-exit-hook #'delete-frame nil t) nil)"
