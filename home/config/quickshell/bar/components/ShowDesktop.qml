@@ -3,6 +3,6 @@ import QtQuick
 import ".."
 
 Pill {
-    Label { icon: true; text: "󰍹" }
+    Label { icon: true; text: "󰖰" }
     onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/show-desktop"])
 }
