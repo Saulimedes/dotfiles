@@ -8,11 +8,13 @@ import ".."
 
 Item {
     property string output: ""
-    Layout.fillWidth: true
-    Layout.fillHeight: true
+    property real maxWidth: 0
+    height: parent.height
+    width: Math.min(row.implicitWidth, maxWidth)
     clip: true
 
     Row {
+        id: row
         anchors.verticalCenter: parent.verticalCenter
         height: parent.height
         spacing: 2
