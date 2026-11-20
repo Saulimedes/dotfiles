@@ -38,15 +38,29 @@ Variants {
                 color: Theme.barBorder
             }
 
+            // left: logo, app name, workspaces. right: status. middle: window icons, centered on
+            // the screen and limited to the space the two sides leave free
             RowLayout {
-                anchors { fill: parent; leftMargin: 4; rightMargin: 4; bottomMargin: 1 }
+                id: leftRow
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 4; bottomMargin: 1 }
                 spacing: 0
 
                 Logo {}
                 AppName {}
-                Taskbar { output: modelData.name }
-
                 Workspaces { output: modelData.name }
+            }
+
+            Taskbar {
+                output: modelData.name
+                anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; bottomMargin: 1 }
+                maxWidth: parent.width - 2 * (Math.max(leftRow.width, rightRow.width) + 16)
+            }
+
+            RowLayout {
+                id: rightRow
+                anchors { right: parent.right; top: parent.top; bottom: parent.bottom; rightMargin: 4; bottomMargin: 1 }
+                spacing: 0
+
                 Tray {}
                 KbLayout {}
                 ClipboardButton {}
@@ -55,7 +69,7 @@ Variants {
                 Network {}
                 Battery {}
                 Clock {}
-                ShowDesktop {}
+                FloatToggle {}
             }
         }
     }
