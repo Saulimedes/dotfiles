@@ -1,8 +1,8 @@
-import Quickshell
+// niri's overview: every workspace zoomed out over the wallpaper, scroll through them, click again to leave.
 import QtQuick
 import ".."
 
 Pill {
     Label { icon: true; text: "󰖰" }
-    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/show-desktop"])
+    onClicked: Niri.action("toggle-overview")
 }
