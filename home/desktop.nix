@@ -77,6 +77,8 @@ in
   systemd.user.services = {
     # bar; colors live-reload from ~/.config/theme/quickshell.json (written by `theme`)
     quickshell = graphicalUnit "Quickshell bar" "${pkgs.quickshell}/bin/quickshell -c bar" {
+      # menu/taskbar icons follow the GTK icon theme (Papirus variants of the theme)
+      Service.Environment = [ "PATH=${path}" "QT_QPA_PLATFORMTHEME=gtk3" ];
       Service.Restart = "always";
     };
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {

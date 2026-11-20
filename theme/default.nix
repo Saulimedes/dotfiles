@@ -574,6 +574,7 @@ let
         # hardcoded one), so keep it absent
         rm -f "$cfg/gtk-3.0/gtk.css"
         [ -e "$dir/gtk-colors.css" ] && cp --no-preserve=mode "$dir/gtk-colors.css" "$cfg/gtk-3.0/gtk.css"
+        old_icons=$(sed -n 's/^gtk-icon-theme-name=//p' "$cfg/gtk-3.0/settings.ini" 2>/dev/null || true)
         for v in 3.0 4.0; do
           rm -f "$cfg/gtk-$v/settings.ini"
           cp --no-preserve=mode "$dir/gtk-settings.ini" "$cfg/gtk-$v/settings.ini"
@@ -599,6 +600,10 @@ let
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
         systemctl --user try-restart swaybg.service 2>/dev/null || true
+        # Qt reads the icon theme once at startup (QT_QPA_PLATFORMTHEME=gtk3): the bar restarts when it changes
+        if [ "$old_icons" != "$(cat "$dir/icon-theme")" ]; then
+          systemctl --user try-restart quickshell.service 2>/dev/null || true
+        fi
 
         # niri reloads its config (and includes) when the file changes: a real,
         # freshly written file, since store files all carry the same mtime
