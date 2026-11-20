@@ -194,6 +194,23 @@ from the compositor or died in an error, are found and removed."
       (set-frame-size frame width height)
       frame)))
 
+(defun my/popup-close (kind)
+  "Close the open popup of KIND, if any; return t when there was one.
+Lets the bar button / key that opened a popup also close it. The prompt is aborted
+from a timer (the daemon is inside the popup's minibuffer), `my/popup--with-frame'
+then deletes the frame."
+  (let ((frame (seq-find (lambda (f)
+                           (and (frame-parameter f 'my/popup)
+                                (equal (frame-parameter f 'name) (format "emacs-%s" kind))))
+                         (frame-list))))
+    (when frame
+      (run-at-time 0 nil
+                   (lambda ()
+                     (if (minibuffer-window-active-p (minibuffer-window frame))
+                         (abort-recursive-edit)
+                       (ignore-errors (delete-frame frame t)))))
+      t)))
+
 (defmacro my/popup--with-frame (kind &rest body)
   "Run BODY in a fresh popup frame for KIND and delete the frame afterwards.
 C-g and errors end up here too, so the frame never outlives its prompt."

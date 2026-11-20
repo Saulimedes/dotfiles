@@ -6,7 +6,7 @@ kind=${1:-}
 case $kind in
   # the daemon has no display of its own; hand it the compositor's current one
   launcher|windows|power|capture|clipboard|displays)
-    expr="(progn (setenv \"WAYLAND_DISPLAY\" \"${WAYLAND_DISPLAY:-wayland-1}\") (setenv \"NIRI_SOCKET\" \"${NIRI_SOCKET:-}\") (my/popup-$kind))" ;;
+    expr="(progn (setenv \"WAYLAND_DISPLAY\" \"${WAYLAND_DISPLAY:-wayland-1}\") (setenv \"NIRI_SOCKET\" \"${NIRI_SOCKET:-}\") (run-at-time 0 nil (function my/popup-$kind)))" ;;
   frame)    exec emacsclient --no-wait --create-frame ;;
   dired)    exec emacsclient --no-wait --create-frame --eval '(my/popup-dired)' ;;
   vterm)    exec emacsclient --no-wait --create-frame --eval '(vterm (generate-new-buffer-name "*vterm*"))' ;;
@@ -16,8 +16,16 @@ case $kind in
     ;;
 esac
 
+# Opening a popup that is already open closes it (the bar button toggles).
+case $kind in
+  launcher|windows|power|capture|clipboard|displays)
+    [ "$(emacsclient --eval "(my/popup-close \"$kind\")" 2>/dev/null)" = t ] && exit 0 ;;
+esac
+
+# The popup is started from a timer so this call returns at once: an 'emacsclient --eval'
+# that sits in the prompt would block every other call (including the toggle above).
 # The popup frame is created and removed inside Emacs (init.hyprland.el); this
-# call returns when the prompt is done (RET, C-g or Esc).
+
 emacsclient --eval "$expr" >/dev/null 2>&1 && exit 0
 
 command -v notify-send >/dev/null 2>&1 &&
