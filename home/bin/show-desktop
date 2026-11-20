@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Show desktop: niri has no minimize, so every window is parked on the hidden "stash"
+# workspace and the next call sends each one back to the workspace it came from.
+state="${XDG_RUNTIME_DIR:-/tmp}/show-desktop.json"
+
+if [ -s "$state" ]; then
+  # restore; windows closed meanwhile just fail quietly
+  wss=$(niri msg --json workspaces)
+  jq -r --argjson wss "$wss" '.windows[] | . as $w | ($wss[] | select(.id == $w.ws)) as $ws | "\($w.id) \($ws.idx)"' "$state" | while read -r id ws; do
+    niri msg action move-window-to-workspace --window-id "$id" --focus false "$ws" 2>/dev/null
+  done
+  focus=$(jq -r '.focus // empty' "$state")
+  [ -n "$focus" ] && niri msg action focus-window --id "$focus" 2>/dev/null
+  rm -f "$state"
+  exit 0
+fi
+
+wss=$(niri msg --json workspaces)
+niri msg --json windows | jq --argjson wss "$wss" '
+  {focus: (map(select(.is_focused)) | .[0].id),
+   windows: [ .[] | . as $w
+     | ($wss[] | select(.id == $w.workspace_id)) as $ws
+     | select($ws.name != "stash")
+     | {id: $w.id, ws: $ws.id} ]}' > "$state"
+
+if [ "$(jq '.windows | length' "$state")" -eq 0 ]; then rm -f "$state"; exit 0; fi
+jq -r '.windows[].id' "$state" | while read -r id; do
+  niri msg action move-window-to-workspace --window-id "$id" --focus false stash
+done
