@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-# Show desktop: jump to the empty "stash" workspace (just the wallpaper, windows stay where
-# they are, so you can scroll on through the other workspaces); the next call goes back.
-if niri msg --json workspaces | jq -e 'any(.[]; .is_focused and .name == "stash")' >/dev/null; then
-  niri msg action focus-workspace-previous
-else
-  niri msg action focus-workspace stash
-fi
