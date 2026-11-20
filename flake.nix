@@ -22,6 +22,9 @@
       url = "github:PeterMosmans/scan-mode";
       flake = false;
     };
+
+    # Navidrome/Subsonic music player (not in nixpkgs); release branch = stable builds
+    psysonic.url = "github:Psysonic/psysonic?ref=release";
   };
 
   outputs =

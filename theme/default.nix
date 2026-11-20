@@ -152,6 +152,35 @@ let
         name = "Papirus-Dark-green";
       };
     };
+    dracula = {
+      scheme = "dracula";
+      accent = "bd93f9";
+      dark = true;
+      other = "tokyo-night-light";
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3-dark";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored "violet";
+        name = "Papirus-Dark-violet";
+      };
+    };
+    seti = {
+      palette = palettes.seti;
+      dark = true;
+      other = "tokyo-night-light";
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3-dark";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored "green";
+        name = "Papirus-Dark-green";
+      };
+    };
     tron = {
       palette = palettes.tron;
       dark = true;
@@ -190,24 +219,35 @@ let
       base04 = "9a9a9a"; base05 = "f2f2f2"; base06 = "ffffff"; base07 = "ffffff";
       base08 = "ff5f5f"; base09 = "ffa05f"; base0A = "ffd75f"; base0B = "7ee787";
       base0C = "5fd7d7"; base0D = "8ab4ff"; base0E = "c792ea"; base0F = "b08968";
+      seg = "1c1c1c";
     };
     silver = {
       base00 = "e6e6e6"; base01 = "d8d8d8"; base02 = "c8c8c8"; base03 = "7a7a7a";
       base04 = "5a5a5a"; base05 = "1c1c1c"; base06 = "111111"; base07 = "000000";
       base08 = "c62828"; base09 = "e65100"; base0A = "9a7b00"; base0B = "2e7d32";
       base0C = "00838f"; base0D = "1f5fbf"; base0E = "7b3fb5"; base0F = "8d6e63";
+      seg = "c8c8c8";
     };
     matrix = {
       base00 = "000000"; base01 = "050a05"; base02 = "0b2a12"; base03 = "2d7a3e";
       base04 = "3fa356"; base05 = "00d936"; base06 = "66ff88"; base07 = "b8ffc8";
       base08 = "ff3b3b"; base09 = "ffa028"; base0A = "d4ff3a"; base0B = "00ff41";
       base0C = "00e5a8"; base0D = "39ff14"; base0E = "9dff00"; base0F = "00a82d";
+      seg = "0b2a12";
+    };
+    seti = {
+      base00 = "151718"; base01 = "1e2326"; base02 = "434546"; base03 = "41535b";
+      base04 = "858d8a"; base05 = "d4d7d6"; base06 = "eeeeee"; base07 = "ffffff";
+      base08 = "ce4045"; base09 = "db7b55"; base0A = "dccd69"; base0B = "9fca56";
+      base0C = "55dbbe"; base0D = "55b5db"; base0E = "a074c4"; base0F = "8a553f";
+      bar = "0d1011";
     };
     tron = {
       base00 = "000000"; base01 = "020c14"; base02 = "06283d"; base03 = "2a6f8f";
       base04 = "4aa3c7"; base05 = "7fdbff"; base06 = "b5ecff"; base07 = "e6faff";
       base08 = "ff3d3d"; base09 = "ff8a00"; base0A = "ffd24a"; base0B = "2bf5b0";
       base0C = "00e5ff"; base0D = "00c8ff"; base0E = "7a6bff"; base0F = "0a7fa8";
+      seg = "06283d";
     };
   };
 
@@ -228,6 +268,13 @@ let
       green = c "base0B";
       cyan = c "base0C";
       blue = c "base0D";
+      accent = if p ? accent then c "accent" else if t ? accent then "#${t.accent}" else blue;
+      # tmux status bar: bar background (darker than the window bg in seti) and the
+      # segment background; both fall back to theme colors
+      bar = if p ? bar then c "bar" else bg;
+      seg = if p ? seg then c "seg" else bgAlt;
+      dim = c "base04";
+      onlineScript = "${pkgs.tmuxPlugins.online-status}/share/tmux-plugins/online-status/scripts/online_status_icon.sh";
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
       rgba = s: a: "rgba(${noHash s}${a})";
@@ -244,9 +291,9 @@ let
         gtk-application-prefer-dark-theme=${if t.dark then "1" else "0"}
       '';
       gtkColors = ''
-        @define-color accent_bg_color ${blue};
+        @define-color accent_bg_color ${accent};
         @define-color accent_fg_color ${bg};
-        @define-color accent_color ${blue};
+        @define-color accent_color ${accent};
         @define-color destructive_bg_color ${red};
         @define-color destructive_fg_color ${bg};
         @define-color destructive_color ${red};
@@ -291,27 +338,43 @@ let
 
         /* thin accent hairlines instead of grey chrome; selection in the accent */
         window, .background { color: ${fg}; }
-        selection, *:selected { background-color: ${blue}; color: ${bg}; }
+        selection, *:selected { background-color: ${accent}; color: ${bg}; }
         entry, button { border-color: ${muted}; }
         separator { background-color: ${sel}; }
+        scale highlight, progressbar progress, levelbar block.filled { background-color: ${accent}; background-image: none; color: ${bg}; }
+        scale slider { background-color: ${fg}; background-image: none; border-color: ${accent}; }
+        scale trough, progressbar trough, levelbar trough { background-color: ${sel}; }
+        switch { background-color: ${sel}; border-color: ${muted}; }
+        switch:checked { background-color: ${accent}; }
+        switch slider { background-color: ${fg}; background-image: none; }
+        check:checked, radio:checked { background-color: ${accent}; background-image: none; color: ${bg}; border-color: ${accent}; }
+        notebook > header > tabs > tab:checked, tabs tab:checked { box-shadow: inset 0 -2px ${accent}; }
+        link, *:link { color: ${accent}; }
       '';
+      # Layout from the original Seti tmux theme, with the theme's hues spread over it:
+      # session in the accent, host in blue, window index in cyan, flags in
+      # magenta/yellow, clock in yellow. The online indicator calls the plugin script
+      # directly: the plugin only expands #{online_status} when it loads, so after a
+      # live `theme set` (re-sourcing this file) the placeholder stayed empty.
       tmuxConf = ''
         # generated by theme/default.nix; sourced by tmux.conf
-        set -g status-style "bg=${bg},fg=${fg}"
-        set -g message-style "bg=${sel},fg=${fg}"
-        set -g message-command-style "bg=${sel},fg=${fg}"
-        set -g mode-style "bg=${blue},fg=${bg}"
-        set -g status-left '#[bg=${blue},fg=${bg}] #S #[bg=${sel},fg=${fg}] #H #[bg=${bg}]'
-        set-window-option -g window-status-format "#[fg=${cyan},bg=${sel}] #I #[fg=${muted}]#W#[fg=${magenta}]#F #[bg=${bg}]"
-        set-window-option -g window-status-current-format "#[fg=${bg},bg=${blue}] #I #[fg=${fg},bg=${sel}] #W#F #[bg=${bg}]"
-        set -g status-right "#[fg=${fg},bg=${sel}] %H:%M #{online_status}"
-        set -g pane-active-border-style "fg=${blue}"
+        set -g status-style "bg=${bar},fg=${fg}"
+        set -g message-style "bg=${seg},fg=${fg}"
+        set -g message-command-style "bg=${seg},fg=${fg}"
+        set -g mode-style "bg=${green},fg=${bg}"
+        set -g status-left '#[bg=${green},fg=${bg},bold] #S #[bg=${seg},fg=${blue},nobold] #H #[bg=${bar}]'
+        set-window-option -g window-status-format "#[fg=${cyan},bg=${seg}] #I #[fg=${dim}]#W#[fg=${magenta}]#F #[bg=${bar}]"
+        set-window-option -g window-status-current-format "#[fg=${bg},bg=${green},bold] #I #[fg=${fg},bg=${seg},nobold] #W#[fg=${yellow}]#F #[bg=${bar}]"
+        set -g status-right "#[fg=${yellow},bg=${seg}] %H:%M #(${onlineScript})"
+        set -g window-status-separator ""
+        set -g pane-active-border-style "fg=${green}"
         set -g pane-border-style "fg=${muted}"
-        set -g @online_icon "#[fg=${bg},bg=${green}] "
-        set -g @offline_icon "#[fg=${bg},bg=${red}] "
+        set -g @online_icon "#[fg=${bar},bg=${green}] #[default]"
+        set -g @offline_icon "#[fg=${bar},bg=${red}] #[default]"
       '';
       emacsColors = lib.concatStringsSep " " (
-        map (k: ":${k} \"${c k}\"") (builtins.attrNames p)
+        map (k: ":${k} \"${c k}\"") (builtins.filter (k: k != "accent" && k != "bar" && k != "seg") (builtins.attrNames p))
+        ++ [ ":accent \"${accent}\"" ]
       );
       btop = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (k: v: "theme[${k}]=\"${v}\"") {
@@ -391,13 +454,13 @@ let
       EOF
 
       cat > $out/quickshell.json <<'EOF'
-      { "bg": "${bg}", "fg": "${fg}", "muted": "${muted}", "accent": "${blue}", "warning": "${yellow}", "critical": "${red}" }
+      { "bg": "${bg}", "fg": "${fg}", "muted": "${muted}", "accent": "${accent}", "warning": "${yellow}", "critical": "${red}" }
       EOF
 
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}ee
       text-color=${fg}
-      border-color=${blue}
+      border-color=${accent}
       [urgency=critical]
       border-color=${red}
       EOF
@@ -409,11 +472,11 @@ let
       selection_background ${fg}
       cursor ${fg}
       cursor_text_color ${bg}
-      url_color ${blue}
-      active_border_color ${blue}
+      url_color ${accent}
+      active_border_color ${accent}
       inactive_border_color ${muted}
       active_tab_foreground ${bg}
-      active_tab_background ${blue}
+      active_tab_background ${accent}
       inactive_tab_foreground ${fg}
       inactive_tab_background ${sel}
       ${lib.concatStringsSep "\n" (lib.imap0 (i: v: "color${toString i} ${v}") ansi)}
@@ -431,7 +494,7 @@ let
       cat > $out/hyprlock.conf <<'EOF'
       $bg = ${rgba bg "ff"}
       $fg = ${rgba fg "ff"}
-      $accent = ${rgba blue "ff"}
+      $accent = ${rgba accent "ff"}
       EOF
 
       # niri: included by ~/.config/niri/config.kdl, copied there by `theme`
@@ -439,7 +502,7 @@ let
       layout {
           background-color "${bg}"
           border {
-              active-color "${blue}"
+              active-color "${accent}"
               inactive-color "${muted}"
           }
       }

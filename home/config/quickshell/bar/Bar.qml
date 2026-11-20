@@ -55,6 +55,7 @@ Variants {
                 Network {}
                 Battery {}
                 Clock {}
+                ShowDesktop {}
             }
         }
     }

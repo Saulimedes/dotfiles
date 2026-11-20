@@ -1,4 +1,4 @@
-{ config, lib, pkgs, dotfilesDir, ... }:
+{ config, lib, pkgs, inputs, dotfilesDir, ... }:
 let
   theme = import ../theme { inherit pkgs lib; };
 in
@@ -24,7 +24,10 @@ in
     # gtk.enable stays off: the `theme` script owns gtk-{3,4}.0/settings.ini
   };
 
-  home.packages = [ theme.script ] ++ theme.packages;
+  home.packages = [
+    theme.script
+    inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
+  ] ++ theme.packages;
 
   # fonts the repo cannot ship (BerkeleyMono, private repo) are picked up from here
   fonts.fontconfig.enable = true;

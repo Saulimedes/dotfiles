@@ -22,6 +22,8 @@
         "@wheel"
       ];
       warn-dirty = false;
+      substituters = [ "https://psysonic.cachix.org" ];
+      trusted-public-keys = [ "psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA=" ];
     };
     gc = {
       automatic = true;

@@ -61,17 +61,44 @@
             (border-mode-line-inactive bg-main))))
   (setq modus-themes-common-palette-overrides my/modus-mode-line-overrides))
 
+(defun my/blend-hex (fg bg alpha)
+  "Mix hex color FG over BG with ALPHA (0-1)."
+  (apply #'color-rgb-to-hex
+         (append (cl-mapcar (lambda (a b) (+ (* alpha a) (* (- 1 alpha) b)))
+                            (color-name-to-rgb fg) (color-name-to-rgb bg))
+                 '(2))))
+
 (defun my/nix-theme-overrides ()
-  "Map the base16 palette in `my/nix-theme-colors` onto modus palette entries."
+  "Map the base16 palette in `my/nix-theme-colors` onto modus palette entries.
+Modus colors almost everything (links, prompts, headings, completion matches,
+region, mode-line state) from its blue family, so that family becomes the
+theme accent; the other hues map to the theme's own hues."
   (cl-flet ((c (k) (plist-get my/nix-theme-colors k)))
-    (append
-     my/modus-mode-line-overrides
-     `((bg-main ,(c :base00)) (bg-dim ,(c :base01)) (bg-alt ,(c :base01))
-       (bg-active ,(c :base02)) (bg-inactive ,(c :base01))
-       (bg-hover ,(c :base02)) (border ,(c :base03))
-       (fg-main ,(c :base05)) (fg-dim ,(c :base04)) (fg-alt ,(c :base04))
-       (red ,(c :base08)) (green ,(c :base0B)) (yellow ,(c :base0A))
-       (blue ,(c :base0D)) (magenta ,(c :base0E)) (cyan ,(c :base0C))))))
+    (let* ((bg (c :base00))
+           (accent (or (c :accent) (c :base0D)))
+           (hues `((red ,(c :base08)) (green ,(c :base0B)) (yellow ,(c :base0A))
+                   (blue ,accent) (magenta ,(c :base0E)) (cyan ,(c :base0C)))))
+      (append
+       my/modus-mode-line-overrides
+       `((bg-main ,bg) (bg-dim ,(c :base01)) (bg-alt ,(c :base01))
+         (bg-active ,(c :base02)) (bg-inactive ,(c :base01))
+         (bg-hover ,(c :base02)) (bg-hover-secondary ,(c :base02))
+         (bg-hl-line ,(c :base01)) (bg-region ,(c :base02)) (fg-region unspecified)
+         (bg-completion ,(c :base02)) (bg-paren-match ,(c :base02))
+         (border ,(c :base03))
+         (fg-main ,(c :base05)) (fg-dim ,(c :base04)) (fg-alt ,(c :base04))
+         (cursor ,accent) (fg-link ,accent) (fg-link-visited ,(c :base0E))
+         (fg-prompt ,accent) (fg-completion-match-0 ,accent)
+         (modeline-info ,accent) (fg-heading-1 ,accent) (fg-heading-2 ,accent))
+       (cl-loop for (hue col) in hues
+                append
+                `((,hue ,col)
+                  (,(intern (format "%s-warmer" hue)) ,col)
+                  (,(intern (format "%s-cooler" hue)) ,col)
+                  (,(intern (format "%s-faint" hue)) ,(my/blend-hex col (c :base05) 0.75))
+                  (,(intern (format "bg-%s-intense" hue)) ,(my/blend-hex col bg 0.40))
+                  (,(intern (format "bg-%s-subtle" hue)) ,(my/blend-hex col bg 0.22))
+                  (,(intern (format "bg-%s-nuanced" hue)) ,(my/blend-hex col bg 0.09))))))))
 
 (defun my/apply-nix-theme (&rest _)
   "(Re)load the theme the `theme` script selected. Safe to call live."
