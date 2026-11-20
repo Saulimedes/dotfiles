@@ -1,9 +1,20 @@
-// Tiled <-> floating for the focused window; the icon shows what it is now.
+// New-window mode: floating <-> tiling (script layout-mode, state file in the runtime dir).
+// Switching also flips the windows of the current workspace. The icon shows the mode.
+import Quickshell
+import Quickshell.Io
 import QtQuick
 import ".."
 
 Pill {
-    readonly property bool floating: Niri.focused ? Niri.focused.is_floating : false
+    property bool floating: true
     Label { icon: true; text: floating ? "󰖲" : "󰕰" }
-    onClicked: Niri.action("toggle-window-floating")
+    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/layout-mode", "toggle"])
+
+    FileView {
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/layout-mode"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: parent.floating = text().trim() !== "tiling"
+        onLoadFailed: parent.floating = true
+    }
 }
