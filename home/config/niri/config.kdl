@@ -61,7 +61,7 @@ workspace "6"
 workspace "7"
 workspace "8"
 workspace "9"
-workspace "stash"   // where show-desktop parks windows (hidden from the bar)
+workspace "stash"   // empty workspace the show-desktop button jumps to (hidden from the bar)
 
 prefer-no-csd
 hotkey-overlay {
