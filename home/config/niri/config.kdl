@@ -105,11 +105,8 @@ layer-rule {
     place-within-backdrop true
 }
 
-// Windows float by default (stacking, like a classic desktop); Mod+Shift+F tiles one.
-// Rules below this one can still override it.
-window-rule {
-    open-floating true
-}
+// Windows tile by default (niri's own default); Mod+Shift+F floats one, and the bar button
+// (layout-mode) switches how new windows open. Dialogs and popups float via the rules below.
 
 // Emacs frames default to 160x60 characters, larger than a laptop screen (the overflow
 // was clipped on the right/bottom): open them filling the working area (a hair under 100%: the border is drawn outside the window).

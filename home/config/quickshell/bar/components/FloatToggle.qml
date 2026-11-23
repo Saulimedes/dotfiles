@@ -6,7 +6,7 @@ import QtQuick
 import ".."
 
 Pill {
-    property bool floating: true
+    property bool floating: false
     Label { icon: true; text: floating ? "󰖲" : "󰕰" }
     onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/layout-mode", "toggle"])
 
@@ -14,7 +14,7 @@ Pill {
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/layout-mode"
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: parent.floating = text().trim() !== "tiling"
-        onLoadFailed: parent.floating = true
+        onLoaded: parent.floating = text().trim() === "floating"
+        onLoadFailed: parent.floating = false
     }
 }
