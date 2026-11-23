@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# layout-mode [toggle|floating|tiling|get]: how NEW windows open in niri (floating by default).
+# layout-mode [toggle|floating|tiling|get]: how NEW windows open in niri (tiling by default, like niri).
 # Switching also flips every window of the current workspace, so the mode is what you see.
 # Read by niri-autofloat (home/desktop.nix) and the bar button.
 state="${XDG_RUNTIME_DIR:-/tmp}/layout-mode"
-cur=$(cat "$state" 2>/dev/null || echo floating)
+cur=$(cat "$state" 2>/dev/null || echo tiling)
 
 case ${1:-toggle} in
   get) echo "$cur"; exit 0 ;;
-  toggle) [ "$cur" = floating ] && new=tiling || new=floating ;;
+  toggle) [ "$cur" = tiling ] && new=floating || new=tiling ;;
   floating|tiling) new=$1 ;;
   *) echo "usage: layout-mode [toggle|floating|tiling|get]" >&2; exit 2 ;;
 esac

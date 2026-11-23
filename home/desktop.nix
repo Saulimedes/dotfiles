@@ -7,9 +7,8 @@ let
   };
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
 
-  # Windows float by default. The `open-floating` window rule covers most apps, but
-  # some (kitty) open tiled anyway, so every new window is also floated from the
-  # event stream, or tiled when `layout-mode` (the bar button) says so. Each id is handled once.
+  # Windows tile by default (niri's default). When `layout-mode` (the bar button) is set to
+  # floating, every new window is floated from the event stream and centered. Each id is handled once.
   autofloat = pkgs.writeShellApplication {
     name = "niri-autofloat";
     runtimeInputs = [ pkgs.niri pkgs.jq ];
@@ -28,7 +27,7 @@ let
             if [[ "$title" =~ ^emacs-(launcher|windows|power|clipboard|displays|capture)$ ]]; then
               continue
             fi
-            mode=$(cat "$state" 2>/dev/null || echo floating)
+            mode=$(cat "$state" 2>/dev/null || echo tiling)
             if [ "$mode" = tiling ]; then
               [ "$floating" = true ] && niri msg action move-window-to-tiling --id "$id"
             else
