@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# space in|out|back|forward|save N|go N|watch
+d="${XDG_RUNTIME_DIR:-/tmp}/space"
+mkdir -p "$d"
+act() { niri msg action "$@"; }
+focused() { niri msg --json focused-window | jq -r '.id // empty'; }
+
+size() {
+  local w out
+  w=$(niri msg --json focused-window)
+  out=$(niri msg --json focused-output | jq '.logical')
+  jq -rn --argjson w "$w" --argjson o "$out" '
+    if $w == null then "none"
+    elif $w.layout.window_size == [$o.width, $o.height] then "full"
+    elif $w.is_floating then "float"
+    elif $w.layout.tile_size[0] >= $o.width * 0.95 then "max"
+    else "tile" end'
+}
+
+step() {
+  local pos i id cur alive hist
+  mapfile -t hist < "$d/history"
+  pos=$(cat "$d/pos")
+  cur=$(focused)
+  alive=$(niri msg --json windows | jq -r '.[].id')
+  for ((i = pos + $1; i >= 0 && i < ${#hist[@]}; i += $1)); do
+    id=${hist[i]}
+    [ "$id" != "$cur" ] && grep -qx "$id" <<< "$alive" || continue
+    echo "$i" > "$d/pos"
+    act focus-window --id "$id"
+    return
+  done
+}
+
+case $1 in
+  in)
+    if [ "$(niri msg --json overview-state | jq .is_open)" = true ]; then act close-overview
+    elif [ "$(size)" = tile ]; then act maximize-column
+    fi ;;
+  out)
+    case $(size) in
+      full) act fullscreen-window ;;
+      max)
+        act maximize-column
+        sleep 0.3
+        [ "$(size)" = max ] && act set-column-width 50% ;;
+      *) act open-overview ;;
+    esac ;;
+  back) step -1 ;;
+  forward) step 1 ;;
+  save) focused > "$d/view-$2" && notify-send -t 1500 "View $2 saved" ;;
+  go) [ -s "$d/view-$2" ] && act focus-window --id "$(cat "$d/view-$2")" ;;
+  watch)
+    : > "$d/history"; echo -1 > "$d/pos"
+    niri msg --json event-stream \
+      | jq --unbuffered -r '(.WindowFocusChanged.id // empty),
+          (.WindowOpenedOrChanged.window // empty | select(.is_focused) | .id)' \
+      | while read -r id; do
+          mapfile -t hist < "$d/history"
+          pos=$(cat "$d/pos")
+          [ "$pos" -ge 0 ] && [ "${hist[pos]}" = "$id" ] && continue
+          hist=("${hist[@]:0:pos+1}" "$id")
+          hist=("${hist[@]: -$((${#hist[@]} < 100 ? ${#hist[@]} : 100))}")
+          printf '%s\n' "${hist[@]}" > "$d/history"
+          echo $((${#hist[@]} - 1)) > "$d/pos"
+        done ;;
+  *) echo "usage: space in|out|back|forward|save N|go N|watch" >&2; exit 2 ;;
+esac

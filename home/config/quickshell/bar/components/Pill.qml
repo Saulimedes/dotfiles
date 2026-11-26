@@ -7,6 +7,7 @@ Item {
     id: root
     default property alias content: row.data
     property bool active: false
+    readonly property alias hovered: area.containsMouse
     signal clicked(var mouse)
     signal wheel(var wheel)
 

@@ -63,6 +63,7 @@ Variants {
                 Tray {}
                 KbLayout {}
                 ClipboardButton {}
+                Media {}
                 Volume {}
                 Bluetooth {}
                 Network {}
