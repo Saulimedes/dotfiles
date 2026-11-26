@@ -22,13 +22,13 @@ Item {
         const e = DesktopEntries.heuristicLookup(app)
         return Quickshell.iconPath(e ? e.icon : app, "application-x-executable")
     }
-    function focus(w) { Niri.action("focus-window", "--id", String(w.id)) }
+    function jump(w) { Niri.action("focus-window", "--id", String(w.id)) }
     function cycle(app, step) {
         const list = windowsOf(app)
         const i = list.findIndex(w => w.is_focused)
-        if (i >= 0) return focus(list[(i + step + list.length) % list.length])
+        if (i >= 0) return jump(list[(i + step + list.length) % list.length])
         const t = w => w.focus_timestamp ? w.focus_timestamp.secs + w.focus_timestamp.nanos / 1e9 : 0
-        focus(list.slice().sort((a, b) => t(b) - t(a))[0])
+        jump(list.slice().sort((a, b) => t(b) - t(a))[0])
     }
     function showMenu(app, item) {
         if (menu.visible && menuApp === app) return
@@ -121,17 +121,18 @@ Item {
                 id: list
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
                 Repeater {
-                    model: menu.windows
+                    model: ScriptModel { values: menu.windows.map(w => w.id) }
                     Rectangle {
                         id: entry
-                        required property var modelData
-                        readonly property var space: Niri.workspaces.find(s => s.id === modelData.workspace_id)
+                        required property int modelData
+                        readonly property var win: menu.windows.find(w => w.id === modelData) || ({})
+                        readonly property var space: Niri.workspaces.find(s => s.id === win.workspace_id)
                         width: list.width; height: 30; radius: 6
-                        color: modelData.is_focused ? Theme.pill : over.hovered ? Theme.hover : "transparent"
+                        color: win.is_focused ? Theme.pill : over.hovered ? Theme.hover : "transparent"
                         HoverHandler { id: over }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: { bar.focus(entry.modelData); menu.visible = false }
+                            onClicked: { bar.jump(entry.win); menu.visible = false }
                         }
                         Label {
                             x: 8
@@ -141,7 +142,7 @@ Item {
                         Label {
                             x: 28; width: parent.width - 58
                             elide: Text.ElideRight
-                            text: entry.modelData.title || bar.menuApp
+                            text: entry.win.title || bar.menuApp
                         }
                         Label {
                             x: parent.width - 22
@@ -150,7 +151,7 @@ Item {
                             visible: over.hovered
                             MouseArea {
                                 anchors { fill: parent; margins: -6 }
-                                onClicked: Niri.action("close-window", "--id", String(entry.modelData.id))
+                                onClicked: Niri.action("close-window", "--id", String(entry.modelData))
                             }
                         }
                     }
