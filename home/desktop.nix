@@ -94,6 +94,9 @@ in
     swaybg = graphicalUnit "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i %h/.config/theme/current/wallpaper.png" {
       Service.Restart = "always";
     };
+    space-history = graphicalUnit "niri focus history" "%h/.local/bin/space watch" {
+      Service.Restart = "always";
+    };
     autofloat = graphicalUnit "Float new niri windows" "${autofloat}/bin/niri-autofloat" {
       Service.Restart = "always";
     };

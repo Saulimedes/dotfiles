@@ -224,6 +224,25 @@ binds {
     Super+TouchpadScrollDown cooldown-ms=250 { focus-workspace-down; }
     Super+TouchpadScrollUp cooldown-ms=250 { focus-workspace-up; }
 
+    Super+Ctrl+Up { spawn-sh "$HOME/.local/bin/space out"; }
+    Super+Ctrl+Down { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+Left { spawn-sh "$HOME/.local/bin/space back"; }
+    Super+Ctrl+Right { spawn-sh "$HOME/.local/bin/space forward"; }
+    Super+Ctrl+WheelScrollUp cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space out"; }
+    Super+Ctrl+WheelScrollDown cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+TouchpadScrollUp cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space out"; }
+    Super+Ctrl+TouchpadScrollDown cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+1 { spawn-sh "$HOME/.local/bin/space go 1"; }
+    Super+Ctrl+Shift+1 { spawn-sh "$HOME/.local/bin/space save 1"; }
+    Super+Ctrl+2 { spawn-sh "$HOME/.local/bin/space go 2"; }
+    Super+Ctrl+Shift+2 { spawn-sh "$HOME/.local/bin/space save 2"; }
+    Super+Ctrl+3 { spawn-sh "$HOME/.local/bin/space go 3"; }
+    Super+Ctrl+Shift+3 { spawn-sh "$HOME/.local/bin/space save 3"; }
+    Super+Ctrl+4 { spawn-sh "$HOME/.local/bin/space go 4"; }
+    Super+Ctrl+Shift+4 { spawn-sh "$HOME/.local/bin/space save 4"; }
+    Super+Ctrl+5 { spawn-sh "$HOME/.local/bin/space go 5"; }
+    Super+Ctrl+Shift+5 { spawn-sh "$HOME/.local/bin/space save 5"; }
+
     // niri's built-in screenshot UI (saved + copied)
     Print { screenshot; }
     Ctrl+Print { screenshot-screen; }
