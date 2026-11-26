@@ -153,12 +153,15 @@ binds {
     Super+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
     Super+P { spawn-sh "$HOME/.local/bin/emacs-popup displays"; }
     Super+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
-    Super+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
+    Super+E { spawn-sh "nirius focus-or-spawn --app-id '^emacs$' $HOME/.local/bin/emacs-popup frame"; }
+    Super+Alt+E { spawn-sh "$HOME/.local/bin/emacs-popup frame"; }
     Super+Shift+E { spawn-sh "$HOME/.local/bin/emacs-popup dired"; }
     Super+Shift+Return { spawn-sh "$HOME/.local/bin/emacs-popup vterm"; }
 
-    Super+Return { spawn "kitty"; }
-    Super+B { spawn "brave-origin"; }
+    Super+Return { spawn-sh "$HOME/.local/bin/term-here"; }
+    Super+B { spawn "nirius" "focus-or-spawn" "--app-id" "(?i)brave" "brave-origin"; }
+    Super+Shift+B { spawn "brave-origin"; }
+    Super+N { spawn "nirius" "focus-or-spawn" "--app-id" "(?i)psysonic" "psysonic"; }
     Super+Escape { spawn "loginctl" "lock-session"; }
 
     // theming: `theme` switches GTK, icons, Emacs, the bar, mako, kitty, borders together
@@ -173,14 +176,14 @@ binds {
     Super+W { toggle-column-tabbed-display; }
     Super+O { toggle-overview; }
 
-    Super+Left { focus-column-left; }
-    Super+Right { focus-column-right; }
-    Super+Down { focus-window-down; }
-    Super+Up { focus-window-up; }
-    Super+H { focus-column-left; }
-    Super+L { focus-column-right; }
-    Super+J { focus-window-down; }
-    Super+K { focus-window-up; }
+    Super+Left { spawn-sh "$HOME/.local/bin/niri-nav left"; }
+    Super+Right { spawn-sh "$HOME/.local/bin/niri-nav right"; }
+    Super+Down { spawn-sh "$HOME/.local/bin/niri-nav down"; }
+    Super+Up { spawn-sh "$HOME/.local/bin/niri-nav up"; }
+    Super+H { spawn-sh "$HOME/.local/bin/niri-nav left"; }
+    Super+L { spawn-sh "$HOME/.local/bin/niri-nav right"; }
+    Super+J { spawn-sh "$HOME/.local/bin/niri-nav down"; }
+    Super+K { spawn-sh "$HOME/.local/bin/niri-nav up"; }
 
     Super+Shift+Left { move-column-left; }
     Super+Shift+Right { move-column-right; }
@@ -232,16 +235,21 @@ binds {
     Super+Ctrl+WheelScrollDown cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space in"; }
     Super+Ctrl+TouchpadScrollUp cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space out"; }
     Super+Ctrl+TouchpadScrollDown cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space in"; }
-    Super+Ctrl+1 { spawn-sh "$HOME/.local/bin/space go 1"; }
-    Super+Ctrl+Shift+1 { spawn-sh "$HOME/.local/bin/space save 1"; }
-    Super+Ctrl+2 { spawn-sh "$HOME/.local/bin/space go 2"; }
-    Super+Ctrl+Shift+2 { spawn-sh "$HOME/.local/bin/space save 2"; }
-    Super+Ctrl+3 { spawn-sh "$HOME/.local/bin/space go 3"; }
-    Super+Ctrl+Shift+3 { spawn-sh "$HOME/.local/bin/space save 3"; }
-    Super+Ctrl+4 { spawn-sh "$HOME/.local/bin/space go 4"; }
-    Super+Ctrl+Shift+4 { spawn-sh "$HOME/.local/bin/space save 4"; }
-    Super+Ctrl+5 { spawn-sh "$HOME/.local/bin/space go 5"; }
-    Super+Ctrl+Shift+5 { spawn-sh "$HOME/.local/bin/space save 5"; }
+    Super+Ctrl+1 { spawn "nirius" "focus-marked" "1"; }
+    Super+Ctrl+Shift+1 { spawn-sh "$HOME/.local/bin/mark toggle 1"; }
+    Super+Ctrl+Alt+1 { spawn-sh "$HOME/.local/bin/mark pull 1"; }
+    Super+Ctrl+2 { spawn "nirius" "focus-marked" "2"; }
+    Super+Ctrl+Shift+2 { spawn-sh "$HOME/.local/bin/mark toggle 2"; }
+    Super+Ctrl+Alt+2 { spawn-sh "$HOME/.local/bin/mark pull 2"; }
+    Super+Ctrl+3 { spawn "nirius" "focus-marked" "3"; }
+    Super+Ctrl+Shift+3 { spawn-sh "$HOME/.local/bin/mark toggle 3"; }
+    Super+Ctrl+Alt+3 { spawn-sh "$HOME/.local/bin/mark pull 3"; }
+    Super+Ctrl+4 { spawn "nirius" "focus-marked" "4"; }
+    Super+Ctrl+Shift+4 { spawn-sh "$HOME/.local/bin/mark toggle 4"; }
+    Super+Ctrl+Alt+4 { spawn-sh "$HOME/.local/bin/mark pull 4"; }
+    Super+Ctrl+5 { spawn "nirius" "focus-marked" "5"; }
+    Super+Ctrl+Shift+5 { spawn-sh "$HOME/.local/bin/mark toggle 5"; }
+    Super+Ctrl+Alt+5 { spawn-sh "$HOME/.local/bin/mark pull 5"; }
 
     // niri's built-in screenshot UI (saved + copied)
     Print { screenshot; }
