@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# niri-nav left|right|up|down: move between Emacs windows, then niri windows
+dir=$1
+app=$(niri msg --json focused-window | jq -r '.app_id // ""')
+if [ "$app" = emacs ] &&
+  [ "$(timeout 0.5 emacsclient --eval "(my/niri-windmove '$dir)" 2>/dev/null)" = t ]; then
+  exit 0
+fi
+case $dir in
+  left | right) niri msg action "focus-column-$dir" ;;
+  up | down) niri msg action "focus-window-$dir" ;;
+esac

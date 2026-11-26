@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# space in|out|back|forward|save N|go N|watch
+# space in|out|back|forward|watch
 d="${XDG_RUNTIME_DIR:-/tmp}/space"
 mkdir -p "$d"
 act() { niri msg action "$@"; }
@@ -48,8 +48,6 @@ case $1 in
     esac ;;
   back) step -1 ;;
   forward) step 1 ;;
-  save) focused > "$d/view-$2" && notify-send -t 1500 "View $2 saved" ;;
-  go) [ -s "$d/view-$2" ] && act focus-window --id "$(cat "$d/view-$2")" ;;
   watch)
     : > "$d/history"; echo -1 > "$d/pos"
     niri msg --json event-stream \
@@ -64,5 +62,5 @@ case $1 in
           printf '%s\n' "${hist[@]}" > "$d/history"
           echo $((${#hist[@]} - 1)) > "$d/pos"
         done ;;
-  *) echo "usage: space in|out|back|forward|save N|go N|watch" >&2; exit 2 ;;
+  *) echo "usage: space in|out|back|forward|watch" >&2; exit 2 ;;
 esac

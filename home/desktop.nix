@@ -1,5 +1,5 @@
 # niri session: configs plus every long-running piece as a systemd user unit.
-{ config, lib, pkgs, dotfilesDir, ... }:
+{ config, lib, pkgs, dotfilesDir, pkgs-unstable, ... }:
 let
   rec' = source: {
     inherit source;
@@ -94,6 +94,9 @@ in
     swaybg = graphicalUnit "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i %h/.config/theme/current/wallpaper.png" {
       Service.Restart = "always";
     };
+    niriusd = graphicalUnit "nirius daemon" "${pkgs-unstable.nirius}/bin/niriusd" {
+      Service.Restart = "always";
+    };
     space-history = graphicalUnit "niri focus history" "%h/.local/bin/space watch" {
       Service.Restart = "always";
     };
@@ -106,6 +109,8 @@ in
     # history of everything copied (text); Emacs reads it back, see init.clipboard.el
     cliphist = graphicalUnit "Clipboard history" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist -max-items 500 store" { };
   };
+
+  home.packages = [ pkgs-unstable.nirius pkgs.ycwd ];
 
   programs.brave = {
     enable = true;

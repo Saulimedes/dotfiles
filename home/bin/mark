@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# mark toggle|pull N
+case $1 in
+  toggle)
+    msg=$(nirius toggle-mark "$2") && notify-send -t 1500 "Mark $2" "${msg%% for *}" ;;
+  pull)
+    id=$(nirius list-marked "$2" | sed -n 's/^id: \([0-9]*\),.*/\1/p' | head -1)
+    [ -n "$id" ] || exit 0
+    idx=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .idx')
+    niri msg action move-window-to-workspace --window-id "$id" "$idx"
+    niri msg action focus-window --id "$id" ;;
+  *) echo "usage: mark toggle|pull N" >&2; exit 2 ;;
+esac

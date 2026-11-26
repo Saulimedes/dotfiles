@@ -291,4 +291,27 @@ C-g and errors end up here too, so the frame never outlives its prompt."
   (let ((dir (expand-file-name "~/")))
     (if (fboundp 'dirvish) (dirvish dir) (dired dir))))
 
+(require 'windmove)
+
+(defun my/niri-frame ()
+  "The frame that has compositor focus."
+  (or (seq-find (lambda (f) (eq (frame-focus-state f) t)) (frame-list))
+      (selected-frame)))
+
+(defun my/niri-windmove (dir)
+  "Select the Emacs window in direction DIR; return nil at the frame's edge."
+  (with-selected-frame (my/niri-frame)
+    (let ((window (windmove-find-other-window dir)))
+      (when (and window
+                 (or (not (window-minibuffer-p window))
+                     (minibuffer-window-active-p window)))
+        (select-window window)
+        t))))
+
+(defun my/niri-directory ()
+  "Local directory of the focused buffer, or nil."
+  (with-current-buffer (window-buffer (frame-selected-window (my/niri-frame)))
+    (unless (file-remote-p default-directory)
+      (expand-file-name default-directory))))
+
 (provide 'init.niri)
