@@ -1,5 +1,6 @@
 // Open windows grouped by app; hovering a group lists its windows.
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import QtQuick
 import ".."
@@ -13,6 +14,7 @@ Item {
     property Item menuAnchor: null
     property string hoverApp: ""
     property Item hoverItem: null
+    property var buffers: []
     height: parent.height
     width: Math.min(row.implicitWidth, maxWidth)
     clip: true
@@ -36,6 +38,7 @@ Item {
         menuApp = app
         menuAnchor = item
         menu.visible = true
+        if (app === "emacs") query.running = true
     }
 
     Timer { id: enter; interval: 250; onTriggered: if (bar.hoverItem) bar.showMenu(bar.hoverApp, bar.hoverItem) }
@@ -97,6 +100,12 @@ Item {
         }
     }
 
+    Process {
+        id: query
+        command: ["timeout", "1", "emacsclient", "--eval", "(my/niri-buffers)"]
+        stdout: StdioCollector { onStreamFinished: { try { bar.buffers = JSON.parse(JSON.parse(text)) } catch (e) { bar.buffers = [] } } }
+    }
+
     PopupWindow {
         id: menu
         readonly property var windows: bar.windowsOf(bar.menuApp)
@@ -152,6 +161,46 @@ Item {
                             MouseArea {
                                 anchors { fill: parent; margins: -6 }
                                 onClicked: Niri.action("close-window", "--id", String(entry.modelData))
+                            }
+                        }
+                    }
+                }
+                Label {
+                    visible: bufferList.count > 0
+                    anchors.verticalCenter: undefined
+                    leftPadding: 8; topPadding: 6; bottomPadding: 2
+                    text: "Buffers"
+                    color: Theme.muted
+                    font.pixelSize: Theme.fontSize - 3
+                }
+                Repeater {
+                    id: bufferList
+                    model: ScriptModel { values: bar.menuApp === "emacs" ? bar.buffers.map(b => b.name) : [] }
+                    Rectangle {
+                        id: item
+                        required property string modelData
+                        readonly property var buffer: bar.buffers.find(b => b.name === modelData) || ({})
+                        width: list.width; height: 26; radius: 6
+                        color: pointer.containsMouse ? Theme.hover : "transparent"
+                        Label {
+                            x: 8
+                            icon: true
+                            text: item.buffer.modified ? "󰏫" : item.buffer.shown ? "󰈈" : ""
+                            color: Theme.muted
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                        Label {
+                            x: 28; width: parent.width - 36
+                            elide: Text.ElideMiddle
+                            text: item.modelData
+                        }
+                        MouseArea {
+                            id: pointer
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/emacs-jump", item.modelData])
+                                menu.visible = false
                             }
                         }
                     }
