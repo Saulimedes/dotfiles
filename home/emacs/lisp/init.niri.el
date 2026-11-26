@@ -314,4 +314,40 @@ C-g and errors end up here too, so the frame never outlives its prompt."
     (unless (file-remote-p default-directory)
       (expand-file-name default-directory))))
 
+(defun my/niri-buffers ()
+  "JSON list of the buffers worth jumping to, most recent first."
+  (let ((buffers
+         (seq-filter
+          (lambda (b)
+            (with-current-buffer b
+              (let ((name (buffer-name)))
+                (and (not (string-prefix-p " " name))
+                     (or (not (string-prefix-p "*" name))
+                         (equal name "*scratch*")
+                         (derived-mode-p 'vterm-mode 'eshell-mode 'shell-mode
+                                         'dired-mode 'agent-shell-mode))))))
+          (buffer-list))))
+    (json-serialize
+     (vconcat
+      (mapcar (lambda (b)
+                `((name . ,(buffer-name b))
+                  (modified . ,(if (and (buffer-file-name b) (buffer-modified-p b)) t :false))
+                  (shown . ,(if (get-buffer-window b t) t :false))))
+              (seq-take buffers 15))))))
+
+(defun my/niri-show-buffer (name)
+  "Select the window showing buffer NAME and return its frame's title.
+Return nil when no frame shows it."
+  (when-let* ((window (get-buffer-window name t))
+              (frame (window-frame window))
+              (title (frame-parameter frame 'name)))
+    (select-window window)
+    title))
+
+(defun my/niri-switch-buffer (name)
+  "Show buffer NAME in the focused frame."
+  (with-selected-frame (my/niri-frame)
+    (switch-to-buffer name)
+    t))
+
 (provide 'init.niri)
