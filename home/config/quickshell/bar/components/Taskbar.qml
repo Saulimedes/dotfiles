@@ -1,4 +1,3 @@
-// Open windows grouped by app; hovering a group lists its windows.
 import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets

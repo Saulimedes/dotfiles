@@ -1,5 +1,4 @@
 pragma Singleton
-// Bar options that survive a restart: ~/.local/state/quickshell-bar.json
 import Quickshell
 import Quickshell.Io
 import QtQuick

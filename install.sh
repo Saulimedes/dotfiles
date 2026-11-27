@@ -60,7 +60,6 @@ nixos-install --root /mnt --no-root-passwd --flake "path:/mnt/etc/nixos#$host"
 
 printf 'becker:%s\n' "$(cat "$userpw")" | nixos-enter --root /mnt -c chpasswd
 
-# the flake lives in ~/dotfiles (Emacs and nvim config are symlinked from there); /etc/nixos is only the install-time copy
 mkdir -p /mnt/home/becker
 mkdir -p /mnt/home/becker/dotfiles
 cp -a "$here"/. /mnt/home/becker/dotfiles/

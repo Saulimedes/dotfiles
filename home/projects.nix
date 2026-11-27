@@ -1,5 +1,3 @@
-# `project-new DIR [template]`: per-project environment with its own SSH key,
-# GPG home, pass store and kube/AWS/OCI/Azure/GCP/Vault state (see lib/project.nix).
 { pkgs, ... }:
 {
   home.packages = [

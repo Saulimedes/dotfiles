@@ -1,5 +1,3 @@
-# Emacs entirely from Nix: no straight.el/package.el at runtime.
-# The Lisp config stays editable in place (out-of-store symlinks into this repo).
 {
   config,
   lib,
@@ -15,7 +13,6 @@ let
   emacsPackage = (pkgs-unstable.emacsPackagesFor pkgs-unstable.emacs-pgtk).emacsWithPackages (
     epkgs:
     let
-      # not in nixpkgs: pinned through flake inputs
       claude-code-ide = epkgs.melpaBuild {
         pname = "claude-code-ide";
         version = "0.0.1";
@@ -62,7 +59,6 @@ let
     ]
   );
 
-  # init.code-tools.el uses (executable-find "epdfinfo")
   epdfinfo = pkgs.runCommand "epdfinfo-link" { } ''
     mkdir -p $out/bin
     ln -s ${pkgs-unstable.emacsPackages.pdf-tools}/share/emacs/site-lisp/elpa/pdf-tools-*/epdfinfo $out/bin/epdfinfo
@@ -75,8 +71,6 @@ in
     epdfinfo
   ];
 
-  # early-init.el sets user-emacs-directory to ~/.cache/emacs, so ~/.emacs.d
-  # only holds the (read-mostly) config; symlink entries, not the directory.
   home.file = lib.genAttrs [
     ".emacs.d/init.el"
     ".emacs.d/early-init.el"

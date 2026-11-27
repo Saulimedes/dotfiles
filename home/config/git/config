@@ -1,5 +1,4 @@
 [include]
-  # name/email: `identity-setup` writes this untracked file
   path = ~/.config/git/identity
 [user]
   useConfigOnly = true

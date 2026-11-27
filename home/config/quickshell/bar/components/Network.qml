@@ -4,7 +4,6 @@ import QtQuick
 import ".."
 
 Pill {
-    // the connected wifi network of any wifi device, else wired/none
     readonly property var wifi: {
         for (const d of Networking.devices.values)
             if (d.networks)

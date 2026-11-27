@@ -1,4 +1,3 @@
-// New-window mode (script layout-mode); the icon shows it.
 import Quickshell
 import Quickshell.Io
 import QtQuick

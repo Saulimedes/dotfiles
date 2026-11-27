@@ -1,4 +1,3 @@
-// Where a macOS bar has File Edit View ...: the workspaces, occupied and focused only.
 import QtQuick
 import QtQuick.Layouts
 import ".."

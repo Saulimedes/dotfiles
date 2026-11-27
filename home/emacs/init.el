@@ -17,8 +17,6 @@
   (with-temp-buffer (write-file custom-file)))
 (load custom-file)
 
-;; Packages come from Nix (home/emacs.nix puts every package on load-path and
-;; loads their autoloads), so there is no package manager at runtime.
 (require (quote use-package))
 (setq use-package-always-ensure nil)
 
@@ -67,12 +65,6 @@
 (setq select-enable-clipboard t
       select-enable-primary t)
 
-;; Identity - read from git config rather than duplicating name/email into a
-;; second place. git config is already the canonical
-;; source (programs.git in home/shell.nix). Magit itself
-;; needs no separate setup, it reads git config directly; this is for the
-;; two standard Emacs variables that don't: epa-file-encrypt-to and the
-;; org #+AUTHOR: templates in init.project-manager.el/init.projectile.el.
 (let ((git-name (string-trim (shell-command-to-string "git config --get user.name")))
       (git-email (string-trim (shell-command-to-string "git config --get user.email"))))
   (unless (string-empty-p git-name)

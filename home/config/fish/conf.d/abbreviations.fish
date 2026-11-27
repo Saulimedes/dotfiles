@@ -33,7 +33,6 @@ abbr kgsv "kubectl get service -o wide"
 abbr kl "kubectl logs -f"
 abbr kw "watch kubectl get -f"
 
-# NixOS
 abbr nrs "sudo nixos-rebuild switch --flake ~/dotfiles"
 abbr nrb "nix run ~/dotfiles#build"
 abbr th "theme"
@@ -46,7 +45,6 @@ abbr rsm "rsync -avz --progress --remove-source-files"
 abbr rss "rsync -avzu --progress"
 abbr rsd "rsync -avzn --progress"
 
-# Projects
 abbr pn "project-new"
 
 # System

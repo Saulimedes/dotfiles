@@ -22,16 +22,9 @@ Listing order, symlinks, refreshing and dragging files out of Emacs.
 (use-package dired
   :ensure nil
   :custom
-  ;; sort_by = "mtime", sort_reverse, sort_dir_first (-t lists newest first)
   (dired-listing-switches "-lAh --group-directories-first --no-group -t")
-  ;; show_symlink = true
   (dired-hide-details-hide-symlink-targets nil)
-  ;; follow changes on disk, so there is no need for `g' to refresh
   (dired-auto-revert-buffer #'dired-directory-changed-p)
-  ;; dragon replacement: hold the left button on a file (or on one of several
-  ;; marked files) and drag it into another program. Dropping files from other
-  ;; programs onto a dired window copies/moves them in (built in, asks first).
-  ;; Plain click still works; C-drag = copy, S-drag = move, M-drag = link.
   (dired-mouse-drag-files t))
 #+end_src
 
@@ -64,22 +57,13 @@ away its expanded folders and cursor position.
 (use-package dirvish
   :init (dirvish-override-dired-mode)
   :custom
-  ;; ratio = [1, 4, 3]: parent 1/8, preview 3/8, current gets the other half
   (dirvish-default-layout '(1 0.125 0.375))
-  ;; linemode = "size", plus icons and the folder arrows of TAB
   (dirvish-attributes '(nerd-icons subtree-state file-size))
   (dirvish-mode-line-format '(:left (sort symlink) :right (omit yank index)))
-  ;; the default `open' kills the index buffer on quit, so hiding the sidebar
-  ;; threw away its expanded folders and cursor position
   (dirvish-reuse-session t)
   :config
-  ;; scrolloff = 5; mouse_events: left click expands a folder or opens a file
-  ;; (a click must not count as following a link for that, hence the local
-  ;; mouse-1 setting); no line numbers or tab line in the panes
   (add-hook 'dirvish-setup-hook
             (lambda ()
-              ;; line-spacing 0: with spacing the vertical subtree guides
-              ;; (" │") show a gap between every row
               (setq-local scroll-margin 5
                           mouse-1-click-follows-link nil
                           display-line-numbers nil
@@ -126,7 +110,6 @@ marked.
       (save-excursion (dired-mark 1)))
     (let ((files (dired-get-marked-files)))
       (setq my/dirvish-paste-fn fn)
-      ;; same as the yazi binding: the URIs also go to the system clipboard
       (when-let* ((copy (executable-find "copy")))
         (with-temp-buffer
           (dolist (f files) (insert "file://" f "\n"))
@@ -505,9 +488,6 @@ lives outside that folder.
   (dirvish-side-mode-line-format nil)
   :config
   (dirvish-side-follow-mode 1)
-  ;; A hidden sidebar reopens on the project root of the current buffer, which
-  ;; undid `h' (root moved up) and every other root change. Reopen where it
-  ;; was left instead, unless the current buffer lives outside that folder.
   (define-advice dirvish-side (:around (orig &optional path) resume-root)
     (let* ((dv (and (not path) (not (dirvish-side--session-visible-p))
                     (dirvish--get-session 'type 'side)))

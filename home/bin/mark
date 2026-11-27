@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# mark toggle|pull N
 case $1 in
   toggle)
     msg=$(nirius toggle-mark "$2") && notify-send -t 1500 "Mark $2" "${msg%% for *}" ;;

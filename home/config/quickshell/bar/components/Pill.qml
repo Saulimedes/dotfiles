@@ -1,4 +1,3 @@
-// A bar item: padding, hover highlight, optional click.
 import QtQuick
 import QtQuick.Layouts
 import ".."

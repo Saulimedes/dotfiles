@@ -1,4 +1,3 @@
-// Rounded screen corners, drawn over everything (click-through).
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -28,7 +27,6 @@ Variants {
                     const c = getContext("2d")
                     c.reset()
                     c.fillStyle = "black"
-                    // the corner square minus the quarter circle that stays visible
                     c.beginPath()
                     c.rect(0, 0, r, r)
                     c.arc(modelData[0] ? 0 : r, modelData[1] ? 0 : r, r, 0, Math.PI * 2, true)

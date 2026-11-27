@@ -1,5 +1,3 @@
-// Month view under the clock, optionally with ISO week numbers (the "KW" toggle,
-// remembered in Settings). Closes shortly after the pointer leaves it.
 import Quickshell
 import QtQuick
 import ".."
@@ -21,7 +19,6 @@ PopupWindow {
     implicitHeight: col.implicitHeight + 24
     color: "transparent"
 
-    // ISO 8601 week number
     function isoWeek(d) {
         const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
         t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
@@ -59,7 +56,7 @@ PopupWindow {
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    Rectangle { // calendar week toggle
+                    Rectangle {
                         width: kw.implicitWidth + 12; height: 24; radius: 6
                         color: root.weeks ? Theme.pill : kwArea.containsMouse ? Theme.hover : "transparent"
                         Label {
@@ -97,7 +94,6 @@ PopupWindow {
             Grid {
                 columns: root.cols
                 width: parent.width
-                // header row: a blank over the week column, then Mo..Su
                 Repeater {
                     model: root.weeks ? ["", "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
                                       : ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -113,7 +109,6 @@ PopupWindow {
                         }
                     }
                 }
-                // six weeks; with weeks on, each row starts with its week number
                 Repeater {
                     model: 6 * root.cols
                     Item {

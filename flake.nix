@@ -13,7 +13,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Emacs packages that are not in nixpkgs
     claude-code-ide-el = {
       url = "github:manzaltu/claude-code-ide.el";
       flake = false;
@@ -23,7 +22,6 @@
       flake = false;
     };
 
-    # Navidrome/Subsonic music player (not in nixpkgs); release branch = stable builds
     psysonic.url = "github:Psysonic/psysonic?ref=release";
   };
 
@@ -41,8 +39,6 @@
       pkgs = nixpkgs.legacyPackages.${system};
       lib = nixpkgs.lib;
 
-      # Where this repo is checked out. Files that are edited often (Emacs lisp,
-      # nvim) are symlinked from here instead of being copied to the store.
       dotfilesDir = "/home/becker/dotfiles";
 
       mkHost =
@@ -77,10 +73,8 @@
         genmifo1 = mkHost "genmifo1" { };
       };
 
-      # dotfiles.lib.mkProjectShell: used by every project flake (see templates/)
       lib.mkProjectShell = args: import ./lib/project.nix { pkgs = args.pkgs; } (builtins.removeAttrs args [ "pkgs" ]);
 
-      # nix flake init -t dotfiles#project
       templates = {
         project = {
           path = ./templates/project;
@@ -104,7 +98,6 @@
       formatter.${system} = pkgs.nixfmt;
 
       apps.${system} = {
-        # sudo is needed for switch; `nix run .#build` is safe and rootless
         build = {
           type = "app";
           program = "${pkgs.writeShellScript "build" ''
