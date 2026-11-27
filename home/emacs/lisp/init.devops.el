@@ -573,10 +573,6 @@
             (switch-to-buffer buffer)))
       (message "No Chart.yaml found in parent directories"))))
 
-;; ============================================================
-;; Per-project environments (nix flake + direnv)
-;; ============================================================
-
 (defun project-new (dir)
   "Scaffold a project in DIR from the dotfiles flake template.
 Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."

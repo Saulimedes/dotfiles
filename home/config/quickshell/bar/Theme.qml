@@ -1,6 +1,4 @@
 pragma Singleton
-// Palette from ~/.config/theme/quickshell.json (rewritten by `theme`, live) plus the
-// translucent surfaces derived from it. Shapes follow a macOS menu bar.
 import Quickshell
 import Quickshell.Io
 import QtQuick

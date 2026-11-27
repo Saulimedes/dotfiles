@@ -1,6 +1,3 @@
-// Start menu: search + application grid on top, Emacs entry points and theme below, session
-// buttons at the bottom (elementary/Windows style). Typing searches at once; Enter starts the
-// highlighted app, Esc or a click outside closes. Heavy lifting stays in Emacs (emacs-popup).
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -12,7 +9,6 @@ PanelWindow {
     required property Item anchorItem
     readonly property string popup: Quickshell.env("HOME") + "/.local/bin/emacs-popup"
 
-    // [label, icon, command]
     readonly property var links: [
         ["Windows", "󰖲", [popup, "windows"]],
         ["Clipboard", "󰅌", [popup, "clipboard"]],
@@ -37,7 +33,6 @@ PanelWindow {
                 || (e.genericName || "").toLowerCase().includes(q)
                 || (e.keywords || []).some(k => k.toLowerCase().includes(q))))
             .sort((a, b) => {
-                // names starting with the query first
                 const sa = q !== "" && a.name.toLowerCase().startsWith(q) ? 0 : 1
                 const sb = q !== "" && b.name.toLowerCase().startsWith(q) ? 0 : 1
                 return sa - sb || a.name.localeCompare(b.name)
@@ -57,7 +52,6 @@ PanelWindow {
     visible: false
     onVisibleChanged: if (visible) { search.text = ""; sel = 0; search.forceActiveFocus() }
 
-    // click anywhere outside closes
     MouseArea { anchors.fill: parent; onClicked: root.visible = false }
 
     Rectangle {
@@ -69,14 +63,13 @@ PanelWindow {
         radius: 12
         color: Qt.alpha(Theme.bg, 0.96)
         border { width: 1; color: Theme.barBorder }
-        MouseArea { anchors.fill: parent } // swallow clicks inside the panel
+        MouseArea { anchors.fill: parent }
 
         Column {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
             spacing: 10
 
-            // --- search
             Rectangle {
                 width: parent.width
                 height: 38
@@ -110,7 +103,6 @@ PanelWindow {
                 }
             }
 
-            // --- applications
             GridView {
                 id: grid
                 readonly property int columns: 5
@@ -174,7 +166,6 @@ PanelWindow {
 
             Rectangle { width: parent.width; height: 1; color: Theme.barBorder }
 
-            // --- Emacs entry points and launchers
             Flow {
                 width: parent.width
                 spacing: 6
@@ -205,7 +196,6 @@ PanelWindow {
 
             Rectangle { width: parent.width; height: 1; color: Theme.barBorder }
 
-            // --- theme (left), session (right)
             Item {
                 width: parent.width
                 height: 32

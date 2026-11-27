@@ -1,9 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; Monitor management for niri: resolution, scale, rotation, position, main screen,
-;; on/off. Changes apply live through `niri msg output'; "Save" writes
-;; ~/.config/niri/outputs.kdl (included by config.kdl), keyed by make/model/serial, so
-;; niri applies the same layout whenever that monitor is connected again.
-;; Needs init.niri.el (IPC helpers), which loads later: only used at call time.
 
 (require 'seq)
 (require 'subr-x)

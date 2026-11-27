@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# space in|out|back|forward|watch
 d="${XDG_RUNTIME_DIR:-/tmp}/space"
 mkdir -p "$d"
 act() { niri msg action "$@"; }

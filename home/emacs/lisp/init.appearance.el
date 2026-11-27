@@ -52,8 +52,6 @@
 (use-package modus-themes
   :demand t
   :init
-  ;; Flat modeline; border = bar color on purpose (a visible border shows up
-  ;; as a box around the hovered segment).
   (defvar my/modus-mode-line-overrides
     (quote ((bg-mode-line-active bg-dim)
             (border-mode-line-active bg-dim)
@@ -108,8 +106,6 @@ theme accent; the other hues map to the theme's own hues."
       (load file nil (quote nomessage)))
     (when my/nix-theme-colors
       (setq modus-themes-common-palette-overrides (my/nix-theme-overrides)))
-    ;; terminal frames always use vivendi: refresh its stored face specs (a
-    ;; light palette must not leak into them)
     (let ((modus-themes-common-palette-overrides
            (if my/nix-theme-dark modus-themes-common-palette-overrides
              my/modus-mode-line-overrides)))
@@ -505,9 +501,6 @@ in where it has none."
   (when (and (facep 'tab-line-highlight) (fboundp 'modus-themes-get-color-value))
     (let ((bg (ignore-errors (modus-themes-get-color-value 'bg-hover)))
           (w (or (plist-get (bound-and-true-p spacious-padding-widths) :tab-width) 4)))
-      ;; Runs from `after-make-frame-functions': an error here aborts frame
-      ;; creation (the popup frames then never appear), and the palette can
-      ;; still be `unspecified' that early.
       (when (and (stringp bg) (not (string-prefix-p "unspecified" bg)))
         (ignore-errors
           (set-face-attribute 'tab-line-highlight nil

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# layout-mode [toggle|floating|tiling|get]: how NEW windows open in niri (tiling by default, like niri).
-# Switching also flips every window of the current workspace, so the mode is what you see.
-# Read by niri-autofloat (home/desktop.nix) and the bar button.
 state="${XDG_RUNTIME_DIR:-/tmp}/layout-mode"
 cur=$(cat "$state" 2>/dev/null || echo tiling)
 
@@ -11,11 +8,9 @@ case ${1:-toggle} in
   floating|tiling) new=$1 ;;
   *) echo "usage: layout-mode [toggle|floating|tiling|get]" >&2; exit 2 ;;
 esac
-# written in place: the bar watches this file
 echo "$new" > "$state"
 
 ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
-# Emacs popups and the like are always floating
 niri msg --json windows | jq -r --argjson ws "$ws" '
     .[] | select(.workspace_id == $ws)
         | select((.title // "") | test("^emacs-(launcher|windows|power|clipboard|displays|capture)$") | not)

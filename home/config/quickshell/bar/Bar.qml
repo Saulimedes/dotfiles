@@ -11,13 +11,13 @@ Variants {
         required property var modelData
         screen: modelData
         anchors { top: true; left: true; right: true }
-        implicitHeight: Theme.barHeight + 12 // bar + shadow
+        implicitHeight: Theme.barHeight + 12
         exclusiveZone: Theme.barHeight
         color: "transparent"
         WlrLayershell.namespace: "bar"
         mask: Region { item: background }
 
-        Rectangle { // soft shadow under the bar
+        Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: Theme.barHeight }
             height: 12
             gradient: Gradient {
@@ -38,8 +38,6 @@ Variants {
                 color: Theme.barBorder
             }
 
-            // left: logo, app name, workspaces. right: status. middle: window icons, centered on
-            // the screen and limited to the space the two sides leave free
             RowLayout {
                 id: leftRow
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 4; bottomMargin: 1 }

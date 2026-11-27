@@ -1,4 +1,3 @@
-# per-project identity and credentials: never commit
 .ssh/
 .gnupg/
 pass/

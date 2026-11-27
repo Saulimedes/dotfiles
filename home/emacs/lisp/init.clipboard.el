@@ -1,8 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; One clipboard history for Emacs and the desktop. `cliphist' (fed by a `wl-paste
-;; --watch' user unit, home/desktop.nix) records everything copied anywhere; Emacs'
-;; own kills reach the Wayland clipboard by themselves (`select-enable-clipboard'),
-;; so they land in the same history. Here the history is read back in Emacs.
 
 (require 'subr-x)
 

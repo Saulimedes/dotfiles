@@ -1,4 +1,3 @@
-// Music player as a bar widget: click play/pause, right-click next.
 import Quickshell.Services.Mpris
 import QtQuick
 import ".."

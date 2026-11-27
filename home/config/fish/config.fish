@@ -68,10 +68,6 @@ if type -q atuin
     atuin init fish --disable-up-arrow | source
 end
 
-# Completions for kubectl live in completions/*.fish: fish loads
-# them on the first Tab instead of spawning both tools on every shell start
-# (that was ~70 ms). opencode's `completion` only emits bash/zsh scripts.
-
 # GPG TTY (required for pinentry-tty), kept current before each command.
 # Skipped inside Claude Code sessions, like zsh, so gpg-agent's pinentry TTY
 # isn't redirected away from the user's real terminal.

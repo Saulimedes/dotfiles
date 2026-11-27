@@ -1,9 +1,3 @@
-# Per-project environments: a devShell whose credentials never touch ~.
-#
-# Everything a project needs to be "someone else" lives under the project root
-# (git-ignored): its own SSH key, GPG home, pass store, kube/AWS/OCI/Azure/GCP/
-# Vault/Terraform state. Entering the directory (direnv + nix-direnv) switches
-# all of it at once; leaving restores the global environment.
 { pkgs }:
 {
   name ? "project",
@@ -15,8 +9,6 @@
   shellHook ? "",
 }:
 let
-  # `ssh` and `scp` inside the shell only ever offer this project's key. The
-  # global agent is bypassed (IdentityAgent=none) so no other key can leak in.
   sshWrapper = pkgs.writeShellScriptBin "ssh" ''
     exec ${pkgs.openssh}/bin/ssh \
       -o IdentitiesOnly=yes -o IdentityAgent=none \
@@ -43,11 +35,9 @@ pkgs.mkShell {
     mkdir -p .ssh .gnupg pass .aws .kube .oci .azure .gcloud .terraform.d .vault
     chmod 700 .ssh .gnupg
 
-    # ssh: only this project's key and known_hosts
     [ -f .ssh/config ] && export PROJECT_SSH_CONFIG="$PWD/.ssh/config"
     export GIT_SSH_COMMAND="ssh"
 
-    # gpg / pass
     export GNUPGHOME="$PWD/.gnupg"
     export PASSWORD_STORE_DIR="$PWD/pass"
     if [ ! -f .gnupg/gpg-agent.conf ]; then
@@ -55,7 +45,6 @@ pkgs.mkShell {
         ${pkgs.pinentry-gnome3}/bin/pinentry-gnome3 > .gnupg/gpg-agent.conf
     fi
 
-    # cloud / cluster tooling
     export AWS_SHARED_CREDENTIALS_FILE="$PWD/.aws/credentials"
     export AWS_CONFIG_FILE="$PWD/.aws/config"
     export KUBECONFIG="$PWD/.kube/config"
@@ -67,7 +56,6 @@ pkgs.mkShell {
     export VAULT_CONFIG_PATH="$PWD/.vault"
     ${pkgs.lib.optionalString (vaultAddr != null) "export VAULT_ADDR=${pkgs.lib.escapeShellArg vaultAddr}"}
 
-    # git identity (GIT_CONFIG_GLOBAL stays the user's; only name/email switch)
     ${pkgs.lib.optionalString (gitName != null) ''
       export GIT_AUTHOR_NAME=${pkgs.lib.escapeShellArg gitName}
       export GIT_COMMITTER_NAME=${pkgs.lib.escapeShellArg gitName}

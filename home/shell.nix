@@ -6,14 +6,12 @@ let
     recursive = true;
   };
 
-  # Written once, then owned by the program (it rewrites its own config).
   seed = name: src: ''
     if [ ! -e "$HOME/.config/${name}" ]; then
       run install -D -m644 ${src} "$HOME/.config/${name}"
     fi
   '';
 
-  # name/email stay out of the (public) repo: one untracked file feeds git and jj
   identityScript = pkgs.writeShellApplication {
     name = "identity-setup";
     text = ''
@@ -40,7 +38,6 @@ in
     identityScript
   ];
 
-  # --- static config (files that are plain text and need no Nix) -------------
   xdg.configFile = {
     "atuin" = rec' ./config/atuin;
     "bat" = rec' ./config/bat;
@@ -62,7 +59,6 @@ in
     "k9s/skins" = rec' ./config/k9s/skins;
     "xkb" = rec' ./config/xkb;
 
-    # nvim bootstraps lazy.nvim and writes lazy-lock.json: edit in place
     "nvim".source = link "home/config/nvim";
 
     "fish/conf.d" = rec' ./config/fish/conf.d;
@@ -80,7 +76,6 @@ in
     ".local/bin" = rec' ./bin;
   };
 
-  # fish: HM owns config.fish (nix env plumbing, plugins); our file is appended
   programs.fish = {
     enable = true;
     shellInit = builtins.readFile ./config/fish/config.fish;
@@ -90,7 +85,6 @@ in
     ];
   };
 
-  # one-time migration from the old chezmoi prompt, else remind
   home.activation.identity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -f "$HOME/.config/git/identity" ]; then
       old="$HOME/.config/chezmoi/chezmoi.toml"

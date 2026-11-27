@@ -5,8 +5,6 @@
   ...
 }:
 {
-  # niri-session imports the environment into systemd and starts
-  # graphical-session.target, which every user unit hangs off (home/desktop.nix)
   programs.niri.enable = true;
 
   services.greetd = {
@@ -26,7 +24,6 @@
     };
   };
 
-  # hyprlock (the screen locker, works on any compositor) cannot unlock without a PAM service
   security.pam.services.hyprlock = { };
 
   security.rtkit.enable = true;
@@ -82,7 +79,6 @@
       nerd-fonts.symbols-only
       inter
     ];
-    # BerkeleyMono (private) lives in ~/.local/share/fonts, see home/default.nix
     fontconfig.defaultFonts = {
       monospace = [
         "BerkeleyMono Nerd Font"

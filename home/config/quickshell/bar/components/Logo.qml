@@ -1,4 +1,3 @@
-// The apple-menu spot: a menu of launchers, Emacs entry points, theme and power.
 import QtQuick
 import Quickshell
 import ".."

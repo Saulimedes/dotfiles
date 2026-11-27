@@ -1,6 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; niri integration: window switcher, application launcher, popup frames.
-;; Talks to the compositor through `niri msg' (its IPC).
 
 (require 'json)
 (require 'seq)
@@ -172,25 +170,17 @@ from the compositor or died in an error, are found and removed."
     (let* ((params `((name . ,(format "emacs-%s" kind))
                      (title . ,(format "emacs-%s" kind))
                      (my/popup . t)
-                     ;; new frames start with stale default colors (black), which
-                     ;; the fringes then show as bars left and right of the text
                      ,@(when my/nix-theme-colors
                          `((background-color . ,(plist-get my/nix-theme-colors :base00))
                            (foreground-color . ,(plist-get my/nix-theme-colors :base05))))
                      (width . ,width)
                      (height . ,height)
                      ,@(when mini '((minibuffer . only)))))
-           ;; A daemon only has its initial terminal frame, so a plain
-           ;; `make-frame' would try a tty ("Unknown terminal type"): name the
-           ;; Wayland display. `emacs-popup' passes the compositor's own.
            (display (getenv "WAYLAND_DISPLAY"))
            (frame (if display
                       (make-frame-on-display display params)
                     (make-frame params))))
       (select-frame-set-input-focus frame)
-      ;; pgtk minibuffer-only frames: the width takes, but the initial pixel
-      ;; height doesn't, falling back to default-frame-alist's height. An
-      ;; explicit resize right after creation makes GTK apply the char height.
       (set-frame-size frame width height)
       frame)))
 
@@ -222,7 +212,6 @@ C-g and errors end up here too, so the frame never outlives its prompt."
              (condition-case err
                  (progn ,@body)
                (quit nil)
-               ;; user-errors ("No windows", a failed niri call) are worth telling
                (user-error (my/popup--notify (error-message-string err)))
                (error (my/popup--notify (error-message-string err)))))
          (when (frame-live-p ,frame)
@@ -244,8 +233,6 @@ C-g and errors end up here too, so the frame never outlives its prompt."
   "Pick from the clipboard history and make it the current clipboard."
   (my/popup--with-frame "clipboard"
     (let ((text (my/clipboard-read)))
-      ;; kill ring without touching the clipboard: wl-copy sets that, and keeps it
-      ;; alive after this frame is gone
       (let ((select-enable-clipboard nil)) (kill-new text))
       (call-process-region text nil "wl-copy" nil 0 nil))))
 
@@ -273,8 +260,6 @@ C-g and errors end up here too, so the frame never outlives its prompt."
       (add-hook 'org-capture-after-finalize-hook cleanup)
       (condition-case err
           (with-selected-frame frame
-            ;; org-mks (template menu) rejects ESC as an invalid key and only
-            ;; C-g aborts; here ESC should close the popup like everywhere else.
             (cl-letf* ((read (symbol-function 'read-char-exclusive))
                        ((symbol-function 'read-char-exclusive)
                         (lambda (&rest args)

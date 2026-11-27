@@ -31,7 +31,6 @@
       options = "--delete-older-than 21d";
     };
     registry.nixpkgs.flake = inputs.nixpkgs;
-    # `nix flake init -t dotfiles#project`, and project flakes import dotfiles.lib
     registry.dotfiles.to = {
       type = "path";
       path = dotfilesDir;
