@@ -56,7 +56,7 @@ let
         glyph = "file-text";
       };
       setup_wizard_enabled = false;
-      clipboard_enabled = false;
+      clipboard_enabled = true;
       polkit_agent = false;
       font_family = "Inter";
     };

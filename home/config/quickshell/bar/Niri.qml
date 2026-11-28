@@ -14,7 +14,7 @@ Singleton {
         .filter(w => w.is_focused || w.is_active || windows.some(x => x.workspace_id === w.id))
         .sort((a, b) => a.idx - b.idx)
     readonly property var taskWindows: windows
-        .filter(w => !/^emacs-(launcher|windows|power|clipboard|capture)$/.test(w.title || ""))
+        .filter(w => !/^emacs-(launcher|windows|power|capture)$/.test(w.title || ""))
         .sort((a, b) => a.id - b.id)
     readonly property var currentWorkspace: workspaces.find(w => w.is_focused) || null
     readonly property var focused: windows.find(w => w.is_focused) || null

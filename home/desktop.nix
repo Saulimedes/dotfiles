@@ -20,7 +20,7 @@ let
             [[ -v "seen[$id]" ]] && continue
             seen[$id]=1
             [ "$kind" = win ] || continue
-            if [[ "$title" =~ ^emacs-(launcher|windows|power|clipboard|displays|capture)$ ]]; then
+            if [[ "$title" =~ ^emacs-(launcher|windows|power|displays|capture)$ ]]; then
               continue
             fi
             mode=$(cat "$state" 2>/dev/null || echo tiling)
@@ -92,9 +92,7 @@ in
       Service.Environment = [ "PATH=${pkgs.python3.withPackages (p: [ p.pillow ])}/bin:${path}" ];
       Service.Restart = "always";
     };
-    wl-clip-persist = graphicalUnit "Keep clipboard after the source exits" "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular" { };
     hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
-    cliphist = graphicalUnit "Clipboard history" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist -max-items 500 store" { };
   };
 
   home.packages = [ pkgs-unstable.nirius pkgs.ycwd ];

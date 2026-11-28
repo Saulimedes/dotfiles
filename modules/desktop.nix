@@ -97,8 +97,6 @@
     quickshell
     mako
     wl-clipboard
-    cliphist
-    wl-clip-persist
     grim
     slurp
     brightnessctl

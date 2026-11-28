@@ -11,7 +11,7 @@ PanelWindow {
 
     readonly property var links: [
         ["Windows", "󰖲", [popup, "windows"]],
-        ["Clipboard", "󰅌", [popup, "clipboard"]],
+        ["Clipboard", "󰅌", ["noctalia", "msg", "panel-toggle", "clipboard"]],
         ["Capture", "󰃀", [popup, "capture"]],
         ["Displays", "󰍹", [popup, "displays"]],
         ["Emacs", "", [popup, "frame"]],

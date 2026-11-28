@@ -102,7 +102,7 @@ window-rule {
 }
 
 window-rule {
-    match title="^emacs-(launcher|windows|power|clipboard|displays)$"
+    match title="^emacs-(launcher|windows|power|displays)$"
     open-floating true
     default-column-width {
         fixed 640
@@ -132,7 +132,7 @@ binds {
     Super+Shift+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
     Super+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
     Super+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
-    Super+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
+    Super+V { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
     Super+P { spawn-sh "$HOME/.local/bin/emacs-popup displays"; }
     Super+Shift+Escape { spawn-sh "$HOME/.local/bin/emacs-popup power"; }
     Super+E { spawn-sh "nirius focus-or-spawn --app-id '^emacs$' $HOME/.local/bin/emacs-popup frame"; }

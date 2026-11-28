@@ -13,7 +13,7 @@ echo "$new" > "$state"
 ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
 niri msg --json windows | jq -r --argjson ws "$ws" '
     .[] | select(.workspace_id == $ws)
-        | select((.title // "") | test("^emacs-(launcher|windows|power|clipboard|displays|capture)$") | not)
+        | select((.title // "") | test("^emacs-(launcher|windows|power|displays|capture)$") | not)
         | .id' |
   while read -r id; do
     if [ "$new" = tiling ]; then

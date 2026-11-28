@@ -82,7 +82,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    ```
 5. Reboot, log in (tuigreet runs `niri-session`, which exports the environment to systemd and starts
    `graphical-session.target`), which brings up the quickshell bar, mako, Noctalia, the polkit agent,
-   wl-clip-persist and the Emacs daemon.
+   and the Emacs daemon.
 6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
    ```sh
    cd ~/dotfiles && git add hosts && git commit -m "hardware config for <host>"
@@ -141,7 +141,7 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 
 | Keys | Action |
 | --- | --- |
-| `Space` / `S` / `Shift+W` / `Esc` | Noctalia launcher / control center / wallpaper / lock |
+| `Space` / `S` / `V` / `Shift+W` / `Esc` | Noctalia launcher / control center / clipboard / wallpaper / lock |
 | `Alt+Space` / `Tab` / `C` / `Shift+Esc` | Emacs popups: launcher / window switcher / capture / power |
 | `Return` / `Shift+Return` / `B` / `E` | kitty / Emacs vterm / browser / Emacs frame |
 | `H J K L` or arrows | focus column / window; add `Shift` to move |

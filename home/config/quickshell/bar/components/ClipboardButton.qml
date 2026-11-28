@@ -4,5 +4,5 @@ import ".."
 
 Pill {
     Label { icon: true; text: "󰅌" }
-    onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/emacs-popup", "clipboard"])
+    onClicked: Quickshell.execDetached(["noctalia", "msg", "panel-toggle", "clipboard"])
 }
