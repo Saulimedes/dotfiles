@@ -61,6 +61,10 @@ let
       font_family = "Inter";
     };
     bar.default.enabled = false;
+    keybinds = {
+      up = [ "Up" "Ctrl+p" ];
+      down = [ "Down" "Ctrl+n" ];
+    };
     backdrop.enabled = true;
     calendar.enabled = true;
     plugins = {
