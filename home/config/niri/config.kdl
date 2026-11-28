@@ -18,8 +18,8 @@ input {
 }
 
 cursor {
-    xcursor-theme "Bibata-Modern-Classic"
-    xcursor-size 20
+    xcursor-theme "TheDot-Light"
+    xcursor-size 24
     hide-when-typing
 }
 

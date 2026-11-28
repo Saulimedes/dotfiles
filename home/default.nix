@@ -17,8 +17,8 @@ in
   home.stateVersion = "26.05";
 
   home.pointerCursor = {
-    package = pkgs.bibata-cursors;
-    name = "Bibata-Modern-Classic";
+    package = pkgs.callPackage ../theme/thedot-cursor.nix { };
+    name = "TheDot-Light";
     size = 20;
     x11.enable = true;
   };

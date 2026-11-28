@@ -271,8 +271,8 @@ let
         [Settings]
         gtk-theme-name=${t.gtk.name}
         gtk-icon-theme-name=${t.icons.name}
-        gtk-cursor-theme-name=Bibata-Modern-Classic
-        gtk-cursor-theme-size=20
+        gtk-cursor-theme-name=TheDot-Light
+        gtk-cursor-theme-size=24
         gtk-application-prefer-dark-theme=${if t.dark then "1" else "0"}
       '';
       gtkColors = ''
