@@ -92,7 +92,10 @@ let
         custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
         custom_image_colorize = true;
       };
-      tray.hidden = [ "nm-applet" "blueman" ];
+      tray = {
+        hidden = [ "nm-applet" "blueman" ];
+        drawer = true;
+      };
       keyboard_layout = {
         show_glyph = false;
         color = "on_surface_variant";
@@ -121,7 +124,7 @@ let
       };
       volume.actions.right = "exec pavucontrol";
       clock = {
-        format = "{:%a %-d %b   %H:%M}";
+        format = "{:%H:%M}";
         font_weight = 500;
       };
     };

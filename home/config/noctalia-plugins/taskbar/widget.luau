@@ -53,6 +53,7 @@ local order = {}
 
 local function render()
   local children = {}
+  local titleWidth = math.min(200, 520 - 36 * #order)
   for _, app in ipairs(order) do
     local list = groups[app]
     local focused, here = nil, false
@@ -65,8 +66,8 @@ local function render()
     if #list > 1 then
       table.insert(items, ui.label({ key = "count", text = tostring(#list), color = color }))
     end
-    if focused then
-      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = 220, maxLines = 1, color = color }))
+    if focused and titleWidth >= 60 then
+      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = titleWidth, maxLines = 1, color = color }))
     end
     local alone = not focused and #list == 1
     table.insert(children, ui.row({
