@@ -1,0 +1,27 @@
+id = "local/taskbar"
+name = "Grouped Taskbar"
+version = "0.1.0"
+plugin_api = 43
+author = "local"
+license = "MIT"
+icon = "apps"
+description = "Windows grouped per app, with a click list including Emacs buffers."
+dependencies = ["niri"]
+
+[[widget]]
+id = "tasks"
+entry = "widget.luau"
+hover_highlight = false
+
+  [widget.actions]
+  middle = "none"
+
+[[panel]]
+id = "windows"
+entry = "panel.luau"
+width = 380
+height = "content"
+max_height = 800
+placement = "attached"
+position = "auto"
+open_near_click = true

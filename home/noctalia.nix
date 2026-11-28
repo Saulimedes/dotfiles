@@ -60,7 +60,33 @@ let
       polkit_agent = false;
       font_family = "Inter";
     };
-    bar.default.enabled = false;
+    bar.default = {
+      position = "bottom";
+      thickness = 30;
+      background_opacity = 0.82;
+      radius = 0;
+      margin_ends = 0;
+      margin_edge = 0;
+      concave_edge_corners = false;
+      padding = 6;
+      start = [ "launcher" "workspaces" ];
+      center = [ "tasks" ];
+      end = [ "tray" "keyboard_layout" "clipboard" "media" "volume" "bluetooth" "network" "battery" "clock" "control-center" ];
+    };
+    widget = {
+      tasks.type = "local/taskbar:tasks";
+      workspaces = {
+        hide_when_empty = true;
+        label_source = "name";
+      };
+      media.hide_when_no_media = true;
+      network = {
+        show_label = false;
+        actions.right = "exec nm-connection-editor";
+      };
+      volume.actions.right = "exec pavucontrol";
+      clock.format = "{:%a %-d %b   %H:%M}";
+    };
     keybinds = {
       up = [ "Up" "Ctrl+p" ];
       down = [ "Down" "Ctrl+n" ];
@@ -68,9 +94,15 @@ let
     backdrop.enabled = true;
     calendar.enabled = true;
     plugins = {
-      enabled = [ "cleboost/ssh-launcher" ];
+      enabled = [ "cleboost/ssh-launcher" "local/taskbar" ];
       auto_update = "none";
       source = [
+        {
+          name = "local";
+          kind = "path";
+          location = "${./config/noctalia-plugins}";
+          enabled = true;
+        }
         {
           name = "pinned";
           kind = "path";
