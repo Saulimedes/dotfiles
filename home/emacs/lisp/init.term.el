@@ -18,6 +18,7 @@
   (vterm-always-compile-module t) ; auto-build the native module, no prompt
   :hook (vterm-mode . (lambda () (setq-local display-line-numbers nil)))
   :config
+  (define-key vterm-mode-map (kbd "C-S-v") (function vterm-yank))
   ;; Make vterm files directory tracking work with zsh/bash/fish
   (setq vterm-tramp-shells '(("ssh" "/bin/bash")
                              ("ssh" "/usr/bin/zsh")

@@ -423,4 +423,6 @@
 ;; Winner mode for window undo/redo
 (winner-mode 1)
 
+(global-set-key (kbd "C-S-v") 'yank)
+
 (provide 'init.keybindings)
