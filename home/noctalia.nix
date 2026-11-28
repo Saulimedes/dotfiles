@@ -73,9 +73,9 @@ let
         { id = "logo"; members = [ "launcher" ]; padding = 2.0; }
         { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
-        { id = "status"; members = [ "updates" "network" "bluetooth" "volume" "battery" ]; }
+        { id = "status"; members = [ "updates" "mullvad" "network" "bluetooth" "volume" "battery" ]; }
         { id = "clock"; members = [ "clock" ]; }
-        { id = "tools"; members = [ "pomodoro" "control-center" "layout" ]; }
+        { id = "tools"; members = [ "shipyard" "pomodoro" "control-center" "layout" ]; }
       ];
       background_opacity = 0.82;
       radius = 0;
@@ -83,8 +83,8 @@ let
       margin_edge = 0;
       concave_edge_corners = false;
       padding = 8;
-      start = [ "group:logo" "workspaces" "group:ribbon" ];
-      center = [ "tasks" ];
+      start = [ "group:logo" "workspaces" "group:ribbon" "tasks" ];
+      center = [ ];
       end = [ "tray" "media" "group:input" "group:status" "group:clock" "group:tools" ];
     };
     widget = {
@@ -110,12 +110,21 @@ let
         hide_when_up_to_date = true;
       };
       pomodoro.type = "adam-gassem/pomodoro-heatmap:widget";
+      shipyard = {
+        type = "ishan0121/shipyard:shipyard";
+        show_stats = false;
+      };
+      mullvad = {
+        type = "3dprogramin/mullvad:status";
+        show_label = false;
+      };
       layout.type = "local/taskbar:layout";
       workspaces = {
-        hide_when_empty = true;
+        hide_when_empty = false;
         label_source = "name";
         scale = 1.25;
         occupied_color = "outline_variant";
+        empty_color = "surface_container";
       };
       media.hide_when_no_media = true;
       network = {
@@ -143,6 +152,8 @@ let
         "luochen1990/niri-ribbon"
         "adam-gassem/pomodoro-heatmap"
         "notfinaldev/web-search"
+        "ishan0121/shipyard"
+        "3dprogramin/mullvad"
       ];
       auto_update = "none";
       source = [
@@ -170,6 +181,7 @@ let
         cleanup_button = false;
       };
       "notfinaldev/web-search".search_priority = "relevance";
+      "ishan0121/shipyard".daemon_type = "podman";
     };
     wallpaper = {
       transition = [ "fade" ];
