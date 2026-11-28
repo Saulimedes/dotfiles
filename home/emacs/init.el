@@ -17,6 +17,10 @@
   (with-temp-buffer (write-file custom-file)))
 (load custom-file)
 
+(unless (locate-library "meow")
+  (load (expand-file-name "bootstrap.el" (file-name-directory
+                                          (or load-file-name user-init-file)))))
+
 (require (quote use-package))
 (setq use-package-always-ensure nil)
 
@@ -94,18 +98,19 @@
 (context-menu-mode 1)
 
 ;; Tree-sitter support (built-in for Emacs 29+)
-(when (fboundp 'treesit-available-p)
-  (when (treesit-available-p)
-    (setq major-mode-remap-alist
-          '((c-mode . c-ts-mode)
-            (c++-mode . c++-ts-mode)
-            (css-mode . css-ts-mode)
-            (js-mode . js-ts-mode)
-            (java-mode . java-ts-mode)
-            (json-mode . json-ts-mode)
-            (python-mode . python-ts-mode)
-            (typescript-mode . typescript-ts-mode)
-            (rust-mode . rust-ts-mode)))
+(when (and (fboundp 'treesit-available-p) (treesit-available-p))
+  (dolist (entry '((c c-mode c-ts-mode)
+                   (cpp c++-mode c++-ts-mode)
+                   (css css-mode css-ts-mode)
+                   (javascript js-mode js-ts-mode)
+                   (java java-mode java-ts-mode)
+                   (json json-mode json-ts-mode)
+                   (python python-mode python-ts-mode)
+                   (typescript typescript-mode typescript-ts-mode)
+                   (rust rust-mode rust-ts-mode)))
+    (when (treesit-language-available-p (car entry))
+      (add-to-list 'major-mode-remap-alist (cons (nth 1 entry) (nth 2 entry)))))
+  (when (treesit-language-available-p 'rust)
     (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-ts-mode))))
 
 ;; Better text editing defaults

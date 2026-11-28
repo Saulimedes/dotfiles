@@ -7,6 +7,7 @@
          (org-mode . (lambda () (when (executable-find "aspell") (flyspell-mode 1)))))
   :custom
   (org-directory "~/Documents/org")
+  (org-agenda-skip-unavailable-files t)
   (org-default-notes-file (concat org-directory "/notes.org"))
   (org-agenda-files (list (concat org-directory "/agenda.org")
                          (concat org-directory "/work.org")
@@ -97,6 +98,8 @@
 ;; Org-roam - Zettelkasten / knowledge graph
 ;; ============================================================
 (use-package org-roam
+  :init
+  (make-directory (expand-file-name "roam" (bound-and-true-p org-directory)) t)
   :custom
   (org-roam-directory (expand-file-name "roam" org-directory))
   (org-roam-completion-everywhere t)
