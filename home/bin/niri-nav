@@ -6,6 +6,7 @@ if [ "$app" = emacs ] &&
   exit 0
 fi
 case $dir in
-  left | right) niri msg action "focus-column-$dir" ;;
+  left) niri msg action focus-column-left-or-last ;;
+  right) niri msg action focus-column-right-or-first ;;
   up | down) niri msg action "focus-window-$dir" ;;
 esac
