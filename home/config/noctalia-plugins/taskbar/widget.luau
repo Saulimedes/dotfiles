@@ -60,7 +60,7 @@ local function render()
       if w.is_focused then focused = w end
       if w.workspace_id == activeWorkspace then here = true end
     end
-    local items = { ui.image({ key = "icon", path = icon(app), width = 14, height = 14 }) }
+    local items = { ui.image({ key = "icon", path = icon(app), width = 18, height = 18 }) }
     local color = focused and "on_primary" or "on_surface"
     if #list > 1 then
       table.insert(items, ui.label({ key = "count", text = tostring(#list), color = color }))
@@ -71,11 +71,11 @@ local function render()
     local alone = not focused and #list == 1
     table.insert(children, ui.row({
       key = app,
-      height = 20,
-      minWidth = 20,
-      radius = 10,
+      height = 22,
+      minWidth = 22,
+      radius = 11,
       gap = 5,
-      paddingH = alone and 3 or 8,
+      paddingH = alone and 2 or 9,
       align = "center",
       justify = "center",
       fill = focused and "primary" or (hovered == app and "on_surface/0.25" or "outline_variant"),
