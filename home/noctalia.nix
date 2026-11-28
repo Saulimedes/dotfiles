@@ -71,10 +71,17 @@ let
       padding = 6;
       start = [ "launcher" "workspaces" ];
       center = [ "tasks" ];
-      end = [ "tray" "keyboard_layout" "clipboard" "media" "volume" "bluetooth" "network" "battery" "clock" "control-center" ];
+      end = [ "tray" "keyboard_layout" "clipboard" "media" "volume" "bluetooth" "network" "battery" "clock" "layout" "control-center" "show_desktop" ];
     };
     widget = {
       tasks.type = "local/taskbar:tasks";
+      layout.type = "local/taskbar:layout";
+      show_desktop = {
+        type = "custom_button";
+        glyph = "copy";
+        tooltip = "Show desktop";
+        actions.left = "exec niri msg action toggle-overview";
+      };
       workspaces = {
         hide_when_empty = true;
         label_source = "name";

@@ -16,6 +16,10 @@ hover_highlight = false
   [widget.actions]
   middle = "none"
 
+[[widget]]
+id = "layout"
+entry = "layout.luau"
+
 [[panel]]
 id = "windows"
 entry = "panel.luau"
