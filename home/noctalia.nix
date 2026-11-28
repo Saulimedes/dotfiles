@@ -65,9 +65,9 @@ let
     };
     bar.default = {
       position = "top";
-      thickness = 34;
+      thickness = 36;
       font_weight = 400;
-      capsule_thickness = 0.59;
+      capsule_thickness = 0.556;
       widget_spacing = 6;
       capsule_group = map (g: { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 10; } // g) [
         { id = "logo"; members = [ "launcher" ]; padding = 2.0; }
@@ -82,7 +82,7 @@ let
       margin_ends = 0;
       margin_edge = 0;
       concave_edge_corners = false;
-      padding = 7;
+      padding = 8;
       start = [ "group:logo" "workspaces" "group:ribbon" ];
       center = [ "tasks" ];
       end = [ "tray" "media" "group:input" "group:status" "group:clock" "group:tools" ];

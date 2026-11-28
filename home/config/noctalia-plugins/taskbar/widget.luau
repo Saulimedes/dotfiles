@@ -63,10 +63,10 @@ local function render()
     local items = { ui.image({ key = "icon", path = icon(app), width = 14, height = 14 }) }
     local color = focused and "on_primary" or "on_surface"
     if #list > 1 then
-      table.insert(items, ui.label({ key = "count", text = tostring(#list), fontSize = 11, color = color }))
+      table.insert(items, ui.label({ key = "count", text = tostring(#list), color = color }))
     end
     if focused then
-      table.insert(items, ui.label({ key = "title", text = focused.title or app, fontSize = 13, maxWidth = 220, maxLines = 1, color = color }))
+      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = 220, maxLines = 1, color = color }))
     end
     local alone = not focused and #list == 1
     table.insert(children, ui.row({
