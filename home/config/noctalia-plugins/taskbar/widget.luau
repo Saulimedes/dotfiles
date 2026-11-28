@@ -60,23 +60,25 @@ local function render()
       if w.is_focused then focused = w end
       if w.workspace_id == activeWorkspace then here = true end
     end
-    local items = { ui.image({ key = "icon", path = icon(app), width = 18, height = 18 }) }
+    local items = { ui.image({ key = "icon", path = icon(app), width = 14, height = 14 }) }
+    local color = focused and "on_primary" or "on_surface"
     if #list > 1 then
-      table.insert(items, ui.label({ key = "count", text = tostring(#list), fontSize = 11 }))
+      table.insert(items, ui.label({ key = "count", text = tostring(#list), fontSize = 11, color = color }))
     end
     if focused then
-      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = 220, maxLines = 1 }))
+      table.insert(items, ui.label({ key = "title", text = focused.title or app, fontSize = 13, maxWidth = 220, maxLines = 1, color = color }))
     end
+    local alone = not focused and #list == 1
     table.insert(children, ui.row({
       key = app,
-      gap = 6,
+      height = 20,
+      minWidth = 20,
+      radius = 10,
+      gap = 5,
+      paddingH = alone and 3 or 8,
       align = "center",
-      paddingH = 10,
-      minHeight = 26,
-      radius = 13,
-      fill = focused and "surface_container/0.8" or (hovered == app and "on_surface/0.12" or "surface_container/0.4"),
-      border = focused and "primary" or "#00000000",
-      borderWidth = 1,
+      justify = "center",
+      fill = focused and "primary" or (hovered == app and "on_surface/0.25" or "outline_variant"),
       opacity = here and 1 or 0.5,
       onClick = function() open(app) end,
       onHover = function(state)
@@ -85,7 +87,7 @@ local function render()
       end,
     }, items))
   end
-  barWidget.render(ui.row({ key = "root", gap = 2, align = "center" }, children))
+  barWidget.render(ui.row({ key = "root", gap = 5, align = "center" }, children))
 end
 
 local function apply(windows, workspaces)

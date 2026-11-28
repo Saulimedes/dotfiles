@@ -67,21 +67,25 @@ let
       position = "top";
       thickness = 34;
       font_weight = 400;
-      widget_spacing = 8;
-      capsule_group = map (g: g // { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 12; }) [
+      capsule_thickness = 0.59;
+      widget_spacing = 6;
+      capsule_group = map (g: { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 10; } // g) [
+        { id = "logo"; members = [ "launcher" ]; padding = 2.0; }
+        { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
-        { id = "status"; members = [ "network" "bluetooth" "volume" "battery" ]; }
-        { id = "tools"; members = [ "control-center" "layout" ]; }
+        { id = "status"; members = [ "updates" "network" "bluetooth" "volume" "battery" ]; }
+        { id = "clock"; members = [ "clock" ]; }
+        { id = "tools"; members = [ "pomodoro" "control-center" "layout" ]; }
       ];
       background_opacity = 0.82;
       radius = 0;
       margin_ends = 0;
       margin_edge = 0;
       concave_edge_corners = false;
-      padding = 8;
-      start = [ "launcher" "workspaces" ];
+      padding = 7;
+      start = [ "group:logo" "workspaces" "group:ribbon" ];
       center = [ "tasks" ];
-      end = [ "tray" "media" "group:input" "group:status" "clock" "group:tools" ];
+      end = [ "tray" "media" "group:input" "group:status" "group:clock" "group:tools" ];
     };
     widget = {
       launcher = {
@@ -94,6 +98,15 @@ let
         color = "on_surface_variant";
       };
       tasks.type = "local/taskbar:tasks";
+      ribbon = {
+        type = "luochen1990/niri-ribbon:ribbon";
+        gaps = 6.0;
+      };
+      updates = {
+        type = "dmopp/nixos-updates:updates";
+        hide_when_up_to_date = true;
+      };
+      pomodoro.type = "adam-gassem/pomodoro-heatmap:widget";
       layout.type = "local/taskbar:layout";
       workspaces = {
         hide_when_empty = true;
@@ -119,7 +132,15 @@ let
     backdrop.enabled = true;
     calendar.enabled = true;
     plugins = {
-      enabled = [ "cleboost/ssh-launcher" "local/taskbar" ];
+      enabled = [
+        "local/taskbar"
+        "cleboost/ssh-launcher"
+        "knyrps/nix-search"
+        "dmopp/nixos-updates"
+        "luochen1990/niri-ribbon"
+        "adam-gassem/pomodoro-heatmap"
+        "notfinaldev/web-search"
+      ];
       auto_update = "none";
       source = [
         {
@@ -136,7 +157,17 @@ let
         }
       ];
     };
-    plugin_settings."cleboost/ssh-launcher".terminal = "kitty";
+    plugin_settings = {
+      "cleboost/ssh-launcher".terminal = "kitty";
+      "dmopp/nixos-updates" = {
+        flake_dir = "${config.home.homeDirectory}/dotfiles";
+        update_command = "cd ~/dotfiles && nix flake update && sudo nixos-rebuild switch --flake .#$(hostname)";
+        terminal = "kitty -e";
+        check_packages = false;
+        cleanup_button = false;
+      };
+      "notfinaldev/web-search".search_priority = "relevance";
+    };
     wallpaper = {
       transition = [ "fade" ];
       transition_duration = 400;
@@ -213,5 +244,5 @@ in
     name: dir: lib.nameValuePair "Pictures/Wallpapers/theme-${name}.png" { source = "${dir}/wallpaper.png"; }
   ) theme.built;
 
-  home.packages = [ pkgs-unstable.noctalia ];
+  home.packages = [ pkgs-unstable.noctalia pkgs-unstable.nix-search-tv ];
 }
