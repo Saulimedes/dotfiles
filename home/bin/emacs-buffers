@@ -1,0 +1,2 @@
+#!/bin/sh
+timeout 2 emacsclient --eval '(my/niri-buffers)' | jq -r 'fromjson | .[] | .name'

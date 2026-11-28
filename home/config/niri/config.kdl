@@ -87,7 +87,7 @@ screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png"
 spawn-at-startup "theme" "apply"
 
 layer-rule {
-    match namespace="^wallpaper$"
+    match namespace="^noctalia-backdrop"
     place-within-backdrop true
 }
 
@@ -117,7 +117,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(nm-connection-editor|\.blueman-manager-wrapped|org\.pulseaudio\.pavucontrol)$"#
+    match app-id=r#"^(nm-connection-editor|dev\.noctalia\.Noctalia|\.blueman-manager-wrapped|org\.pulseaudio\.pavucontrol)$"#
     open-floating true
 }
 window-rule {
@@ -126,7 +126,10 @@ window-rule {
 }
 
 binds {
-    Super+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
+    Super+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Super+Alt+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
+    Super+S { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+    Super+Shift+W { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
     Super+Tab { spawn-sh "$HOME/.local/bin/emacs-popup windows"; }
     Super+C { spawn-sh "$HOME/.local/bin/emacs-popup capture"; }
     Super+V { spawn-sh "$HOME/.local/bin/emacs-popup clipboard"; }
@@ -227,16 +230,18 @@ binds {
     Super+Ctrl+Shift+5 { spawn-sh "$HOME/.local/bin/mark toggle 5"; }
     Super+Ctrl+Alt+5 { spawn-sh "$HOME/.local/bin/mark pull 5"; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
+    Print { spawn "noctalia" "msg" "screenshot-region"; }
+    Super+Shift+S { spawn "noctalia" "msg" "screenshot-region"; }
+    Shift+Print { spawn "noctalia" "msg" "screenshot-annotate"; }
+    Ctrl+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
     Alt+Print { screenshot-window; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
-    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "-e4" "-n2" "set" "5%+"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "-e4" "-n2" "set" "5%-"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; }
+    XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }

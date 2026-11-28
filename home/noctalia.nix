@@ -1,0 +1,153 @@
+{ config, lib, pkgs, pkgs-unstable, theme, ... }:
+let
+  rendered = "${config.xdg.configHome}/theme/rendered";
+  communityPlugins = pkgs.fetchFromGitHub {
+    owner = "noctalia-dev";
+    repo = "community-plugins";
+    rev = "e9d05419fda0bcc6a83a7f41a3b4b05f8d997e71";
+    hash = "sha256-qGRmzupMBve0sqgLQBdaZD0rnLjwHyCIT36UvPHEJHM=";
+  };
+  files = [
+    "quickshell.json"
+    "mako.conf"
+    "kitty.conf"
+    "ghostty"
+    "tmux.conf"
+    "niri.kdl"
+    "hyprlock.conf"
+    "btop.theme"
+    "emacs.el"
+    "gtk-colors.css"
+  ];
+  template = i: file: lib.nameValuePair (lib.replaceStrings [ "." ] [ "_" ] file) (
+    {
+      input_path = "${theme.generated.dark}/${file}";
+      output_path = "${rendered}/${file}";
+      index = i;
+    }
+    // lib.optionalAttrs (i == lib.length files - 1) { post_hook = "theme sync"; }
+  );
+
+  lucioleColors =
+    let
+      roles = [
+        "primary" "on_primary" "primary_container" "on_primary_container"
+        "secondary" "on_secondary" "secondary_container" "on_secondary_container"
+        "tertiary" "on_tertiary" "tertiary_container" "on_tertiary_container"
+        "error" "on_error" "error_container" "on_error_container"
+        "surface" "on_surface" "on_surface_variant"
+        "surface_container_low" "surface_container" "surface_container_high" "surface_container_highest"
+        "outline_variant" "shadow" "scrim" "hover" "on_hover"
+      ];
+      section = name: mode: "[${name}]\n" + lib.concatMapStrings (r: "${r} = \"{{ colors.${r}.${mode}.hex }}\"\n") roles;
+    in
+    pkgs.writeText "luciole-colors.toml" (section "colors" "default" + section "dark" "dark" + section "light" "light");
+
+  settings = {
+    shell = {
+      screenshot = {
+        directory = "${config.home.homeDirectory}/Pictures/Screenshots";
+        filename_pattern = "screenshot-%Y-%m-%d_%H-%M-%S";
+      };
+      launcher.dmenu.entry.emacs = {
+        command = "emacs-buffers";
+        exec = "emacs-jump {selection}";
+        prefix = "buf";
+        glyph = "file-text";
+      };
+      setup_wizard_enabled = false;
+      clipboard_enabled = false;
+      polkit_agent = false;
+      font_family = "Inter";
+    };
+    bar.default.enabled = false;
+    backdrop.enabled = true;
+    calendar.enabled = true;
+    plugins = {
+      enabled = [ "cleboost/ssh-launcher" ];
+      auto_update = "none";
+      source = [
+        {
+          name = "pinned";
+          kind = "path";
+          location = "${communityPlugins}";
+          enabled = true;
+        }
+      ];
+    };
+    plugin_settings."cleboost/ssh-launcher".terminal = "kitty";
+    wallpaper = {
+      transition = [ "fade" ];
+      transition_duration = 400;
+      enabled = true;
+      directory = "${config.home.homeDirectory}/Pictures/Wallpapers";
+    };
+    notification.enable_daemon = false;
+    desktop_widgets.enabled = false;
+    weather.enabled = false;
+    audio.enable_sounds = false;
+    brightness.minimum_brightness = 0.01;
+    location = {
+      custom_schedule = true;
+      sunrise = "07:00";
+      sunset = "20:00";
+    };
+    control_center.shortcuts = map (type: { inherit type; }) [ "wifi" "bluetooth" "caffeine" "nightlight" ];
+    lockscreen = {
+      enabled = true;
+      lock_before_suspend = true;
+      transition = [ "fade" ];
+      transition_duration = 250;
+    };
+    idle = {
+      behavior_order = [ "lock" "suspend-on-battery" ];
+      behavior = {
+        lock = {
+          action = "lock";
+          enabled = true;
+          timeout = 300;
+        };
+        screen-off.enabled = false;
+        lock-and-suspend.enabled = false;
+        suspend-on-battery = {
+          action = "command";
+          enabled = true;
+          timeout = 1200;
+          command = ''[ "$(cat /sys/class/power_supply/A*/online 2>/dev/null)" = 1 ] || systemctl suspend'';
+        };
+      };
+    };
+    hooks.theme_mode_changed = [ "theme sync" ];
+    theme = {
+      source = "custom";
+      custom_palette = theme.default;
+      mode = "dark";
+      templates = {
+        enable_community_templates = true;
+        user = lib.listToAttrs (lib.imap0 template files) // {
+          luciole = {
+            input_path = "${lucioleColors}";
+            output_path = "${config.xdg.configHome}/luciole/colors.toml";
+          };
+        };
+      };
+    };
+  };
+in
+{
+  xdg.configFile = {
+    "noctalia/config.toml".source = (pkgs.formats.toml { }).generate "noctalia.toml" settings;
+  }
+  // lib.mapAttrs' (
+    name: dir: lib.nameValuePair "noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
+  ) theme.built;
+
+  home.file = {
+    "Pictures/Wallpapers/noctalia.png".source = "${pkgs-unstable.noctalia}/share/noctalia/assets/noctalia-wallpaper.png";
+  }
+  // lib.mapAttrs' (
+    name: dir: lib.nameValuePair "Pictures/Wallpapers/theme-${name}.png" { source = "${dir}/wallpaper.png"; }
+  ) theme.built;
+
+  home.packages = [ pkgs-unstable.noctalia ];
+}

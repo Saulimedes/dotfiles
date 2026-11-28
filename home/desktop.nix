@@ -78,9 +78,6 @@ in
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {
       Service.Restart = "always";
     };
-    swaybg = graphicalUnit "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i %h/.config/theme/current/wallpaper.png" {
-      Service.Restart = "always";
-    };
     niriusd = graphicalUnit "nirius daemon" "${pkgs-unstable.nirius}/bin/niriusd" {
       Service.Restart = "always";
     };
@@ -90,7 +87,11 @@ in
     autofloat = graphicalUnit "Float new niri windows" "${autofloat}/bin/niri-autofloat" {
       Service.Restart = "always";
     };
-    hypridle = graphicalUnit "Hypridle" "${pkgs.hypridle}/bin/hypridle" { };
+    noctalia = graphicalUnit "Noctalia shell" "${pkgs-unstable.noctalia}/bin/noctalia" {
+      Unit.X-SwitchMethod = "keep-old";
+      Service.Environment = [ "PATH=${pkgs.python3.withPackages (p: [ p.pillow ])}/bin:${path}" ];
+      Service.Restart = "always";
+    };
     wl-clip-persist = graphicalUnit "Keep clipboard after the source exits" "${pkgs.wl-clip-persist}/bin/wl-clip-persist --clipboard regular" { };
     hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
     cliphist = graphicalUnit "Clipboard history" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist -max-items 500 store" { };

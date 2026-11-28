@@ -13,6 +13,6 @@ Pill {
         text: sink && sink.audio && sink.audio.muted ? "󰝟" : vol > 0.6 ? "󰕾" : vol > 0.2 ? "󰖀" : "󰕿"
     }
     Label { text: Math.round(vol * 100) + "%" }
-    onClicked: Quickshell.execDetached(["pavucontrol"])
+    onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton ? ["pavucontrol"] : ["noctalia", "msg", "panel-toggle", "control-center", "audio"])
     onWheel: w => { if (sink && sink.audio) sink.audio.volume = Math.max(0, Math.min(1, vol + (w.angleDelta.y > 0 ? 0.05 : -0.05))) }
 }

@@ -15,5 +15,5 @@ Pill {
         color: wifi ? Theme.fg : Theme.muted
         text: !wifi ? "󰤮" : wifi.signalStrength > 0.75 ? "󰤨" : wifi.signalStrength > 0.5 ? "󰤥" : wifi.signalStrength > 0.25 ? "󰤢" : "󰤟"
     }
-    onClicked: Quickshell.execDetached(["nm-connection-editor"])
+    onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton ? ["nm-connection-editor"] : ["noctalia", "msg", "panel-toggle", "control-center", "network"])
 }

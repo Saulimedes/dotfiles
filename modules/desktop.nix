@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -51,7 +52,7 @@
     "x-scheme-handler/http" = "brave-origin.desktop";
     "x-scheme-handler/https" = "brave-origin.desktop";
     "text/html" = "brave-origin.desktop";
-    "inode/directory" = "thunar.desktop";
+    "inode/directory" = "dev.noctalia.luciole.desktop";
   };
 
   environment.sessionVariables = {
@@ -92,7 +93,6 @@
 
   environment.systemPackages = with pkgs; [
     hyprlock
-    hypridle
     xwayland-satellite # niri starts it on demand for X11 apps
     quickshell
     mako
@@ -111,11 +111,7 @@
     networkmanagerapplet
     pa_applet
 
-    thunar
-    thunar-archive-plugin
-    thunar-volman
-    xfce4-settings
-    tumbler
+    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     kitty
     brave-origin

@@ -30,7 +30,8 @@ Edit files under `home/emacs/` and `home/config/nvim/` directly. Everything else
 ## Themes
 
 `theme` switches GTK (theme, icons, libadwaita color-scheme), Emacs, the bar, mako, kitty,
-ghostty, hyprlock, btop and the niri borders and background together, live, without a rebuild:
+ghostty, btop, Noctalia (lock screen, launcher, control center) and the niri borders and background
+together, live, without a rebuild:
 
 ```sh
 theme list | current
@@ -42,6 +43,7 @@ theme toggle             # light <-> dark counterpart, Super+Alt+T
 Themes are base16 palettes (from `pkgs.base16-schemes`) plus a GTK theme and icon theme, defined in
 `theme/default.nix`. Add one by adding an attribute there. Emacs maps the palette onto modus-themes
 (`my/apply-nix-theme`, also `M-x`-callable).
+Palettes picked in Noctalia (built-in, community or from the wallpaper) are applied to the same apps.
 
 ## Per-project environments
 
@@ -79,7 +81,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    ./install.sh notipa1 /dev/nvme0n1
    ```
 5. Reboot, log in (tuigreet runs `niri-session`, which exports the environment to systemd and starts
-   `graphical-session.target`), which brings up the quickshell bar, mako, swaybg, hypridle, the polkit agent,
+   `graphical-session.target`), which brings up the quickshell bar, mako, Noctalia, the polkit agent,
    wl-clip-persist and the Emacs daemon.
 6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
    ```sh
@@ -123,8 +125,8 @@ theme set tokyo-night          # pick a theme (applied at every activation as we
 Check that the session came up:
 
 ```sh
-systemctl --user status graphical-session.target niri quickshell mako swaybg hypridle emacs
-journalctl --user -u emacs -b  # when the Emacs popups (Super+Space launcher, Super+Tab windows) misbehave
+systemctl --user status graphical-session.target niri quickshell mako noctalia emacs
+journalctl --user -u emacs -b  # when the Emacs popups (Super+Alt+Space launcher, Super+Tab windows) misbehave
 emacs-popup launcher           # run from a terminal inside niri to see errors
 ```
 
@@ -139,7 +141,8 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 
 | Keys | Action |
 | --- | --- |
-| `Space` / `Tab` / `C` / `Shift+Esc` | Emacs popups: launcher / window switcher / capture / power |
+| `Space` / `S` / `Shift+W` / `Esc` | Noctalia launcher / control center / wallpaper / lock |
+| `Alt+Space` / `Tab` / `C` / `Shift+Esc` | Emacs popups: launcher / window switcher / capture / power |
 | `Return` / `Shift+Return` / `B` / `E` | kitty / Emacs vterm / browser / Emacs frame |
 | `H J K L` or arrows | focus column / window; add `Shift` to move |
 | `1`-`9`, `Shift+1`-`9` | focus workspace / move column there |
@@ -150,7 +153,7 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 | `P` | displays: resolution, scale, rotation, position, main screen (Emacs popup; Save remembers the layout per monitor in `~/.config/niri/outputs.kdl`) |
 | `O` | overview |
 | `Shift+T`, `Alt+T` | next theme, light/dark toggle |
-| `Print`, `Ctrl+Print`, `Alt+Print` | screenshot region / screen / window |
+| `Print` or `Shift+S`, `Ctrl+Print`, `Alt+Print`, `Shift+Print` | screenshot region / screen / window / annotate |
 
 The old Hyprland special workspace (scratchpad) and master layout have no niri equivalent; overview and
 floating windows cover most of it. If a session misbehaves, switch to a TTY (Ctrl+Alt+F3) and run

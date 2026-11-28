@@ -1,11 +1,15 @@
-{ config, lib, pkgs, inputs, dotfilesDir, ... }:
+{ config, lib, pkgs, pkgs-unstable, inputs, dotfilesDir, ... }:
 let
-  theme = import ../theme { inherit pkgs lib; };
+  theme = import ../theme {
+    inherit pkgs lib;
+    inherit (pkgs-unstable) noctalia;
+  };
 in
 {
   imports = [
     ./shell.nix
     ./desktop.nix
+    ./noctalia.nix
     ./emacs.nix
     ./projects.nix
   ];

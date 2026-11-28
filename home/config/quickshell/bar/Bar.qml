@@ -68,6 +68,7 @@ Variants {
                 Battery {}
                 Clock {}
                 FloatToggle {}
+                ControlCenter {}
                 ShowDesktop {}
             }
         }

@@ -335,4 +335,9 @@ Return nil when no frame shows it."
     (switch-to-buffer name)
     t))
 
+(defun my/theme (name)
+  "Switch the desktop theme to NAME."
+  (interactive (list (completing-read "Theme: " (process-lines "theme" "list") nil t)))
+  (call-process "theme" nil 0 nil "set" name))
+
 (provide 'init.niri)

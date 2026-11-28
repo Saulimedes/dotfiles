@@ -13,6 +13,6 @@ Pill {
     }
     onClicked: mouse => {
         if (mouse.button === Qt.RightButton) { if (adapter) adapter.enabled = !adapter.enabled }
-        else Quickshell.execDetached(["blueman-manager"])
+        else Quickshell.execDetached(["noctalia", "msg", "panel-toggle", "control-center", "bluetooth"])
     }
 }

@@ -1,4 +1,4 @@
-{ pkgs, lib }:
+{ pkgs, lib, noctalia }:
 let
   schemes = "${pkgs.base16-schemes}/share/themes";
 
@@ -351,6 +351,37 @@ let
         set -g @online_icon "#[fg=${bar},bg=${green}] #[default]"
         set -g @offline_icon "#[fg=${bar},bg=${red}] #[default]"
       '';
+      paletteJson = builtins.toJSON {
+        version = 2;
+        dark = {
+          primary = accent;
+          on_primary = bg;
+          secondary = magenta;
+          on_secondary = bg;
+          tertiary = cyan;
+          on_tertiary = bg;
+          error = red;
+          on_error = bg;
+          surface = bg;
+          on_surface = fg;
+          on_surface_variant = dim;
+          surface_container = bgAlt;
+          outline_variant = sel;
+          shadow = "#000000";
+          hover = sel;
+          on_hover = fg;
+          terminal = {
+            background = bg;
+            foreground = fg;
+            cursor = fg;
+            cursor_text = bg;
+            selection_bg = fg;
+            selection_fg = bg;
+            normal = { black = bg; inherit red green yellow blue magenta cyan; white = fg; };
+            bright = { black = muted; inherit red green yellow blue magenta cyan; white = c "base07"; };
+          };
+        };
+      };
       emacsColors = lib.concatStringsSep " " (
         map (k: ":${k} \"${c k}\"") (builtins.filter (k: k != "accent" && k != "bar" && k != "seg") (builtins.attrNames p))
         ++ [ ":accent \"${accent}\"" ]
@@ -406,6 +437,10 @@ let
       echo -n ${t.icons.name} > $out/icon-theme
       echo -n ${if t.dark then "prefer-dark" else "default"} > $out/color-scheme
       echo -n ${t.other} > $out/other
+
+      cat > $out/palette.json <<'EOF'
+      ${paletteJson}
+      EOF
 
       cat > $out/gtk-settings.ini <<'EOF'
       ${gtkSettings}
@@ -484,7 +519,9 @@ let
       }
       EOF
 
-      magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
+      ${lib.optionalString (t.wallpaper or true) ''
+        magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
+      ''}
 
       cat > $out/btop.theme <<'EOF'
       ${btop}
@@ -500,6 +537,43 @@ let
 
   built = lib.mapAttrs mkTheme themes;
 
+  token = name: "{{colors.${name}.default.hex_stripped}}";
+
+  generatedTheme = dark: {
+    inherit dark;
+    wallpaper = false;
+    other = default;
+    palette = {
+      base00 = token "terminal_background";
+      base01 = token "surface_container";
+      base02 = token "surface_container_highest";
+      base03 = token "terminal_bright_black";
+      base04 = token "on_surface_variant";
+      base05 = token "terminal_foreground";
+      base06 = token "terminal_bright_white";
+      base07 = token "terminal_bright_white";
+      base08 = token "terminal_normal_red";
+      base09 = token "terminal_bright_yellow";
+      base0A = token "terminal_normal_yellow";
+      base0B = token "terminal_normal_green";
+      base0C = token "terminal_normal_cyan";
+      base0D = token "terminal_normal_blue";
+      base0E = token "terminal_normal_magenta";
+      base0F = token "terminal_bright_red";
+      accent = token "primary";
+    };
+    gtk = {
+      name = if dark then "adw-gtk3-dark" else "adw-gtk3";
+      generated = true;
+    };
+    icons.name = if dark then "Papirus-Dark" else "Papirus-Light";
+  };
+
+  generated = lib.mapAttrs (n: dark: mkTheme "noctalia" (generatedTheme dark)) {
+    dark = true;
+    light = false;
+  };
+
   collection = pkgs.linkFarm "themes" (lib.mapAttrsToList (n: v: {
     name = n;
     path = v;
@@ -513,13 +587,16 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       findutils
-      findutils
       gnugrep
       procps
       dconf
       mako
       libnotify
       tmux
+      gnused
+      util-linux
+      systemd
+      noctalia
     ];
     text = ''
       themes=${collection}
@@ -529,13 +606,27 @@ let
       current() { cat "$state/name" 2>/dev/null || echo ${default}; }
 
       usage() {
-        echo "usage: theme [list|current|set NAME|next|toggle|apply]"
+        echo "usage: theme [list|current|set NAME|next|toggle|apply|sync]"
         echo "themes: $(ls "$themes" | tr '\n' ' ')"
+      }
+
+      shell_up() { noctalia msg status >/dev/null 2>&1; }
+
+      mode_of() { [ "$(cat "$themes/$1/color-scheme")" = prefer-dark ] && echo dark || echo light; }
+
+      push() {
+        [ -d "$themes/$1" ] && shell_up || return 0
+        noctalia msg theme-mode-set "$(mode_of "$1")" >/dev/null || true
+        noctalia msg color-scheme-set custom "$1" >/dev/null || true
+        case $(noctalia msg wallpaper-get) in
+          /nix/store/*theme*/wallpaper.png | */Wallpapers/theme-*.png | */noctalia-wallpaper.png)
+            noctalia msg wallpaper-set "$themes/$1/wallpaper.png" >/dev/null || true ;;
+        esac
       }
 
       apply() {
         local name=$1 dir
-        dir=$themes/$name
+        dir=''${2:-$themes/$name}
         [ -d "$dir" ] || { echo "unknown theme: $name" >&2; exit 1; }
         mkdir -p "$state" "$cfg/theme" "$cfg/btop/themes" "$cfg/gtk-3.0" "$cfg/gtk-4.0"
         echo -n "$name" > "$state/name"
@@ -567,8 +658,8 @@ let
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
-        systemctl --user try-restart swaybg.service 2>/dev/null || true
         if [ "$old_icons" != "$(cat "$dir/icon-theme")" ]; then
+          systemctl --user reset-failed quickshell.service 2>/dev/null || true
           systemctl --user try-restart quickshell.service 2>/dev/null || true
         fi
 
@@ -582,24 +673,101 @@ let
         fi
       }
 
+      stamp() { { echo "$1"; cat "$cfg/theme/rendered/"*; } | sha256sum; }
+
+      dynamic() {
+        local mode=$1 dir=$state/dynamic base wall icons f
+        [ -s "$cfg/theme/rendered/emacs.el" ] || return 0
+        if [ "$(current)" = noctalia ] && [ "$(cat "$state/stamp" 2>/dev/null)" = "$(stamp "$mode")" ]; then
+          return 0
+        fi
+        if [ "$mode" = light ]; then base=${generated.light}; else base=${generated.dark}; fi
+        wall=$(readlink -f "$cfg/theme/current/wallpaper.png" || true)
+        icons=$(cat "$cfg/theme/current/icon-theme" 2>/dev/null || cat "$base/icon-theme")
+        rm -rf "$dir"
+        mkdir -p "$dir/gtk-4.0"
+        for f in name gtk-theme color-scheme other gtk-settings.ini; do
+          cp --no-preserve=mode "$base/$f" "$dir/$f"
+        done
+        cp --no-preserve=mode "$cfg/theme/rendered/"* "$dir/"
+        cp "$dir/gtk-colors.css" "$dir/gtk-4.0/gtk.css"
+        echo -n "$icons" > "$dir/icon-theme"
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/" "$dir/gtk-settings.ini"
+        if [ "$mode" = light ]; then
+          sed -i 's/my\/nix-theme-dark t$/my\/nix-theme-dark nil/' "$dir/emacs.el"
+        fi
+        if [ -f "$wall" ]; then ln -sfn "$wall" "$dir/wallpaper.png"; fi
+        apply noctalia "$dir"
+        stamp "$mode" > "$state/stamp"
+      }
+
+      sync_shell() {
+        local source name mode
+        shell_up || return 0
+        read -r source name <<< "$(noctalia msg color-scheme-get)"
+        mode=$(noctalia msg theme-mode-get)
+        if [ "$source" = custom ] && [ -d "$themes/$name" ]; then
+          if [ "$name" != "$(current)" ]; then
+            apply "$name"
+            push "$name"
+          elif [ "$mode" != "$(mode_of "$name")" ]; then
+            name=$(cat "$themes/$name/other")
+            apply "$name"
+            push "$name"
+          fi
+        else
+          dynamic "$mode"
+        fi
+      }
+
+      switch() {
+        [ -d "$themes/$1" ] || { echo "unknown theme: $1" >&2; exit 1; }
+        apply "$1"
+        push "$1"
+        notify-send -t 1500 "theme" "$1" 2>/dev/null || true
+      }
+
       cmd=''${1:-current}
       case $cmd in
-        list) ls "$themes" ;;
-        current) current ;;
-        set) apply "''${2:?theme name}" ;;
-        apply) apply "$(current)" ;;
-        toggle) apply "$(cat "$themes/$(current)/other")" ;;
+        list) ls "$themes"; exit 0 ;;
+        current) current; exit 0 ;;
+      esac
+
+      mkdir -p "$state"
+      exec 9> "$state/lock"
+      if [ "$cmd" = sync ]; then flock -w 10 9 || exit 0; else flock -w 10 9; fi
+
+      case $cmd in
+        set) switch "''${2:?theme name}" ;;
+        apply)
+          if [ -d "$themes/$(current)" ]; then
+            apply "$(current)"
+            push "$(current)"
+          elif [ -d "$state/dynamic" ]; then
+            apply noctalia "$state/dynamic"
+          else
+            switch ${default}
+          fi
+          ;;
+        sync) sync_shell ;;
+        toggle)
+          if [ -d "$themes/$(current)" ]; then
+            switch "$(cat "$themes/$(current)/other")"
+          else
+            noctalia msg theme-mode-toggle
+          fi
+          ;;
         next)
           mapfile -t all < <(ls "$themes")
           cur=$(current)
+          idx=-1
           for i in "''${!all[@]}"; do
             if [ "''${all[$i]}" = "$cur" ]; then idx=$i; fi
           done
-          apply "''${all[$(( (''${idx:-0} + 1) % ''${#all[@]} ))]}"
+          switch "''${all[$(( (idx + 1) % ''${#all[@]} ))]}"
           ;;
         *) usage; exit 2 ;;
       esac
-      [ "$cmd" = list ] || [ "$cmd" = current ] || notify-send -t 1500 "theme" "$(current)" 2>/dev/null || true
     '';
   };
 in
@@ -610,6 +778,7 @@ in
     collection
     packages
     script
+    generated
     default
     ;
 }
