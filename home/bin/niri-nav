@@ -8,5 +8,5 @@ fi
 case $dir in
   left) niri msg action focus-column-left-or-last ;;
   right) niri msg action focus-column-right-or-first ;;
-  up | down) niri msg action "focus-window-$dir" ;;
+  up | down) niri msg action "focus-window-or-workspace-$dir" ;;
 esac
