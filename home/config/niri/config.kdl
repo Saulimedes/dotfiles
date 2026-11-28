@@ -5,7 +5,7 @@ input {
     keyboard {
         xkb {
             layout "us-semi,us-de"
-            options "ctrl:nocaps,grp:alt_shift_toggle"
+            options "ctrl:nocaps,grp:shifts_toggle"
         }
         repeat-delay 250
         repeat-rate 40
