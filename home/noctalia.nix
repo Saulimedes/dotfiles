@@ -65,16 +65,23 @@ let
     };
     bar.default = {
       position = "top";
-      thickness = 30;
+      thickness = 34;
+      font_weight = 400;
+      widget_spacing = 8;
+      capsule_group = map (g: g // { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 12; }) [
+        { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
+        { id = "status"; members = [ "network" "bluetooth" "volume" "battery" ]; }
+        { id = "tools"; members = [ "control-center" "layout" ]; }
+      ];
       background_opacity = 0.82;
       radius = 0;
       margin_ends = 0;
       margin_edge = 0;
       concave_edge_corners = false;
-      padding = 6;
+      padding = 8;
       start = [ "launcher" "workspaces" ];
       center = [ "tasks" ];
-      end = [ "tray" "keyboard_layout" "clipboard" "media" "volume" "bluetooth" "network" "battery" "clock" "layout" "control-center" "show_desktop" ];
+      end = [ "tray" "media" "group:input" "group:status" "clock" "group:tools" ];
     };
     widget = {
       launcher = {
@@ -82,17 +89,17 @@ let
         custom_image_colorize = true;
       };
       tray.hidden = [ "nm-applet" "blueman" ];
+      keyboard_layout = {
+        show_glyph = false;
+        color = "on_surface_variant";
+      };
       tasks.type = "local/taskbar:tasks";
       layout.type = "local/taskbar:layout";
-      show_desktop = {
-        type = "custom_button";
-        glyph = "copy";
-        tooltip = "Show desktop";
-        actions.left = "exec niri msg action toggle-overview";
-      };
       workspaces = {
         hide_when_empty = true;
         label_source = "name";
+        pill_scale = 0.8;
+        occupied_color = "outline_variant";
       };
       media.hide_when_no_media = true;
       network = {
@@ -100,7 +107,10 @@ let
         actions.right = "exec nm-connection-editor";
       };
       volume.actions.right = "exec pavucontrol";
-      clock.format = "{:%a %-d %b   %H:%M}";
+      clock = {
+        format = "{:%a %-d %b   %H:%M}";
+        font_weight = 500;
+      };
     };
     keybinds = {
       up = [ "Up" "Ctrl+p" ];
