@@ -56,7 +56,6 @@ in
   xdg.configFile = {
     "niri/config.kdl".source = ./config/niri/config.kdl;
     "hypr" = rec' ./config/hypr;
-    "quickshell/bar" = rec' ./config/quickshell/bar;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
       border-size=2
@@ -71,10 +70,6 @@ in
   };
 
   systemd.user.services = {
-    quickshell = graphicalUnit "Quickshell bar" "${pkgs.quickshell}/bin/quickshell -c bar" {
-      Service.Environment = [ "PATH=${path}" "QT_QPA_PLATFORMTHEME=gtk3" ];
-      Service.Restart = "always";
-    };
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {
       Service.Restart = "always";
     };

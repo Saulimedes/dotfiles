@@ -8,7 +8,6 @@ let
     hash = "sha256-qGRmzupMBve0sqgLQBdaZD0rnLjwHyCIT36UvPHEJHM=";
   };
   files = [
-    "quickshell.json"
     "mako.conf"
     "kitty.conf"
     "ghostty"
@@ -59,9 +58,13 @@ let
       clipboard_enabled = true;
       polkit_agent = false;
       font_family = "Inter";
+      screen_corners = {
+        enabled = true;
+        size = 10;
+      };
     };
     bar.default = {
-      position = "bottom";
+      position = "top";
       thickness = 30;
       background_opacity = 0.82;
       radius = 0;
@@ -74,6 +77,11 @@ let
       end = [ "tray" "keyboard_layout" "clipboard" "media" "volume" "bluetooth" "network" "battery" "clock" "layout" "control-center" "show_desktop" ];
     };
     widget = {
+      launcher = {
+        custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+        custom_image_colorize = true;
+      };
+      tray.hidden = [ "nm-applet" "blueman" ];
       tasks.type = "local/taskbar:tasks";
       layout.type = "local/taskbar:layout";
       show_desktop = {
@@ -135,7 +143,10 @@ let
       sunrise = "07:00";
       sunset = "20:00";
     };
-    control_center.shortcuts = map (type: { inherit type; }) [ "wifi" "bluetooth" "caffeine" "nightlight" ];
+    control_center = {
+      shortcuts = map (type: { inherit type; }) [ "wifi" "bluetooth" "caffeine" "nightlight" ];
+      calendar.show_week_numbers = true;
+    };
     lockscreen = {
       enabled = true;
       lock_before_suspend = true;

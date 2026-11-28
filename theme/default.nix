@@ -465,10 +465,6 @@ let
       ${tmuxConf}
       EOF
 
-      cat > $out/quickshell.json <<'EOF'
-      { "bg": "${bg}", "fg": "${fg}", "muted": "${muted}", "accent": "${accent}", "warning": "${yellow}", "critical": "${red}" }
-      EOF
-
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}ee
       text-color=${fg}
@@ -635,7 +631,6 @@ let
 
         rm -f "$cfg/gtk-3.0/gtk.css"
         [ -e "$dir/gtk-colors.css" ] && cp --no-preserve=mode "$dir/gtk-colors.css" "$cfg/gtk-3.0/gtk.css"
-        old_icons=$(sed -n 's/^gtk-icon-theme-name=//p' "$cfg/gtk-3.0/settings.ini" 2>/dev/null || true)
         for v in 3.0 4.0; do
           rm -f "$cfg/gtk-$v/settings.ini"
           cp --no-preserve=mode "$dir/gtk-settings.ini" "$cfg/gtk-$v/settings.ini"
@@ -651,17 +646,12 @@ let
         dconf write /org/gnome/desktop/interface/icon-theme "'$(cat "$dir/icon-theme")'" || true
         dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$dir/color-scheme")'" || true
 
-        cat "$dir/quickshell.json" > "$cfg/theme/quickshell.json"
         pkill -SIGUSR1 kitty 2>/dev/null || true
         for sock in /tmp/tmux-"$(id -u)"/*; do
           [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/theme/current/tmux.conf" 2>/dev/null || true
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
-        if [ "$old_icons" != "$(cat "$dir/icon-theme")" ]; then
-          systemctl --user reset-failed quickshell.service 2>/dev/null || true
-          systemctl --user try-restart quickshell.service 2>/dev/null || true
-        fi
 
         mkdir -p "$cfg/niri"
         cp --no-preserve=mode "$dir/niri.kdl" "$cfg/niri/theme.kdl.new"

@@ -94,7 +94,6 @@
   environment.systemPackages = with pkgs; [
     hyprlock
     xwayland-satellite # niri starts it on demand for X11 apps
-    quickshell
     mako
     wl-clipboard
     grim
