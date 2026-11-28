@@ -98,6 +98,7 @@ let
       workspaces = {
         hide_when_empty = true;
         label_source = "name";
+        scale = 1.25;
         occupied_color = "outline_variant";
       };
       media.hide_when_no_media = true;
