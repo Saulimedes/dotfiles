@@ -77,9 +77,9 @@ let
         { id = "logo"; members = [ "launcher" ]; padding = 2.0; }
         { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
-        { id = "status"; members = [ "updates" "mullvad" "network" "bluetooth" "volume" "battery" ]; }
+        { id = "status"; members = [ "mullvad" "network" "bluetooth" "volume" "battery" ]; }
         { id = "clock"; members = [ "clock" ]; }
-        { id = "tools"; members = [ "shipyard" "pomodoro" "control-center" "layout" ]; }
+        { id = "tools"; members = [ "pomodoro" "control-center" "layout" ]; }
       ];
       background_opacity = 0.82;
       radius = 0;
@@ -87,9 +87,9 @@ let
       margin_edge = 0;
       concave_edge_corners = false;
       padding = 8;
-      start = [ "group:logo" "workspaces" "group:ribbon" "tasks" ];
+      start = [ "group:logo" "workspaces" "tasks" ];
       center = [ ];
-      end = [ "tray" "media" "group:input" "group:status" "group:clock" "group:tools" ];
+      end = [ "tray" "media" "group:input" "group:ribbon" "group:status" "group:clock" "group:tools" ];
     };
     widget = {
       launcher = {
@@ -109,15 +109,7 @@ let
         type = "luochen1990/niri-ribbon:ribbon";
         gaps = 6.0;
       };
-      updates = {
-        type = "dmopp/nixos-updates:updates";
-        hide_when_up_to_date = true;
-      };
       pomodoro.type = "adam-gassem/pomodoro-heatmap:widget";
-      shipyard = {
-        type = "ishan0121/shipyard:shipyard";
-        show_stats = false;
-      };
       mullvad = {
         type = "3dprogramin/mullvad:status";
         show_label = false;
@@ -153,11 +145,9 @@ let
         "local/taskbar"
         "cleboost/ssh-launcher"
         "knyrps/nix-search"
-        "dmopp/nixos-updates"
         "luochen1990/niri-ribbon"
         "adam-gassem/pomodoro-heatmap"
         "notfinaldev/web-search"
-        "ishan0121/shipyard"
         "3dprogramin/mullvad"
       ];
       auto_update = "none";
@@ -178,15 +168,7 @@ let
     };
     plugin_settings = {
       "cleboost/ssh-launcher".terminal = "kitty";
-      "dmopp/nixos-updates" = {
-        flake_dir = "${config.home.homeDirectory}/dotfiles";
-        update_command = "cd ~/dotfiles && nix flake update && sudo nixos-rebuild switch --flake .#$(hostname)";
-        terminal = "kitty -e";
-        check_packages = false;
-        cleanup_button = false;
-      };
       "notfinaldev/web-search".search_priority = "relevance";
-      "ishan0121/shipyard".daemon_type = "podman";
     };
     wallpaper = {
       transition = [ "fade" ];
