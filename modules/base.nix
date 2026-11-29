@@ -210,5 +210,10 @@
     argocd
     kubeseal
     krew
+
+    yt-dlp
+    opentofu
+    awscli2
+    age
   ];
 }

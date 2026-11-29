@@ -556,6 +556,45 @@ let
         ++ [ ":accent \"${accent}\"" ]
         ++ lib.optionals (!generated) [ ":region \"${region}\"" ":region-fg \"${regionFg}\"" ]
       );
+      tint = col: w: "#${mix (lib.removePrefix "#" col) p.base00 w}";
+      claudeJson = builtins.toJSON {
+        name = "Nix";
+        base = if t.dark then "dark" else "light";
+        overrides = {
+          claude = accent;
+          text = regionFg;
+          inverseText = bg;
+          inactive = muted;
+          subtle = tint fg 35;
+          suggestion = blue;
+          permission = blue;
+          remember = magenta;
+          success = green;
+          error = red;
+          warning = yellow;
+          merged = magenta;
+          promptBorder = muted;
+          planMode = cyan;
+          autoAccept = magenta;
+          bashBorder = magenta;
+          ide = blue;
+          fastMode = orange;
+          diffAdded = tint green 20;
+          diffAddedDimmed = tint green 12;
+          diffAddedWord = tint green 34;
+          diffRemoved = tint red 20;
+          diffRemovedDimmed = tint red 12;
+          diffRemovedWord = tint red 34;
+          userMessageBackground = tint fg 8;
+          userMessageBackgroundHover = tint fg 12;
+          bashMessageBackgroundColor = tint fg 8;
+          memoryBackgroundColor = tint fg 8;
+          messageActionsBackground = region;
+          selectionBg = region;
+          briefLabelYou = accent;
+          briefLabelClaude = blue;
+        };
+      };
       btop = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (k: v: "theme[${k}]=\"${v}\"") {
           main_bg = "";
@@ -689,6 +728,8 @@ let
         magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
       ''}
 
+      ${lib.optionalString (!generated) "cp ${pkgs.writeText "claude.json" claudeJson} $out/claude.json"}
+
       cat > $out/btop.theme <<'EOF'
       ${btop}
       EOF
@@ -818,6 +859,12 @@ let
 
         pkill -SIGUSR1 kitty 2>/dev/null || true
         pkill -SIGUSR2 -x btop 2>/dev/null || true
+        if [ -d "$HOME/.claude" ]; then
+          mkdir -p "$HOME/.claude/themes"
+          claude=$dir/claude.json
+          [ -e "$claude" ] || claude=$HOME/.claude/themes/noctalia.json
+          cp --no-preserve=mode "$claude" "$HOME/.claude/themes/nix.json" 2>/dev/null || true
+        fi
         for sock in /tmp/tmux-"$(id -u)"/*; do
           [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/theme/current/tmux.conf" 2>/dev/null || true
         done

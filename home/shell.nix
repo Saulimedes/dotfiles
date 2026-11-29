@@ -58,6 +58,7 @@ in
     "yt-dlp" = rec' ./config/yt-dlp;
     "k9s/skins" = rec' ./config/k9s/skins;
     "xkb" = rec' ./config/xkb;
+    "mpv/scripts/webm.lua".source = "${pkgs.mpvScripts.mpv-webm}/share/mpv/scripts/webm.lua";
 
     "nvim".source = link "home/config/nvim";
 
