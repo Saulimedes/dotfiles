@@ -7,6 +7,10 @@ let
     rev = "e9d05419fda0bcc6a83a7f41a3b4b05f8d997e71";
     hash = "sha256-qGRmzupMBve0sqgLQBdaZD0rnLjwHyCIT36UvPHEJHM=";
   };
+  plugins = pkgs.runCommand "noctalia-community-plugins" { } ''
+    cp -r --no-preserve=mode ${communityPlugins} $out
+    substituteInPlace $out/niri-ribbon/ribbon.luau --replace-fail "local width = 80" "local width = 36"
+  '';
   files = [
     "mako.conf"
     "kitty.conf"
@@ -119,13 +123,7 @@ let
         show_label = false;
       };
       layout.type = "local/taskbar:layout";
-      workspaces = {
-        hide_when_empty = false;
-        label_source = "name";
-        scale = 1.25;
-        occupied_color = "outline_variant";
-        empty_color = "surface_container";
-      };
+      workspaces.type = "local/taskbar:workspaces";
       media.hide_when_no_media = true;
       network = {
         show_label = false;
@@ -166,7 +164,7 @@ let
         {
           name = "pinned";
           kind = "path";
-          location = "${communityPlugins}";
+          location = "${plugins}";
           enabled = true;
         }
       ];
