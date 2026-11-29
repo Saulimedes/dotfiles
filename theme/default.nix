@@ -797,6 +797,7 @@ let
         dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$dir/color-scheme")'" || true
 
         pkill -SIGUSR1 kitty 2>/dev/null || true
+        pkill -SIGUSR2 -x btop 2>/dev/null || true
         for sock in /tmp/tmux-"$(id -u)"/*; do
           [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/theme/current/tmux.conf" 2>/dev/null || true
         done
