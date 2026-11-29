@@ -190,7 +190,40 @@ let
       enabled = true;
       lock_before_suspend = true;
       transition = [ "fade" ];
-      transition_duration = 250;
+      transition_duration = 200;
+      blur_intensity = 0.7;
+      tint_intensity = 0.3;
+    };
+    lockscreen_widgets = {
+      enabled = true;
+      widget_order = [ "lockscreen-login-box@eDP-1" "time" "date" ];
+      widget =
+        let
+          clock = cy: height: format: {
+            type = "clock";
+            output = "eDP-1";
+            cx = 768.0;
+            inherit cy;
+            box_width = 600.0;
+            box_height = height;
+            settings = {
+              inherit format;
+              center_text = true;
+              background = false;
+            };
+          };
+        in
+        {
+          time = clock 270.0 180.0 "{:%H:%M}";
+          date = clock 390.0 48.0 "{:%A, %-d %B}";
+          "lockscreen-login-box@eDP-1" = {
+            type = "login_box";
+            output = "eDP-1";
+            cx = 768.0;
+            cy = 830.0;
+            settings.layout = "compact";
+          };
+        };
     };
     idle = {
       behavior_order = [ "lock" "suspend-on-battery" ];
