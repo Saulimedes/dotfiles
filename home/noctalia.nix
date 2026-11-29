@@ -130,7 +130,7 @@ let
         labels_only_when_occupied = true;
         scale = 1.25;
         inactive_pill_size = 0.3;
-        active_pill_size = 1.5;
+        active_pill_size = 2.2;
         occupied_color = "outline_variant";
         empty_color = "outline_variant";
       };

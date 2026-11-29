@@ -193,5 +193,22 @@
     xdg-utils
     nixfmt
     nil
+
+    jujutsu
+    gh
+    glab
+    shellcheck
+    shfmt
+
+    kubectl
+    kubernetes-helm
+    kustomize
+    k9s
+    stern
+    fluxcd
+    cilium-cli
+    argocd
+    kubeseal
+    krew
   ];
 }
