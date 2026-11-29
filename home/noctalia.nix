@@ -62,7 +62,7 @@ let
       clipboard_enabled = true;
       polkit_agent = false;
       font_family = "Inter";
-      animation.speed = 2.5;
+      animation.speed = 1.5;
       screen_corners = {
         enabled = true;
         size = 10;
