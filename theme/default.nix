@@ -63,6 +63,17 @@ let
     // extra;
 
   themes = {
+    hackers-green = adw true "silver" "green" { palette = palettes.hackers-green; };
+    black-pearl = adw true "silver" "bluegrey" { palette = palettes.black-pearl; };
+    ocean-dark = adw true "silver" "bluegrey" { palette = palettes.ocean-dark; };
+    synthwave84 = adw true "silver" "magenta" { palette = palettes.synthwave84; };
+    cyberpunk = adw true "silver" "yellow" { palette = palettes.cyberpunk; };
+    dusklight = adw true "silver" "orange" { palette = palettes.dusklight; };
+    flexoki-dark = adw true "flexoki-light" "teal" { scheme = "flexoki-dark"; accent = "3aa99f"; };
+    flexoki-light = adw false "flexoki-dark" "teal" { scheme = "flexoki-light"; };
+    gruvbox-material = adw true "gruvbox-light" "paleorange" { scheme = "gruvbox-material-dark-medium"; accent = "89b482"; };
+    kanagawa = adw true "silver" "yaru" { scheme = "kanagawa"; accent = "c8c093"; };
+    one-dark = adw true "silver" "blue" { scheme = "onedark"; accent = "4497d1"; };
     starfield = adw false "black" "bluegrey" { palette = palettes.starfield; };
     "0x96f" = adw true "silver" "cyan" { scheme = "0x96f"; };
     ayu-dark = adw true "silver" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
@@ -196,20 +207,6 @@ let
         name = "Papirus-Light";
       };
     };
-    matrix = {
-      palette = palettes.matrix;
-      dark = true;
-      other = "tokyo-night-light";
-      gtk = {
-        package = pkgs.adw-gtk3;
-        name = "adw-gtk3-dark";
-        generated = true;
-      };
-      icons = {
-        package = papirusColored "green";
-        name = "Papirus-Dark-green";
-      };
-    };
     dracula = {
       scheme = "dracula";
       accent = "bd93f9";
@@ -271,8 +268,50 @@ let
   default = "tokyo-night";
 
   palettes = {
+    hackers-green = {
+      base00 = "000000"; base01 = "0a0a0a"; base02 = "1a1a1a"; base03 = "6e6e6e";
+      base04 = "8a8a8a"; base05 = "a0a0a0"; base06 = "c8c8c8"; base07 = "ffffff";
+      base08 = "ffb5b5"; base09 = "ffc58a"; base0A = "fff19e"; base0B = "11ff00";
+      base0C = "7dffd0"; base0D = "5fd75f"; base0E = "acf7d2"; base0F = "3fa356";
+      accent = "11ff00";
+    };
+    black-pearl = {
+      base00 = "080c12"; base01 = "151920"; base02 = "1e2329"; base03 = "7d848c";
+      base04 = "a5aaaf"; base05 = "cfd1d1"; base06 = "e2e3e4"; base07 = "ffffff";
+      base08 = "ffb5b5"; base09 = "ffc9a0"; base0A = "fff19e"; base0B = "acf7d2";
+      base0C = "a6dde3"; base0D = "a9c7ea"; base0E = "d7bdf0"; base0F = "c7b299";
+      accent = "e2e3e4";
+    };
+    ocean-dark = {
+      base00 = "0c1016"; base01 = "171b22"; base02 = "252a31"; base03 = "78879a";
+      base04 = "a3b0c0"; base05 = "d0d8e3"; base06 = "e3e9f0"; base07 = "ffffff";
+      base08 = "ffb5b5"; base09 = "ffc49a"; base0A = "fff19e"; base0B = "acf7d2";
+      base0C = "7db1c3"; base0D = "8fb4e0"; base0E = "c3b1e1"; base0F = "4a7891";
+      accent = "7db1c3";
+    };
+    synthwave84 = {
+      base00 = "171529"; base01 = "262439"; base02 = "34294f"; base03 = "848bbd";
+      base04 = "bbb4dc"; base05 = "ffd7ea"; base06 = "ffeaf4"; base07 = "ffffff";
+      base08 = "fe4450"; base09 = "ff8b39"; base0A = "fede5d"; base0B = "72f1b8";
+      base0C = "36f9f6"; base0D = "6aa8ff"; base0E = "ff7ed8"; base0F = "b084eb";
+      accent = "ff7ed8";
+    };
+    cyberpunk = {
+      base00 = "000000"; base01 = "121212"; base02 = "262626"; base03 = "8a8a8a";
+      base04 = "d98286"; base05 = "ff676c"; base06 = "ff9a9d"; base07 = "ffffff";
+      base08 = "ed1c4a"; base09 = "ff8a1e"; base0A = "fcee0b"; base0B = "5cf29a";
+      base0C = "03d8f3"; base0D = "4aa8ff"; base0E = "d65cff"; base0F = "b8860b";
+      accent = "03d8f3";
+    };
+    dusklight = {
+      base00 = "070921"; base01 = "04142e"; base02 = "1e223d"; base03 = "5f8bb0";
+      base04 = "7fb4dd"; base05 = "99dfff"; base06 = "c4ecff"; base07 = "ffffff";
+      base08 = "ff6b6b"; base09 = "ff8000"; base0A = "ffd166"; base0B = "8ce99a";
+      base0C = "5ee7e0"; base0D = "5aa9ff"; base0E = "c59bff"; base0F = "b5651d";
+      accent = "ff8000";
+    };
     starfield = {
-      base00 = "e6e7e8"; base01 = "dadcde"; base02 = "c8cbd0"; base03 = "6f757e";
+      base00 = "e6e7e8"; base01 = "dadcde"; base02 = "c8cbd0"; base03 = "565c66";
       base04 = "4d535c"; base05 = "23272e"; base06 = "171a1f"; base07 = "0d0f12";
       base08 = "b3202f"; base09 = "a8440f"; base0A = "7d5c12"; base0B = "3f6b3a";
       base0C = "1f6475"; base0D = "2b4d7d"; base0E = "6d4276"; base0F = "7a4a2e";
@@ -319,13 +358,6 @@ let
       base0C = "00838f"; base0D = "1f5fbf"; base0E = "7b3fb5"; base0F = "8d6e63";
       seg = "c8c8c8";
     };
-    matrix = {
-      base00 = "000000"; base01 = "050a05"; base02 = "0b2a12"; base03 = "2d7a3e";
-      base04 = "3fa356"; base05 = "00d936"; base06 = "66ff88"; base07 = "b8ffc8";
-      base08 = "ff3b3b"; base09 = "ffa028"; base0A = "d4ff3a"; base0B = "00ff41";
-      base0C = "00e5a8"; base0D = "39ff14"; base0E = "9dff00"; base0F = "00a82d";
-      seg = "0b2a12";
-    };
     seti = {
       base00 = "151718"; base01 = "1e2326"; base02 = "434546"; base03 = "41535b";
       base04 = "858d8a"; base05 = "d4d7d6"; base06 = "eeeeee"; base07 = "ffffff";
@@ -350,7 +382,22 @@ let
       bg = c "base00";
       bgAlt = c "base01";
       sel = c "base02";
-      muted = c "base03";
+      luminance =
+        k:
+        let
+          channel = i: lib.fromHexString (builtins.substring i 2 p.${k});
+          square = i: channel i * channel i;
+        in
+        (2126 * square 0 + 7152 * square 2 + 722 * square 4) / 65025.0 / 10000;
+      contrast =
+        k:
+        let
+          a = luminance k;
+          b = luminance "base00";
+        in
+        (lib.max a b + 0.05) / (lib.min a b + 0.05);
+      readable = lib.findFirst (k: contrast k >= 3.5) "base05" [ "base03" "base04" ];
+      muted = c (if t.wallpaper or true then readable else "base03");
       fg = c "base05";
       red = c "base08";
       orange = c "base09";
