@@ -222,6 +222,7 @@ let
       mode = "dark";
       templates = {
         enable_community_templates = true;
+        community_ids = [ "brave-origin" "telegram" "bat" "thunderbird" "libreoffice" "lsd" "opencode" "claude-code" "tmux" ];
         user = lib.listToAttrs (lib.imap0 template files) // {
           luciole = {
             input_path = "${lucioleColors}";
