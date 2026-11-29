@@ -149,6 +149,7 @@ let
         "adam-gassem/pomodoro-heatmap"
         "notfinaldev/web-search"
         "3dprogramin/mullvad"
+        "nzlov/daily-wallpaper"
       ];
       auto_update = "none";
       source = [
