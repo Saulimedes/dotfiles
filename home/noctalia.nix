@@ -73,8 +73,8 @@ let
       thickness = 36;
       font_weight = 400;
       capsule_thickness = 0.556;
-      widget_spacing = 6;
-      capsule_group = map (g: { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 10; } // g) [
+      widget_spacing = 12;
+      capsule_group = map (g: g // { members = [ "bracket_left" ] ++ g.members ++ [ "bracket_right" ]; opacity = 0.0; padding = 0.0; widget_spacing = 7; }) [
         { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
         { id = "status"; members = [ "mullvad" "network" "bluetooth" "volume" "battery" ]; }
@@ -99,6 +99,18 @@ let
       keyboard_layout = {
         show_glyph = false;
         color = "on_surface_variant";
+      };
+      bracket_left = {
+        type = "text";
+        text = "[";
+        color = "primary";
+        font_family = "BerkeleyMono Nerd Font";
+      };
+      bracket_right = {
+        type = "text";
+        text = "]";
+        color = "primary";
+        font_family = "BerkeleyMono Nerd Font";
       };
       tasks.type = "local/taskbar:tasks";
       ribbon = {

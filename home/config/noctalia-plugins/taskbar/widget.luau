@@ -53,7 +53,7 @@ local order = {}
 
 local function render()
   local children = {}
-  local titleWidth = math.min(200, 520 - 36 * #order)
+  local titleWidth = math.min(200, 520 - 48 * #order)
   for _, app in ipairs(order) do
     local list = groups[app]
     local focused, here = nil, false
@@ -62,24 +62,30 @@ local function render()
       if w.workspace_id == activeWorkspace then here = true end
     end
     local items = { ui.image({ key = "icon", path = icon(app), width = 18, height = 18 }) }
-    local color = focused and "on_primary" or "on_surface"
     if #list > 1 then
-      table.insert(items, ui.label({ key = "count", text = tostring(#list), color = color }))
+      table.insert(items, ui.label({ key = "count", text = tostring(#list) }))
     end
     if focused and titleWidth >= 60 then
-      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = titleWidth, maxLines = 1, color = color }))
+      table.insert(items, ui.label({ key = "title", text = focused.title or app, maxWidth = titleWidth, maxLines = 1 }))
     end
-    local alone = not focused and #list == 1
+    local shown = (focused or hovered == app) and 1 or 0
+    local function bracket(key, text)
+      return ui.label({
+        key = key,
+        text = text,
+        color = focused and "primary" or "on_surface_variant",
+        fontFamily = "BerkeleyMono Nerd Font",
+        opacity = shown,
+      })
+    end
+    table.insert(items, 1, bracket("open", "["))
+    table.insert(items, bracket("close", "]"))
     table.insert(children, ui.row({
       key = app,
       height = 22,
-      minWidth = 22,
-      radius = 11,
-      gap = 5,
-      paddingH = alone and 2 or 9,
+      gap = 4,
       align = "center",
       justify = "center",
-      fill = focused and "primary" or (hovered == app and "on_surface/0.25" or "outline_variant"),
       opacity = here and 1 or 0.5,
       onClick = function() open(app) end,
       onHover = function(state)
@@ -88,7 +94,7 @@ local function render()
       end,
     }, items))
   end
-  barWidget.render(ui.row({ key = "root", gap = 5, align = "center" }, children))
+  barWidget.render(ui.row({ key = "root", gap = 6, align = "center" }, children))
 end
 
 local function apply(windows, workspaces)
