@@ -210,10 +210,10 @@ binds {
     Super+Ctrl+Down { spawn-sh "$HOME/.local/bin/space in"; }
     Super+Ctrl+Left { spawn-sh "$HOME/.local/bin/space back"; }
     Super+Ctrl+Right { spawn-sh "$HOME/.local/bin/space forward"; }
-    Super+Ctrl+WheelScrollUp cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space out"; }
-    Super+Ctrl+WheelScrollDown cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space in"; }
-    Super+Ctrl+TouchpadScrollUp cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space out"; }
-    Super+Ctrl+TouchpadScrollDown cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+WheelScrollUp cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+WheelScrollDown cooldown-ms=200 { spawn-sh "$HOME/.local/bin/space out"; }
+    Super+Ctrl+TouchpadScrollUp cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space in"; }
+    Super+Ctrl+TouchpadScrollDown cooldown-ms=350 { spawn-sh "$HOME/.local/bin/space out"; }
     Super+Ctrl+1 { spawn "nirius" "focus-marked" "1"; }
     Super+Ctrl+Shift+1 { spawn-sh "$HOME/.local/bin/mark toggle 1"; }
     Super+Ctrl+Alt+1 { spawn-sh "$HOME/.local/bin/mark pull 1"; }
