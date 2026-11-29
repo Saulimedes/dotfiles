@@ -82,6 +82,10 @@
 (when (and (fboundp 'treesit-available-p) (treesit-available-p))
   (setq treesit-font-lock-level 4))
 
+(use-package nix-ts-mode
+  :if (and (fboundp (quote treesit-language-available-p)) (treesit-language-available-p (quote nix)))
+  :mode "\\.nix\\'")
+
 ;; Auto-format on save - disabled to avoid dependency issues
 ;; (use-package apheleia
 ;;   :hook (prog-mode . apheleia-mode)

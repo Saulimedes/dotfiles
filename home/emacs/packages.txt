@@ -69,6 +69,7 @@ multi-vterm
 multiple-cursors
 nerd-icons-corfu
 nginx-mode
+nix-ts-mode
 nov
 orderless
 org-modern
