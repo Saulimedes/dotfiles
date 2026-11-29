@@ -46,7 +46,33 @@ let
         done
       '';
 
+  adw =
+    dark: other: color: extra:
+    {
+      inherit dark other;
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = if dark then "adw-gtk3-dark" else "adw-gtk3";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored color;
+        name = "Papirus-${if dark then "Dark" else "Light"}-${color}";
+      };
+    }
+    // extra;
+
   themes = {
+    "0x96f" = adw true "silver" "cyan" { scheme = "0x96f"; };
+    ayu-dark = adw true "silver" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
+    catppuccin-latte = adw false "catppuccin-mocha" "violet" { scheme = "catppuccin-latte"; accent = "8839ef"; };
+    catppuccin-frappe = adw true "catppuccin-latte" "violet" { scheme = "catppuccin-frappe"; accent = "ca9ee6"; };
+    catppuccin-macchiato = adw true "catppuccin-latte" "violet" { scheme = "catppuccin-macchiato"; accent = "c6a0f6"; };
+    catppuccin-mocha = adw true "catppuccin-latte" "violet" { scheme = "catppuccin-mocha"; accent = "cba6f7"; };
+    rose-pine = adw true "rose-pine-dawn" "pink" { scheme = "rose-pine"; };
+    rose-pine-dawn = adw false "rose-pine" "pink" { scheme = "rose-pine-dawn"; };
+    poimandres = adw true "silver" "teal" { palette = palettes.poimandres; };
+    sugarplum = adw true "silver" "violet" { palette = palettes.sugarplum; };
     nord-light = {
       scheme = "nord-light";
       dark = false;
@@ -244,6 +270,20 @@ let
   default = "tokyo-night";
 
   palettes = {
+    poimandres = {
+      base00 = "1a1e28"; base01 = "252b37"; base02 = "303340"; base03 = "767c9d";
+      base04 = "a6accd"; base05 = "a6accd"; base06 = "e4f0fb"; base07 = "ffffff";
+      base08 = "d0679d"; base09 = "f087bd"; base0A = "fffac2"; base0B = "5de4c7";
+      base0C = "add7ff"; base0D = "89ddff"; base0E = "fcc5e9"; base0F = "91b4d5";
+      accent = "5de4c7";
+    };
+    sugarplum = {
+      base00 = "111147"; base01 = "1b1b5a"; base02 = "2c2c6e"; base03 = "6a6aa8";
+      base04 = "a175d4"; base05 = "db7ddd"; base06 = "f9f3f9"; base07 = "ffffff";
+      base08 = "5ca8dc"; base09 = "01f5c7"; base0A = "249a84"; base0B = "53b397";
+      base0C = "f9f3f9"; base0D = "db7ddd"; base0E = "d0beee"; base0F = "b577fd";
+      accent = "b577fd";
+    };
     alucard = {
       base00 = "fffbeb"; base01 = "e2deca"; base02 = "cfcfde"; base03 = "6c664b";
       base04 = "6c664b"; base05 = "1f1f1f"; base06 = "2c2b31"; base07 = "2c2b31";
