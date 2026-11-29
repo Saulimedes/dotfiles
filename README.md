@@ -38,7 +38,7 @@ together, live, without a rebuild:
 
 ```sh
 theme list | current
-theme set gruvbox        # tokyo-night, tokyo-night-light, nord, gruvbox, gruvbox-light
+theme set gruvbox        # see `theme list`
 theme next               # Super+Shift+T
 theme toggle             # light <-> dark counterpart, Super+Alt+T
 ```

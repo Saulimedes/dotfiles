@@ -47,6 +47,48 @@ let
       '';
 
   themes = {
+    nord-light = {
+      scheme = "nord-light";
+      dark = false;
+      other = "nord";
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored "nordic";
+        name = "Papirus-Light-nordic";
+      };
+    };
+    alucard = {
+      palette = palettes.alucard;
+      dark = false;
+      other = "dracula";
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored "violet";
+        name = "Papirus-Light-violet";
+      };
+    };
+    yorha = {
+      palette = palettes.yorha;
+      dark = false;
+      other = "black";
+      gtk = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3";
+        generated = true;
+      };
+      icons = {
+        package = papirusColored "brown";
+        name = "Papirus-Light-brown";
+      };
+    };
     tokyo-night = {
       scheme = "tokyo-night-terminal-dark";
       dark = true;
@@ -76,7 +118,7 @@ let
     nord = {
       scheme = "nord";
       dark = true;
-      other = "tokyo-night-light";
+      other = "nord-light";
       gtk = {
         package = pkgs.nordic;
         name = "Nordic";
@@ -145,7 +187,7 @@ let
       scheme = "dracula";
       accent = "bd93f9";
       dark = true;
-      other = "tokyo-night-light";
+      other = "alucard";
       gtk = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3-dark";
@@ -202,6 +244,19 @@ let
   default = "tokyo-night";
 
   palettes = {
+    alucard = {
+      base00 = "fffbeb"; base01 = "e2deca"; base02 = "cfcfde"; base03 = "6c664b";
+      base04 = "6c664b"; base05 = "1f1f1f"; base06 = "2c2b31"; base07 = "2c2b31";
+      base08 = "cb3a2a"; base09 = "a34d14"; base0A = "846e15"; base0B = "14710a";
+      base0C = "036a96"; base0D = "644ac9"; base0E = "a3144d"; base0F = "644ac9";
+    };
+    yorha = {
+      base00 = "d1cdb7"; base01 = "dcd8c0"; base02 = "bab5a1"; base03 = "77725f";
+      base04 = "625d50"; base05 = "454138"; base06 = "38342d"; base07 = "2b2822";
+      base08 = "9c3d2c"; base09 = "9a5222"; base0A = "755a10"; base0B = "4d5d2a";
+      base0C = "35615c"; base0D = "3b546f"; base0E = "704862"; base0F = "6e523b";
+      accent = "57534a";
+    };
     black = {
       base00 = "000000"; base01 = "0a0a0a"; base02 = "1c1c1c"; base03 = "6e6e6e";
       base04 = "9a9a9a"; base05 = "f2f2f2"; base06 = "ffffff"; base07 = "ffffff";
