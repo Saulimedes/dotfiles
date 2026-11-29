@@ -205,6 +205,12 @@ binds {
     Super+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
     Super+TouchpadScrollDown cooldown-ms=250 { focus-workspace-down; }
     Super+TouchpadScrollUp cooldown-ms=250 { focus-workspace-up; }
+    Super+WheelScrollLeft cooldown-ms=150 { focus-column-left; }
+    Super+WheelScrollRight cooldown-ms=150 { focus-column-right; }
+    Super+Shift+WheelScrollUp cooldown-ms=150 { focus-column-left; }
+    Super+Shift+WheelScrollDown cooldown-ms=150 { focus-column-right; }
+    Super+TouchpadScrollLeft cooldown-ms=250 { focus-column-left; }
+    Super+TouchpadScrollRight cooldown-ms=250 { focus-column-right; }
 
     Super+Ctrl+Up { spawn-sh "$HOME/.local/bin/space out"; }
     Super+Ctrl+Down { spawn-sh "$HOME/.local/bin/space in"; }
