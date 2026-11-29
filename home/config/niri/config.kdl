@@ -46,6 +46,11 @@ workspace "1"
 workspace "2"
 workspace "3"
 workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
 
 prefer-no-csd
 hotkey-overlay {
@@ -180,12 +185,20 @@ binds {
     Super+2 { focus-workspace "2"; }
     Super+3 { focus-workspace "3"; }
     Super+4 { focus-workspace "4"; }
-    Super+5 { focus-workspace 5; }
+    Super+5 { focus-workspace "5"; }
+    Super+6 { focus-workspace "6"; }
+    Super+7 { focus-workspace "7"; }
+    Super+8 { focus-workspace "8"; }
+    Super+9 { focus-workspace "9"; }
     Super+Shift+1 { move-column-to-workspace "1"; }
     Super+Shift+2 { move-column-to-workspace "2"; }
     Super+Shift+3 { move-column-to-workspace "3"; }
     Super+Shift+4 { move-column-to-workspace "4"; }
-    Super+Shift+5 { move-column-to-workspace 5; }
+    Super+Shift+5 { move-column-to-workspace "5"; }
+    Super+Shift+6 { move-column-to-workspace "6"; }
+    Super+Shift+7 { move-column-to-workspace "7"; }
+    Super+Shift+8 { move-column-to-workspace "8"; }
+    Super+Shift+9 { move-column-to-workspace "9"; }
     Super+Page_Down { focus-workspace-down; }
     Super+Page_Up { focus-workspace-up; }
     Super+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }

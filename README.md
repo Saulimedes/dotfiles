@@ -148,7 +148,7 @@ it (and the generated `theme.kdl` next to it) on save, no restart. Keys (Super):
 | `Alt+Space` / `Tab` / `C` / `Shift+Esc` | Emacs popups: launcher / window switcher / capture / power |
 | `Return` / `Shift+Return` / `B` / `E` | kitty / Emacs vterm / browser / Emacs frame |
 | `H J K L` or arrows | focus column / window; add `Shift` to move |
-| `1`-`5`, `Shift+1`-`5` | focus workspace / move column there |
+| `1`-`9`, `Shift+1`-`9` | focus workspace / move column there |
 | `R`, `-`, `=`, `M` | cycle width presets, resize column, maximize column |
 | `[` `]` | pull the neighbour window into the column / push it out |
 | `F`, `Shift+F`, `Alt+F`, `W` | fullscreen, float, float/tile focus, tabbed column |
