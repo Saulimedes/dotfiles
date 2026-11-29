@@ -58,7 +58,6 @@
             pkgs-unstable = import nixpkgs-unstable {
               inherit system;
               config.allowUnfree = true;
-              overlays = [ (import ./lib/noctalia-overlay.nix) ];
             };
           };
           modules = [

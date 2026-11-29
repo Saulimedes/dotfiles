@@ -74,7 +74,6 @@ let
       capsule_thickness = 0.556;
       widget_spacing = 6;
       capsule_group = map (g: { fill = "surface_container"; opacity = 0.8; padding = 10.0; widget_spacing = 10; } // g) [
-        { id = "logo"; members = [ "launcher" ]; padding = 2.0; }
         { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
         { id = "status"; members = [ "mullvad" "network" "bluetooth" "volume" "battery" ]; }
@@ -87,15 +86,11 @@ let
       margin_edge = 0;
       concave_edge_corners = false;
       padding = 8;
-      start = [ "group:logo" "workspaces" "tasks" ];
+      start = [ "workspaces" "tasks" ];
       center = [ ];
       end = [ "tray" "media" "group:input" "group:ribbon" "group:status" "group:clock" "group:tools" ];
     };
     widget = {
-      launcher = {
-        custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-        custom_image_colorize = true;
-      };
       tray = {
         hidden = [ "nm-applet" "blueman" ];
         drawer = true;
