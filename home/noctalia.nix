@@ -124,11 +124,12 @@ let
       };
       layout.type = "local/taskbar:layout";
       workspaces = {
-        show_labels = false;
+        label_source = "name";
+        labels_only_when_occupied = true;
         scale = 1.25;
         inactive_pill_size = 0.3;
-        active_pill_size = 1.0;
-        occupied_color = "on_surface_variant";
+        active_pill_size = 1.5;
+        occupied_color = "outline_variant";
         empty_color = "outline_variant";
       };
       media.hide_when_no_media = true;
