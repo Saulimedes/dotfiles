@@ -78,7 +78,8 @@
   networking.networkmanager = {
     enable = true;
     settings.connectivity = {
-      uri = "http://nmcheck.gnome.org/check_network_status.txt";
+      uri = "http://networkcheck.kde.org/";
+      response = "OK";
       interval = 300;
     };
     plugins = with pkgs; [

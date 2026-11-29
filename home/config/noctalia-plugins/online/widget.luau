@@ -1,4 +1,4 @@
-local url = "http://nmcheck.gnome.org/check_network_status.txt"
+local url = "http://networkcheck.kde.org/"
 local states = {
   portal = { "world-exclamation", "Login page required" },
   limited = { "world-exclamation", "Connected, no internet" },
