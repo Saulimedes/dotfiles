@@ -159,6 +159,8 @@ let
         "notfinaldev/web-search"
         "3dprogramin/mullvad"
         "nzlov/daily-wallpaper"
+        "dunarand/tmux-provider"
+        "nightwatch75/file-search"
       ];
       auto_update = "none";
       source = [
