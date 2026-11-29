@@ -2,7 +2,7 @@
 name=$(jq -Rn --arg n "$1" '$n')
 windows=$(niri msg --json windows | jq '[.[] | select(.app_id == "emacs")]
   | sort_by(.focus_timestamp.secs, .focus_timestamp.nanos) | reverse')
-title=$(timeout 1 emacsclient --eval "(my/niri-show-buffer $name)" | jq -r '. // empty' 2>/dev/null)
+title=$(timeout 1 emacsclient -a false --eval "(my/niri-show-buffer $name)" | jq -r '. // empty' 2>/dev/null)
 id=$(jq -r --arg t "$title" 'first(.[] | select(.title == $t) | .id) // empty' <<< "$windows")
 if [ -n "$id" ]; then
   niri msg action focus-window --id "$id"
@@ -11,5 +11,5 @@ else
   [ -n "$id" ] || exit 1
   niri msg action focus-window --id "$id"
   sleep 0.2
-  timeout 1 emacsclient --eval "(my/niri-switch-buffer $name)" > /dev/null
+  timeout 1 emacsclient -a false --eval "(my/niri-switch-buffer $name)" > /dev/null
 fi

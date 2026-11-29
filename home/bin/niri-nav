@@ -2,7 +2,7 @@
 dir=$1
 app=$(niri msg --json focused-window | jq -r '.app_id // ""')
 if [ "$app" = emacs ] &&
-  [ "$(timeout 0.5 emacsclient --eval "(my/niri-windmove '$dir)" 2>/dev/null)" = t ]; then
+  [ "$(timeout 0.5 emacsclient -a false --eval "(my/niri-windmove '$dir)" 2>/dev/null)" = t ]; then
   exit 0
 fi
 case $dir in

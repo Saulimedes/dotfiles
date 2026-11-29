@@ -67,7 +67,7 @@ end
 local function loadBuffers()
   buffers = {}
   if app ~= "emacs" then return end
-  noctalia.runAsync({ "timeout", "1", "emacsclient", "--eval", "(my/niri-buffers)" }, function(result)
+  noctalia.runAsync({ "timeout", "1", "emacsclient", "-a", "false", "--eval", "(my/niri-buffers)" }, function(result)
     local text = result.exitCode == 0 and noctalia.json.decode(result.stdout)
     local list = text and noctalia.json.decode(text)
     if list then
