@@ -63,7 +63,7 @@ let
     // extra;
 
   themes = {
-    starfield = adw true "silver" "paleorange" { palette = palettes.starfield; };
+    starfield = adw false "black" "bluegrey" { palette = palettes.starfield; };
     "0x96f" = adw true "silver" "cyan" { scheme = "0x96f"; };
     ayu-dark = adw true "silver" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
     catppuccin-latte = adw false "catppuccin-mocha" "violet" { scheme = "catppuccin-latte"; accent = "8839ef"; };
@@ -272,11 +272,11 @@ let
 
   palettes = {
     starfield = {
-      base00 = "0f141c"; base01 = "171f2b"; base02 = "2b4d7d"; base03 = "6b7787";
-      base04 = "a7b0bd"; base05 = "e4e6ea"; base06 = "f4f5f7"; base07 = "ffffff";
-      base08 = "d9384a"; base09 = "e56335"; base0A = "d4ac63"; base0B = "8fb07a";
-      base0C = "7fb6c6"; base0D = "6c95cc"; base0E = "b58bb4"; base0F = "a5765a";
-      accent = "d4ac63";
+      base00 = "e6e7e8"; base01 = "dadcde"; base02 = "c8cbd0"; base03 = "6f757e";
+      base04 = "4d535c"; base05 = "23272e"; base06 = "171a1f"; base07 = "0d0f12";
+      base08 = "b3202f"; base09 = "a8440f"; base0A = "7d5c12"; base0B = "3f6b3a";
+      base0C = "1f6475"; base0D = "2b4d7d"; base0E = "6d4276"; base0F = "7a4a2e";
+      accent = "2b4d7d";
     };
     poimandres = {
       base00 = "1a1e28"; base01 = "252b37"; base02 = "303340"; base03 = "767c9d";
@@ -761,8 +761,8 @@ let
         mv -f "$cfg/niri/theme.kdl.new" "$cfg/niri/theme.kdl"
 
         if command -v emacsclient >/dev/null; then
-          timeout 5 emacsclient --eval '(when (fboundp (quote my/apply-nix-theme)) (my/apply-nix-theme))' \
-            >/dev/null 2>&1 || true
+          timeout 5 emacsclient -a false --eval '(when (fboundp (quote my/apply-nix-theme)) (my/apply-nix-theme))' \
+            >/dev/null 2>&1 9>&- || true
         fi
       }
 
@@ -828,7 +828,7 @@ let
 
       mkdir -p "$state"
       exec 9> "$state/lock"
-      if [ "$cmd" = sync ]; then flock -w 10 9 || exit 0; else flock -w 10 9; fi
+      if [ "$cmd" = sync ]; then flock -w 10 9 || exit 0; else flock -w 10 9 || { echo "theme: another theme run holds the lock" >&2; exit 1; }; fi
 
       case $cmd in
         set) switch "''${2:?theme name}" ;;
