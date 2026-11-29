@@ -245,7 +245,7 @@ let
         lock = {
           action = "lock";
           enabled = true;
-          timeout = 300;
+          timeout = 180;
         };
         screen-off.enabled = false;
         lock-and-suspend.enabled = false;
