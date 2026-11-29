@@ -77,6 +77,10 @@
   # vpnc, sstp and fortisslvpn plugins are flagged insecure in nixpkgs
   networking.networkmanager = {
     enable = true;
+    settings.connectivity = {
+      uri = "http://nmcheck.gnome.org/check_network_status.txt";
+      interval = 300;
+    };
     plugins = with pkgs; [
       networkmanager-openvpn
       networkmanager-openconnect

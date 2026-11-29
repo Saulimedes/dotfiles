@@ -1,0 +1,13 @@
+id = "local/online"
+name = "Online Warning"
+version = "0.1.0"
+plugin_api = 43
+author = "local"
+license = "MIT"
+icon = "world-exclamation"
+description = "Shows only when there is no internet access."
+dependencies = ["nmcli"]
+
+[[widget]]
+id = "warning"
+entry = "widget.luau"

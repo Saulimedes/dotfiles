@@ -428,7 +428,6 @@ let
       regionHex = lib.findFirst (visible 1.5 4.5) (lib.findFirst (visible 1.35 3.8) p.base02 candidates) candidates;
       region = if generated then sel else "#${regionHex}";
       regionFg = if generated then fg else "#${onRegion regionHex}";
-      onlineScript = "${pkgs.tmuxPlugins.online-status}/share/tmux-plugins/online-status/scripts/online_status_icon.sh";
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
       rgba = s: a: "rgba(${noHash s}${a})";
@@ -513,12 +512,10 @@ let
         set -g status-left '#[bg=${green},fg=${bg},bold] #S #[bg=${seg},fg=${blue},nobold] #H #[bg=${bar}]'
         set-window-option -g window-status-format "#[fg=${cyan},bg=${seg}] #I #[fg=${dim}]#W#[fg=${magenta}]#F #[bg=${bar}]"
         set-window-option -g window-status-current-format "#[fg=${bg},bg=${green},bold] #I #[fg=${fg},bg=${seg},nobold] #W#[fg=${yellow}]#F #[bg=${bar}]"
-        set -g status-right "#[fg=${yellow},bg=${seg}] #(${onlineScript})"
+        set -g status-right ""
         set -g window-status-separator ""
         set -g pane-active-border-style "fg=${green}"
         set -g pane-border-style "fg=${muted}"
-        set -g @online_icon "#[fg=${bar},bg=${green}] #[default]"
-        set -g @offline_icon "#[fg=${bar},bg=${red}] #[default]"
       '';
       paletteJson = builtins.toJSON {
         version = 2;

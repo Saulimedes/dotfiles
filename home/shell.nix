@@ -26,7 +26,6 @@ let
 
   tmuxPlugins = with pkgs.tmuxPlugins; [
     yank
-    online-status
     open
     copycat
     resurrect

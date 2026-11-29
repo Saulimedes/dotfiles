@@ -79,7 +79,7 @@ let
       capsule_group = map (g: g // { members = [ "bracket_left" ] ++ g.members ++ [ "bracket_right" ]; opacity = 0.0; padding = 0.0; widget_spacing = 7; }) [
         { id = "ribbon"; members = [ "ribbon" ]; }
         { id = "input"; members = [ "keyboard_layout" "clipboard" ]; }
-        { id = "status"; members = [ "mullvad" "network" "bluetooth" "volume" "battery" ]; }
+        { id = "status"; members = [ "mullvad" "online" "network" "bluetooth" "volume" "battery" ]; }
         { id = "clock"; members = [ "clock" ]; }
         { id = "tools"; members = [ "pomodoro" "control-center" "layout" ]; }
       ];
@@ -115,6 +115,7 @@ let
         font_family = "BerkeleyMono Nerd Font";
       };
       tasks.type = "local/taskbar:tasks";
+      online.type = "local/online:warning";
       ribbon = {
         type = "luochen1990/niri-ribbon:ribbon";
         gaps = 6.0;
@@ -154,6 +155,7 @@ let
     plugins = {
       enabled = [
         "local/taskbar"
+        "local/online"
         "cleboost/ssh-launcher"
         "knyrps/nix-search"
         "luochen1990/niri-ribbon"
