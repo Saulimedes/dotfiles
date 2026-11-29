@@ -58,7 +58,7 @@ hotkey-overlay {
 }
 animations {
     workspace-switch {
-        off
+        spring damping-ratio=1.0 stiffness=2500 epsilon=0.001
     }
     window-open {
         duration-ms 120
