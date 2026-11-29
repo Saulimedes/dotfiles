@@ -63,6 +63,7 @@ let
     // extra;
 
   themes = {
+    starfield = adw true "silver" "paleorange" { palette = palettes.starfield; };
     "0x96f" = adw true "silver" "cyan" { scheme = "0x96f"; };
     ayu-dark = adw true "silver" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
     catppuccin-latte = adw false "catppuccin-mocha" "violet" { scheme = "catppuccin-latte"; accent = "8839ef"; };
@@ -270,6 +271,13 @@ let
   default = "tokyo-night";
 
   palettes = {
+    starfield = {
+      base00 = "0f141c"; base01 = "171f2b"; base02 = "2b4d7d"; base03 = "6b7787";
+      base04 = "a7b0bd"; base05 = "e4e6ea"; base06 = "f4f5f7"; base07 = "ffffff";
+      base08 = "d9384a"; base09 = "e56335"; base0A = "d4ac63"; base0B = "8fb07a";
+      base0C = "7fb6c6"; base0D = "6c95cc"; base0E = "b58bb4"; base0F = "a5765a";
+      accent = "d4ac63";
+    };
     poimandres = {
       base00 = "1a1e28"; base01 = "252b37"; base02 = "303340"; base03 = "767c9d";
       base04 = "a6accd"; base05 = "a6accd"; base06 = "e4f0fb"; base07 = "ffffff";
