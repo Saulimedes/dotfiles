@@ -714,6 +714,15 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
 ;; current" check). Works uniformly for daemon and non-daemon starts.
 (setq initial-buffer-choice #'my/create-dashboard)
 
+(defun my/dashboard-retheme (&rest _)
+  (when-let* ((buf (get-buffer my/dashboard-buffer-name))
+              (frame (seq-find #'display-graphic-p (frame-list))))
+    (let ((win (seq-find (lambda (w) (display-graphic-p (window-frame w)))
+                         (get-buffer-window-list buf nil t))))
+      (with-selected-window (or win (frame-selected-window frame))
+        (with-current-buffer buf (my/dashboard--render))))))
+(advice-add #'my/apply-nix-theme :after #'my/dashboard-retheme)
+
 (global-set-key (kbd "C-c d") #'my/show-dashboard)
 
 (provide 'init.dashboard)

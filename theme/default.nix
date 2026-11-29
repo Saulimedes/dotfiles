@@ -513,7 +513,7 @@ let
         set -g status-left '#[bg=${green},fg=${bg},bold] #S #[bg=${seg},fg=${blue},nobold] #H #[bg=${bar}]'
         set-window-option -g window-status-format "#[fg=${cyan},bg=${seg}] #I #[fg=${dim}]#W#[fg=${magenta}]#F #[bg=${bar}]"
         set-window-option -g window-status-current-format "#[fg=${bg},bg=${green},bold] #I #[fg=${fg},bg=${seg},nobold] #W#[fg=${yellow}]#F #[bg=${bar}]"
-        set -g status-right "#[fg=${yellow},bg=${seg}] %H:%M #(${onlineScript})"
+        set -g status-right "#[fg=${yellow},bg=${seg}] #(${onlineScript})"
         set -g window-status-separator ""
         set -g pane-active-border-style "fg=${green}"
         set -g pane-border-style "fg=${muted}"

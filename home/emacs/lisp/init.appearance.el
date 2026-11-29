@@ -381,8 +381,7 @@ in where it has none."
    (my/ml-seg (substring-no-properties (format-mode-line mode-name))
               'font-lock-keyword-face nil
               (list 'help-echo "Major mode\nmouse-1: Mode menu\nmouse-2: Describe mode"
-                    'local-map my/ml-mode-map))
-   (my/ml-seg (format-time-string "%H:%M") 'shadow)))
+                    'local-map my/ml-mode-map))))
 
 (defun my/ml-render ()
   (let ((right (my/ml-right)))
@@ -400,14 +399,6 @@ in where it has none."
   (set-face-attribute 'highlight nil :foreground "#ffffff"))
 (my/fix-highlight-face)
 (add-hook 'after-make-frame-functions #'my/fix-highlight-face)
-
-;; Keeps the modeline clock ticking (`my/ml-right' formats the time itself).
-(use-package time
-  :ensure nil
-  :init
-  (setq display-time-format "%H:%M"
-        display-time-default-load-average nil)
-  (display-time-mode 1))
 
 ;; Clean modeline padding
 (use-package spacious-padding
