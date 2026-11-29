@@ -20,11 +20,6 @@ hover_highlight = false
 id = "layout"
 entry = "layout.luau"
 
-[[widget]]
-id = "workspaces"
-entry = "workspaces.luau"
-hover_highlight = false
-
 [[panel]]
 id = "windows"
 entry = "panel.luau"

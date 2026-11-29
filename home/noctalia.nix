@@ -123,7 +123,14 @@ let
         show_label = false;
       };
       layout.type = "local/taskbar:layout";
-      workspaces.type = "local/taskbar:workspaces";
+      workspaces = {
+        label_source = "name";
+        labels_only_when_occupied = true;
+        scale = 1.25;
+        active_pill_size = 1.5;
+        occupied_color = "outline_variant";
+        empty_color = "surface_container";
+      };
       media.hide_when_no_media = true;
       network = {
         show_label = false;
