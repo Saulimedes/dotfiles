@@ -409,6 +409,25 @@ let
       bar = if p ? bar then c "bar" else bg;
       seg = if p ? seg then c "seg" else bgAlt;
       dim = c "base04";
+      generated = !(t.wallpaper or true);
+      lum = h:
+        let
+          square = i: let v = lib.fromHexString (builtins.substring i 2 h); in v * v;
+        in
+        (2126 * square 0 + 7152 * square 2 + 722 * square 4) / 65025.0 / 10000;
+      ratio = a: b: (lib.max (lum a) (lum b) + 0.05) / (lib.min (lum a) (lum b) + 0.05);
+      mix = a: b: w: lib.concatMapStrings (i:
+        let v = k: lib.fromHexString (builtins.substring i 2 k); in
+        lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString ((v a * w + v b * (100 - w)) / 100)))
+      ) [ 0 2 4 ];
+      onRegion = s: if ratio p.base07 s > ratio p.base05 s then p.base07 else p.base05;
+      candidates = lib.concatMap (src: map (mix src p.base00) [ 14 18 22 26 30 34 38 44 50 ]) [
+        (lib.removePrefix "#" accent) p.base05
+      ];
+      visible = bgMin: fgMin: s: ratio s p.base00 >= bgMin && ratio (onRegion s) s >= fgMin;
+      regionHex = lib.findFirst (visible 1.5 4.5) (lib.findFirst (visible 1.35 3.8) p.base02 candidates) candidates;
+      region = if generated then sel else "#${regionHex}";
+      regionFg = if generated then fg else "#${onRegion regionHex}";
       onlineScript = "${pkgs.tmuxPlugins.online-status}/share/tmux-plugins/online-status/scripts/online_status_icon.sh";
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
@@ -535,6 +554,7 @@ let
       emacsColors = lib.concatStringsSep " " (
         map (k: ":${k} \"${c k}\"") (builtins.filter (k: k != "accent" && k != "bar" && k != "seg") (builtins.attrNames p))
         ++ [ ":accent \"${accent}\"" ]
+        ++ lib.optionals (!generated) [ ":region \"${region}\"" ":region-fg \"${regionFg}\"" ]
       );
       btop = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (k: v: "theme[${k}]=\"${v}\"") {
@@ -542,8 +562,8 @@ let
           main_fg = fg;
           title = fg;
           hi_fg = blue;
-          selected_bg = sel;
-          selected_fg = fg;
+          selected_bg = region;
+          selected_fg = regionFg;
           inactive_fg = muted;
           graph_text = fg;
           meter_bg = sel;
@@ -644,8 +664,8 @@ let
       background = ${bg}
       foreground = ${fg}
       cursor-color = ${fg}
-      selection-background = ${sel}
-      selection-foreground = ${fg}
+      selection-background = ${region}
+      selection-foreground = ${regionFg}
       ${lib.concatStringsSep "\n" (lib.imap0 (i: v: "palette = ${toString i}=${v}") ansi)}
       EOF
 
