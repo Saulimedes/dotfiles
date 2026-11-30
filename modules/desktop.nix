@@ -3,28 +3,44 @@
   lib,
   pkgs,
   inputs,
+  pkgs-unstable,
   ...
 }:
+let
+  greeter = pkgs-unstable.noctalia-greeter;
+  greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
+    keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
+  };
+in
 {
+  imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/programs/wayland/umbriel.nix" ];
+
   programs.niri.enable = true;
   programs.labwc.enable = true;
+  programs.umbriel = {
+    enable = true;
+    package = pkgs-unstable.umbriel;
+    portalPackage = pkgs-unstable.xdg-desktop-portal-umbriel;
+  };
 
   services.greetd = {
     enable = true;
-    useTextGreeter = true;
-    settings.default_session = {
-      user = "greeter";
-      command = lib.concatStringsSep " " [
-        (lib.getExe pkgs.tuigreet)
-        "--time"
-        "--asterisks"
-        "--remember"
-        "--remember-session"
-        "--cmd niri-session"
-        "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
-      ];
-    };
+    settings.default_session.command = lib.concatStringsSep " " [
+      "${pkgs.coreutils}/bin/env"
+      "XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share"
+      "${greeter}/bin/noctalia-greeter-session"
+    ];
   };
+  systemd.tmpfiles.settings."10-noctalia-greeter" = {
+    "/var/lib/noctalia-greeter".d = {
+      user = "greeter";
+      group = "greeter";
+      mode = "0750";
+    };
+    "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
+  };
+  services.accounts-daemon.enable = true;
+  security.polkit.enable = true;
 
   security.pam.services.hyprlock = { };
 
@@ -93,6 +109,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    greeter
     hyprlock
     xwayland-satellite # niri starts it on demand for X11 apps
     mako

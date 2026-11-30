@@ -39,6 +39,7 @@ let
   noctalia = pkgs.writeShellScript "noctalia-session" ''
     case ''${XDG_CURRENT_DESKTOP:-} in
       labwc*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-labwc" ;;
+      [Uu]mbriel*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-umbriel" ;;
     esac
     exec ${pkgs-unstable.noctalia}/bin/noctalia
   '';
@@ -69,6 +70,7 @@ in
     "labwc/environment".source = ./config/labwc/environment;
     "labwc/autostart".source = ./config/labwc/autostart;
     "labwc/shutdown".source = ./config/labwc/shutdown;
+    "umbriel/config.toml".source = ./config/umbriel/config.toml;
     "hypr" = rec' ./config/hypr;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10

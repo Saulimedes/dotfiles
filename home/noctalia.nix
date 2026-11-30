@@ -301,18 +301,28 @@ let
     };
     plugins.enabled = lib.remove "luochen1990/niri-ribbon" settings.plugins.enabled;
   };
+  umbrielSettings = lib.recursiveUpdate labwcSettings {
+    bar.default.capsule_group = map (
+      g: g // { members = lib.remove "show_desktop" g.members; }
+    ) labwcSettings.bar.default.capsule_group;
+  };
+
   toml = name: value: (pkgs.formats.toml { }).generate name value;
 in
 {
   xdg.configFile = {
     "noctalia/config.toml".source = toml "noctalia.toml" settings;
     "noctalia-labwc/noctalia/config.toml".source = toml "noctalia-labwc.toml" labwcSettings;
+    "noctalia-umbriel/noctalia/config.toml".source = toml "noctalia-umbriel.toml" umbrielSettings;
   }
   // lib.mapAttrs' (
     name: dir: lib.nameValuePair "noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
   ) theme.built
   // lib.mapAttrs' (
     name: dir: lib.nameValuePair "noctalia-labwc/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
+  ) theme.built
+  // lib.mapAttrs' (
+    name: dir: lib.nameValuePair "noctalia-umbriel/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
   ) theme.built;
 
   home.file = {
