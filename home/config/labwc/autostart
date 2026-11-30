@@ -1,5 +1,5 @@
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE LABWC_PID
-~/.local/bin/labwc-autoscale
+~/.local/bin/wlr-autoscale
 systemctl --user reset-failed
 systemctl --user start labwc-session.target
 theme apply >/dev/null 2>&1 &
