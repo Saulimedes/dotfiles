@@ -38,7 +38,18 @@
     <keybind key="W-Tab"><action name="NextWindow" /></keybind>
     <keybind key="A-grave"><action name="NextWindow" identifier="current" /></keybind>
     <keybind key="A-S-grave"><action name="PreviousWindow" identifier="current" /></keybind>
-    <keybind key="W-d"><action name="Execute" command="sh -c '~/.local/bin/labwc-show-desktop'" /></keybind>
+    <keybind key="W-d">
+      <action name="ForEach">
+        <query desktop="current" iconified="no" />
+        <then><action name="Iconify" /></then>
+        <none>
+          <action name="ForEach">
+            <query desktop="current" iconified="yes" />
+            <then><action name="Focus" /></then>
+          </action>
+        </none>
+      </action>
+    </keybind>
     <keybind key="W-Left"><action name="PreviousWindow" /></keybind>
     <keybind key="W-S-Left"><action name="SnapToEdge" direction="left" /></keybind>
     <keybind key="W-h"><action name="PreviousWindow" /></keybind>
