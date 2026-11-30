@@ -56,7 +56,10 @@
     (quote ((bg-mode-line-active bg-dim)
             (border-mode-line-active bg-dim)
             (bg-mode-line-inactive bg-main)
-            (border-mode-line-inactive bg-main))))
+            (border-mode-line-inactive bg-main)
+            (bg-tab-bar bg-dim)
+            (bg-tab-current bg-dim)
+            (bg-tab-other bg-dim))))
   (setq modus-themes-common-palette-overrides my/modus-mode-line-overrides))
 
 (defun my/blend-hex (fg bg alpha)
@@ -117,7 +120,7 @@ theme accent; the other hues map to the theme's own hues."
       (when (display-graphic-p f)
         (set-frame-parameter f (quote background-color) (face-background (quote default) f t))
         (set-frame-parameter f (quote foreground-color) (face-foreground (quote default) f t))))
-    (when (fboundp (quote my/fix-tab-line-highlight)) (my/fix-tab-line-highlight))
+    (when (fboundp (quote my/tab-hide-brackets)) (my/tab-hide-brackets))
     (when (fboundp (quote my/fix-menu-face)) (my/fix-menu-face))))
 (my/apply-nix-theme)
 
@@ -483,30 +486,77 @@ in where it has none."
   :if (display-graphic-p))
 
 ;; ============================================================
-;; Tab Line - built-in buffer tabs
+;; Bracketed tabs, like the niri bar
 ;; ============================================================
-;; spacious-padding pads each tab with a :box in the tab's own background
-;; color, but `tab-line-highlight' has no box - hover then filled only the
-;; text area and left the padding ring in the old color. Give it a box in
-;; its own background so the whole tab fills.
-(defun my/fix-tab-line-highlight (&rest _)
-  (when (and (facep 'tab-line-highlight) (fboundp 'modus-themes-get-color-value))
-    (let ((bg (ignore-errors (modus-themes-get-color-value 'bg-hover)))
-          (w (or (plist-get (bound-and-true-p spacious-padding-widths) :tab-width) 4)))
+(defface my/tab-bracket '((t :inherit link :underline nil :weight bold))
+  "Brackets of the selected tab.")
+(defface my/tab-current '((t :weight bold))
+  "Name of the selected tab.")
+(defface my/tab-inactive '((t :inherit shadow))
+  "Name of other tabs.")
+(defface my/tab-hidden '((t))
+  "Brackets of other tabs, in the background color until hovered.")
+
+(defun my/tab-hide-brackets (&rest _)
+  (dolist (frame (frame-list))
+    (let ((bg (face-background 'tab-bar frame 'default)))
       (when (and (stringp bg) (not (string-prefix-p "unspecified" bg)))
         (ignore-errors
-          (set-face-attribute 'tab-line-highlight nil
-                              :box `(:line-width ,w :color ,bg :style nil)))))))
-(with-eval-after-load 'tab-line (my/fix-tab-line-highlight))
+          (set-face-attribute 'my/tab-hidden frame :foreground bg))))))
 (dolist (hook '(enable-theme-functions after-make-frame-functions))
-  (add-hook hook #'my/fix-tab-line-highlight))
+  (add-hook hook #'my/tab-hide-brackets 90))
 
+(defun my/tab-bracketed (name selected base)
+  "Wrap NAME in brackets, visible if SELECTED, on top of face BASE."
+  (let* ((s (concat "[" name "]"))
+         (end (length s))
+         (text (if selected 'my/tab-current 'my/tab-inactive))
+         (bracket (if selected 'my/tab-bracket 'my/tab-hidden)))
+    (add-face-text-property 0 end base t s)
+    (add-face-text-property 1 (1- end) text nil s)
+    (add-face-text-property 0 1 bracket nil s)
+    (add-face-text-property (1- end) end bracket nil s)
+    s))
+
+(defun my/tab-bar-brackets (name tab _i)
+  (let* ((selected (eq (car tab) 'current-tab))
+         (s (my/tab-bracketed name selected
+                              (funcall tab-bar-tab-face-function tab))))
+    (unless selected
+      (put-text-property 0 (length s) 'mouse-face 'my/ml-hover s))
+    s))
+
+(with-eval-after-load 'tab-bar
+  (setq tab-bar-tab-name-format-functions
+        '(tab-bar-tab-name-format-hints
+          tab-bar-tab-name-format-close-button
+          my/tab-bar-brackets)))
+
+(defun my/tab-line-brackets (tab tabs)
+  (let* ((name (tab-line-tab-name-format-default tab tabs))
+         (last (1- (length name)))
+         (selected (get-text-property 0 'selected name))
+         (s (my/tab-bracketed name selected (get-text-property 0 'face name)))
+         (end (length s)))
+    ;; The brackets need the tab's keymap properties too.
+    (dolist (pos (list (cons 0 0) (cons (1- end) last)))
+      (let ((props (copy-sequence (text-properties-at (cdr pos) name))))
+        (cl-remf props 'face)
+        (add-text-properties (car pos) (1+ (car pos)) props s)))
+    (put-text-property 0 end 'mouse-face (unless selected 'my/ml-hover) s)
+    s))
+
+;; ============================================================
+;; Tab Line - built-in buffer tabs
+;; ============================================================
 (use-package tab-line
   :ensure nil
   :init
   (setq tab-line-close-button-show t
         tab-line-new-button-show nil
         tab-line-separator " "
+        tab-line-tab-name-format-function #'my/tab-line-brackets
+        tab-line-tab-face-functions '(tab-line-tab-face-modified)
         tab-line-tab-name-truncated-max 20)
   :config
   (unless (daemonp)
