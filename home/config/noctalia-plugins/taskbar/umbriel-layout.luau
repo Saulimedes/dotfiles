@@ -16,11 +16,11 @@ local function set(modes)
 end
 
 function onClick()
-  set({ "scrolling", "stacking" })
+  set({ "scrolling", "dwindle", "master", "stacking" })
 end
 
 function onRightClick()
-  set({ "scrolling", "dwindle", "master", "stacking" })
+  set({ "scrolling", "stacking" })
 end
 
 noctalia.setUpdateInterval(1000)
