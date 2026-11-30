@@ -374,6 +374,10 @@ let
     };
   };
 
+  futureCursors =
+    lib.genAttrs [ "ayu-dark" "cyberpunk" "dusklight" "synthwave84" ] (_: "Future-cursors")
+    // lib.genAttrs [ "black" "silver" "starfield" ] (_: "Future-dark-cursors");
+
   mkTheme =
     name: t:
     let
@@ -397,6 +401,7 @@ let
         in
         (lib.max a b + 0.05) / (lib.min a b + 0.05);
       readable = lib.findFirst (k: contrast k >= 3.5) "base05" [ "base03" "base04" ];
+      cursor = futureCursors.${name} or (if t.dark then "TheDot-Light" else "TheDot-Dark");
       muted = c (if t.wallpaper or true then readable else "base03");
       fg = c "base05";
       red = c "base08";
@@ -439,7 +444,7 @@ let
         [Settings]
         gtk-theme-name=${t.gtk.name}
         gtk-icon-theme-name=${t.icons.name}
-        gtk-cursor-theme-name=TheDot-Light
+        gtk-cursor-theme-name=${cursor}
         gtk-cursor-theme-size=24
         gtk-application-prefer-dark-theme=${if t.dark then "1" else "0"}
       '';
@@ -639,6 +644,7 @@ let
     pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
       mkdir -p $out
       echo -n ${name} > $out/name
+      echo -n ${cursor} > $out/cursor
       echo -n ${t.gtk.name} > $out/gtk-theme
       echo -n ${t.icons.name} > $out/icon-theme
       echo -n ${if t.dark then "prefer-dark" else "default"} > $out/color-scheme
@@ -712,6 +718,9 @@ let
       EOF
 
       cat > $out/niri.kdl <<'EOF'
+      cursor {
+          xcursor-theme "${cursor}"
+      }
       layout {
           background-color "${bg}"
           border {
@@ -853,6 +862,7 @@ let
         dconf write /org/gnome/desktop/interface/gtk-theme "'$(cat "$dir/gtk-theme")'" || true
         dconf write /org/gnome/desktop/interface/icon-theme "'$(cat "$dir/icon-theme")'" || true
         dconf write /org/gnome/desktop/interface/color-scheme "'$(cat "$dir/color-scheme")'" || true
+        [ -f "$dir/cursor" ] && dconf write /org/gnome/desktop/interface/cursor-theme "'$(cat "$dir/cursor")'" || true
 
         pkill -SIGUSR1 kitty 2>/dev/null || true
         pkill -SIGUSR2 -x btop 2>/dev/null || true
@@ -891,11 +901,12 @@ let
         icons=$(cat "$cfg/theme/current/icon-theme" 2>/dev/null || cat "$base/icon-theme")
         rm -rf "$dir"
         mkdir -p "$dir/gtk-4.0"
-        for f in name gtk-theme color-scheme other gtk-settings.ini; do
+        for f in name gtk-theme color-scheme other cursor gtk-settings.ini; do
           cp --no-preserve=mode "$base/$f" "$dir/$f"
         done
         cp --no-preserve=mode "$cfg/theme/rendered/"* "$dir/"
         cp "$dir/gtk-colors.css" "$dir/gtk-4.0/gtk.css"
+        sed -i "s/xcursor-theme \".*\"/xcursor-theme \"$(cat "$dir/cursor")\"/" "$dir/niri.kdl"
         echo -n "$icons" > "$dir/icon-theme"
         sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/" "$dir/gtk-settings.ini"
         if [ "$mode" = light ]; then
