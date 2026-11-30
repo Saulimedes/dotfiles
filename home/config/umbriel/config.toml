@@ -65,6 +65,8 @@ hover_raises = false
 "Super+Tab" = "window-focus-next"
 
 "Super+T" = { action = "window-toggle-floating", repeat = false }
+"Super+Y" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
+"Super+Shift+Y" = { action = "workspace-set-layout toggle scrolling stacking master dwindle", repeat = false }
 "Super+M" = { action = "window-toggle-maximize", repeat = false }
 "Super+Ctrl+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
 "Super+F" = { action = "window-toggle-fullscreen", repeat = false }
