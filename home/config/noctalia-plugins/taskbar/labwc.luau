@@ -1,4 +1,6 @@
 --!nonstrict
+local PANEL = "local/taskbar:windows"
+
 local groups, order, active = {}, {}, nil
 local hovered = nil
 local icons = {}
@@ -18,13 +20,12 @@ local function cycle()
   noctalia.runAsync({ "wtype", "-M", "alt", "-k", "grave", "-m", "alt" })
 end
 
-local function click(app)
-  if not active or active.app ~= app then
-    toplevel("focus", app)
-  elseif #groups[app] > 1 then
-    cycle()
-  else
-    toplevel("minimize", app)
+local function open(app)
+  local selected = noctalia.state.get("app")
+  local shown = noctalia.state.get("open")
+  noctalia.state.set("app", app)
+  if not shown or selected == app then
+    noctalia.togglePanel(PANEL)
   end
 end
 
@@ -58,7 +59,7 @@ local function render()
       gap = 4,
       align = "center",
       justify = "center",
-      onClick = function() click(app) end,
+      onClick = function() open(app) end,
       onHover = function(state)
         if state == "true" then hovered = app elseif hovered == app then hovered = nil end
         render()
@@ -71,24 +72,43 @@ end
 local function update_windows(line)
   local lines = noctalia.json.decode(line)
   if not lines then return end
-  groups, order, active = {}, {}, nil
-  local current = false
+  groups, active = {}, nil
+  local seen, windows, current = {}, {}, false
   for _, l in ipairs(lines) do
+    local app, title = l:match("^(.-): (.*)$")
     if l == ">>" then
       current = true
-    else
-      local app, title = l:match("^(.-): (.*)$")
-      if app and current then
-        active = { app = app, title = title }
-      elseif app then
-        if not groups[app] then
-          groups[app] = {}
-          table.insert(order, app)
-        end
-        table.insert(groups[app], title)
+    elseif app and current then
+      active = { app = app, title = title }
+    elseif app then
+      if not groups[app] then
+        groups[app] = {}
+        table.insert(seen, app)
+      end
+      table.insert(groups[app], title)
+    end
+  end
+  -- keep each app where it first appeared
+  local kept, placed = {}, {}
+  for _, list in ipairs({ order, seen }) do
+    for _, app in ipairs(list) do
+      if groups[app] and not placed[app] then
+        placed[app] = true
+        table.insert(kept, app)
       end
     end
   end
+  order = kept
+  for _, app in ipairs(order) do
+    table.sort(groups[app])
+    local marked = false
+    for _, title in ipairs(groups[app]) do
+      local focused = not marked and active ~= nil and active.app == app and active.title == title
+      marked = marked or focused
+      table.insert(windows, { app = app, title = title, focused = focused })
+    end
+  end
+  noctalia.state.set("windows", windows)
   render()
 end
 

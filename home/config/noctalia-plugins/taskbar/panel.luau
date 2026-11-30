@@ -21,17 +21,21 @@ end
 function render()
   if not isOpen then return end
   local children = {}
-  for _, w in ipairs(noctalia.state.get("windows") or {}) do
+  for i, w in ipairs(noctalia.state.get("windows") or {}) do
     if w.app == app then
       table.insert(children, row(
-        "w" .. w.id,
-        ui.label({ key = "ws", text = tostring(w.workspace), width = 14, color = "on_surface_variant" }),
+        "w" .. (w.id or i),
+        ui.label({ key = "ws", text = w.workspace and tostring(w.workspace) or "", width = 14, color = "on_surface_variant" }),
         w.title ~= "" and w.title or w.app,
         function()
-          noctalia.runAsync({ "niri", "msg", "action", "focus-window", "--id", tostring(w.id) })
+          if w.id then
+            noctalia.runAsync({ "niri", "msg", "action", "focus-window", "--id", tostring(w.id) })
+          else
+            noctalia.runAsync({ "wlrctl", "toplevel", "focus", "app_id:" .. w.app, "title:" .. w.title })
+          end
           panel.close()
         end,
-        ui.button({
+        w.id and ui.button({
           key = "close", glyph = "x", variant = "ghost", controlSize = "sm",
           onClick = function()
             noctalia.runAsync({ "niri", "msg", "action", "close-window", "--id", tostring(w.id) })
