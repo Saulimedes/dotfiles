@@ -124,6 +124,10 @@ window-rule {
     match title="^(Open File|Save File|Save As|Open Folder|File Operation Progress)$"
     open-floating true
 }
+window-rule {
+    match app-id="^mpv$"
+    open-floating true
+}
 
 binds {
     Super+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
