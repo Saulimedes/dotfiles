@@ -15,7 +15,7 @@ let
       niri msg --json event-stream \
         | jq --unbuffered -r '
             (.WindowsChanged.windows[]? | "seen\t\(.id)\t\t"),
-            (.WindowOpenedOrChanged.window // empty | "win\t\(.id)\t\(.is_floating)\t\(.title // "")")' \
+            (.WindowOpenedOrChanged.window // empty | select(.app_id != "mpv") | "win\t\(.id)\t\(.is_floating)\t\(.title // "")")' \
         | while IFS=$'\t' read -r kind id floating title; do
             [[ -v "seen[$id]" ]] && continue
             seen[$id]=1
