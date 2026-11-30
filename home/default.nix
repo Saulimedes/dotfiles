@@ -30,6 +30,7 @@ in
   home.packages = [
     theme.script
     inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
+    (pkgs.callPackage ../theme/extra-cursors.nix { })
   ] ++ theme.packages;
 
   fonts.fontconfig.enable = true;
