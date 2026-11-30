@@ -34,6 +34,15 @@ let
     '';
   };
 
+  niriOnly = [ "WAYLAND_DISPLAY" "NIRI_SOCKET" ];
+
+  noctalia = pkgs.writeShellScript "noctalia-session" ''
+    case ''${XDG_CURRENT_DESKTOP:-} in
+      labwc*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-labwc" ;;
+    esac
+    exec ${pkgs-unstable.noctalia}/bin/noctalia
+  '';
+
   graphicalUnit =
     description: exec: extra:
     lib.recursiveUpdate {
@@ -55,6 +64,10 @@ in
 {
   xdg.configFile = {
     "niri/config.kdl".source = ./config/niri/config.kdl;
+    "labwc/rc.xml".source = ./config/labwc/rc.xml;
+    "labwc/environment".source = ./config/labwc/environment;
+    "labwc/autostart".source = ./config/labwc/autostart;
+    "labwc/shutdown".source = ./config/labwc/shutdown;
     "hypr" = rec' ./config/hypr;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
@@ -69,20 +82,30 @@ in
     '';
   };
 
+  systemd.user.targets.labwc-session.Unit = {
+    Description = "labwc session";
+    BindsTo = [ "graphical-session.target" ];
+    Wants = [ "graphical-session-pre.target" ];
+    After = [ "graphical-session-pre.target" ];
+  };
+
   systemd.user.services = {
     mako = graphicalUnit "Mako notification daemon" "${pkgs.mako}/bin/mako" {
       Service.Restart = "always";
     };
     niriusd = graphicalUnit "nirius daemon" "${pkgs-unstable.nirius}/bin/niriusd" {
+      Unit.ConditionEnvironment = niriOnly;
       Service.Restart = "always";
     };
     space-history = graphicalUnit "niri focus history" "%h/.local/bin/space watch" {
+      Unit.ConditionEnvironment = niriOnly;
       Service.Restart = "always";
     };
     autofloat = graphicalUnit "Float new niri windows" "${autofloat}/bin/niri-autofloat" {
+      Unit.ConditionEnvironment = niriOnly;
       Service.Restart = "always";
     };
-    noctalia = graphicalUnit "Noctalia shell" "${pkgs-unstable.noctalia}/bin/noctalia" {
+    noctalia = graphicalUnit "Noctalia shell" "${noctalia}" {
       Unit.X-SwitchMethod = "keep-old";
       Service.Environment = [ "PATH=${pkgs.python3.withPackages (p: [ p.pillow ])}/bin:${path}" ];
       Service.Restart = "always";

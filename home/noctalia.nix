@@ -279,13 +279,32 @@ let
       };
     };
   };
+
+  # labwc variant: without the niri-only ribbon and window list
+  labwcSettings = lib.recursiveUpdate (settings // {
+    widget = removeAttrs settings.widget [ "tasks" "layout" "ribbon" ];
+  }) {
+    bar.default = {
+      capsule_group = map (g: g // { members = lib.remove "layout" g.members; }) (
+        lib.filter (g: g.id != "ribbon") settings.bar.default.capsule_group
+      );
+      start = [ "workspaces" "taskbar" ];
+      end = lib.remove "group:ribbon" settings.bar.default.end;
+    };
+    plugins.enabled = lib.subtractLists [ "local/taskbar" "luochen1990/niri-ribbon" ] settings.plugins.enabled;
+  };
+  toml = name: value: (pkgs.formats.toml { }).generate name value;
 in
 {
   xdg.configFile = {
-    "noctalia/config.toml".source = (pkgs.formats.toml { }).generate "noctalia.toml" settings;
+    "noctalia/config.toml".source = toml "noctalia.toml" settings;
+    "noctalia-labwc/noctalia/config.toml".source = toml "noctalia-labwc.toml" labwcSettings;
   }
   // lib.mapAttrs' (
     name: dir: lib.nameValuePair "noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
+  ) theme.built
+  // lib.mapAttrs' (
+    name: dir: lib.nameValuePair "noctalia-labwc/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
   ) theme.built;
 
   home.file = {

@@ -7,6 +7,7 @@
 }:
 {
   programs.niri.enable = true;
+  programs.labwc.enable = true;
 
   services.greetd = {
     enable = true;

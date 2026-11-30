@@ -736,6 +736,25 @@ let
 
       ${lib.optionalString (!generated) "cp ${pkgs.writeText "claude.json" claudeJson} $out/claude.json"}
 
+      cat > $out/labwc.themerc <<'EOF'
+      border.width: 2
+      window.active.border.color: ${accent}
+      window.inactive.border.color: ${muted}
+      window.active.title.bg.color: ${bg}
+      window.inactive.title.bg.color: ${bg}
+      window.active.label.text.color: ${fg}
+      window.inactive.label.text.color: ${muted}
+      window.active.button.unpressed.image.color: ${fg}
+      window.inactive.button.unpressed.image.color: ${muted}
+      menu.items.bg.color: ${bg}
+      menu.items.text.color: ${fg}
+      menu.items.active.bg.color: ${region}
+      menu.items.active.text.color: ${regionFg}
+      osd.bg.color: ${bg}
+      osd.border.color: ${accent}
+      osd.label.text.color: ${fg}
+      EOF
+
       cat > $out/btop.theme <<'EOF'
       ${btop}
       EOF
@@ -878,6 +897,11 @@ let
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
 
+        mkdir -p "$cfg/labwc/environment.d"
+        if [ -f "$dir/labwc.themerc" ]; then cp --no-preserve=mode "$dir/labwc.themerc" "$cfg/labwc/themerc-override"; fi
+        if [ -f "$dir/cursor" ]; then printf 'XCURSOR_THEME=%s\nXCURSOR_SIZE=24\n' "$(cat "$dir/cursor")" > "$cfg/labwc/environment.d/cursor.env"; fi
+        pkill -HUP -x labwc 2>/dev/null || true
+
         mkdir -p "$cfg/niri"
         cp --no-preserve=mode "$dir/niri.kdl" "$cfg/niri/theme.kdl.new"
         mv -f "$cfg/niri/theme.kdl.new" "$cfg/niri/theme.kdl"
@@ -901,7 +925,7 @@ let
         icons=$(cat "$cfg/theme/current/icon-theme" 2>/dev/null || cat "$base/icon-theme")
         rm -rf "$dir"
         mkdir -p "$dir/gtk-4.0"
-        for f in name gtk-theme color-scheme other cursor gtk-settings.ini; do
+        for f in name gtk-theme color-scheme other cursor gtk-settings.ini labwc.themerc; do
           cp --no-preserve=mode "$base/$f" "$dir/$f"
         done
         cp --no-preserve=mode "$cfg/theme/rendered/"* "$dir/"
