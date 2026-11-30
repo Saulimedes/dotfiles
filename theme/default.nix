@@ -750,6 +750,8 @@ let
       menu.items.text.color: ${fg}
       menu.items.active.bg.color: ${region}
       menu.items.active.text.color: ${regionFg}
+      menu.title.bg.color: ${region}
+      menu.title.text.color: ${regionFg}
       osd.bg.color: ${bg}
       osd.border.color: ${accent}
       osd.label.text.color: ${fg}

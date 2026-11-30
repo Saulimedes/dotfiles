@@ -11,7 +11,7 @@
     <item label="Session"><action name="Execute" command="session-desktop" /></item>
     <item label="Music"><action name="Execute" command="psysonic" /></item>
     <separator />
-    <item label="Windows"><action name="ShowMenu" menu="client-list-combined-menu" /></item>
+    <menu id="client-list-combined-menu" />
     <menu id="capture" label="Screenshot">
       <item label="Region"><action name="Execute" command="noctalia msg screenshot-region" /></item>
       <item label="Region with annotation"><action name="Execute" command="noctalia msg screenshot-annotate" /></item>
