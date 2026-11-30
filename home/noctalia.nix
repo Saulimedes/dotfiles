@@ -283,10 +283,7 @@ let
   # labwc variant: without the niri-only ribbon and window list
   labwcSettings = lib.recursiveUpdate (settings // {
     widget = removeAttrs settings.widget [ "tasks" "layout" "ribbon" ] // {
-      taskbar = {
-        group_by_workspace = true;
-        group_single_icon_per_app = true;
-      };
+      tasks.type = "local/taskbar:labwc";
       show_desktop = {
         type = "custom_button";
         glyph = "device-desktop";
@@ -299,10 +296,10 @@ let
       capsule_group = map (g: g // { members = map (m: if m == "layout" then "show_desktop" else m) g.members; }) (
         lib.filter (g: g.id != "ribbon") settings.bar.default.capsule_group
       );
-      start = [ "taskbar" ];
+      start = [ "workspaces" "tasks" ];
       end = lib.remove "group:ribbon" settings.bar.default.end;
     };
-    plugins.enabled = lib.subtractLists [ "local/taskbar" "luochen1990/niri-ribbon" ] settings.plugins.enabled;
+    plugins.enabled = lib.remove "luochen1990/niri-ribbon" settings.plugins.enabled;
   };
   toml = name: value: (pkgs.formats.toml { }).generate name value;
 in
