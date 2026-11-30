@@ -98,6 +98,7 @@
     mako
     wl-clipboard
     wlrctl
+    wlr-randr
     grim
     slurp
     brightnessctl

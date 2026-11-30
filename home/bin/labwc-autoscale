@@ -1,0 +1,9 @@
+#!/bin/sh
+wlr-randr --json | jq -r '
+  def diag(a; b): (a * a + b * b) | sqrt;
+  .[] | select(.enabled and .physical_size.width > 0)
+  | (diag(.physical_size.width; .physical_size.height) / 25.4) as $in
+  | (.modes[] | select(.current)) as $m
+  | (diag($m.width; $m.height) / $in / (if $in < 20 then 135 else 110 end) * 4 | round / 4) as $s
+  | "\(.name) \([$s, 1] | max)"' |
+  while read -r output scale; do wlr-randr --output "$output" --scale "$scale"; done
