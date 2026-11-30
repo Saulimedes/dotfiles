@@ -282,10 +282,17 @@ let
 
   # labwc variant: without the niri-only ribbon and window list
   labwcSettings = lib.recursiveUpdate (settings // {
-    widget = removeAttrs settings.widget [ "tasks" "layout" "ribbon" ];
+    widget = removeAttrs settings.widget [ "tasks" "layout" "ribbon" ] // {
+      show_desktop = {
+        type = "custom_button";
+        glyph = "device-desktop";
+        tooltip = "Show desktop";
+        actions.left = "exec labwc-show-desktop";
+      };
+    };
   }) {
     bar.default = {
-      capsule_group = map (g: g // { members = lib.remove "layout" g.members; }) (
+      capsule_group = map (g: g // { members = map (m: if m == "layout" then "show_desktop" else m) g.members; }) (
         lib.filter (g: g.id != "ribbon") settings.bar.default.capsule_group
       );
       start = [ "workspaces" "taskbar" ];

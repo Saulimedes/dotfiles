@@ -59,11 +59,6 @@
       <item label="2"><action name="SendToDesktop" to="2" /></item>
       <item label="3"><action name="SendToDesktop" to="3" /></item>
       <item label="4"><action name="SendToDesktop" to="4" /></item>
-      <item label="5"><action name="SendToDesktop" to="5" /></item>
-      <item label="6"><action name="SendToDesktop" to="6" /></item>
-      <item label="7"><action name="SendToDesktop" to="7" /></item>
-      <item label="8"><action name="SendToDesktop" to="8" /></item>
-      <item label="9"><action name="SendToDesktop" to="9" /></item>
     </menu>
     <item label="On all workspaces"><action name="ToggleOmnipresent" /></item>
     <separator />

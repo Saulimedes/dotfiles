@@ -13,7 +13,7 @@
     </windowRule>
   </windowRules>
   <desktops>
-    <names><name>1</name><name>2</name><name>3</name><name>4</name><name>5</name><name>6</name><name>7</name><name>8</name><name>9</name></names>
+    <names><name>1</name><name>2</name><name>3</name><name>4</name></names>
   </desktops>
   <keyboard>
     <repeatRate>40</repeatRate>
@@ -36,6 +36,9 @@
     <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
     <keybind key="W-m"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="A-grave"><action name="NextWindow" identifier="current" /></keybind>
+    <keybind key="A-S-grave"><action name="PreviousWindow" identifier="current" /></keybind>
+    <keybind key="W-d"><action name="Execute" command="sh -c '~/.local/bin/labwc-show-desktop'" /></keybind>
     <keybind key="W-Left"><action name="SnapToEdge" direction="left" /></keybind>
     <keybind key="W-S-Left"><action name="MoveToEdge" direction="left" /></keybind>
     <keybind key="W-h"><action name="SnapToEdge" direction="left" /></keybind>
@@ -44,9 +47,9 @@
     <keybind key="W-S-Right"><action name="MoveToEdge" direction="right" /></keybind>
     <keybind key="W-l"><action name="SnapToEdge" direction="right" /></keybind>
     <keybind key="W-S-l"><action name="MoveToEdge" direction="right" /></keybind>
-    <keybind key="W-Up"><action name="SnapToEdge" direction="up" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-S-Up"><action name="MoveToEdge" direction="up" /></keybind>
-    <keybind key="W-k"><action name="SnapToEdge" direction="up" /></keybind>
+    <keybind key="W-k"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-S-k"><action name="MoveToEdge" direction="up" /></keybind>
     <keybind key="W-Down"><action name="SnapToEdge" direction="down" /></keybind>
     <keybind key="W-S-Down"><action name="MoveToEdge" direction="down" /></keybind>
@@ -60,16 +63,6 @@
     <keybind key="W-S-3"><action name="SendToDesktop" to="3" /></keybind>
     <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
     <keybind key="W-S-4"><action name="SendToDesktop" to="4" /></keybind>
-    <keybind key="W-5"><action name="GoToDesktop" to="5" /></keybind>
-    <keybind key="W-S-5"><action name="SendToDesktop" to="5" /></keybind>
-    <keybind key="W-6"><action name="GoToDesktop" to="6" /></keybind>
-    <keybind key="W-S-6"><action name="SendToDesktop" to="6" /></keybind>
-    <keybind key="W-7"><action name="GoToDesktop" to="7" /></keybind>
-    <keybind key="W-S-7"><action name="SendToDesktop" to="7" /></keybind>
-    <keybind key="W-8"><action name="GoToDesktop" to="8" /></keybind>
-    <keybind key="W-S-8"><action name="SendToDesktop" to="8" /></keybind>
-    <keybind key="W-9"><action name="GoToDesktop" to="9" /></keybind>
-    <keybind key="W-S-9"><action name="SendToDesktop" to="9" /></keybind>
     <keybind key="W-Next"><action name="GoToDesktop" to="right" /></keybind>
     <keybind key="W-Prior"><action name="GoToDesktop" to="left" /></keybind>
     <keybind key="Print"><action name="Execute" command="noctalia msg screenshot-region" /></keybind>

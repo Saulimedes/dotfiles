@@ -97,6 +97,7 @@
     xwayland-satellite # niri starts it on demand for X11 apps
     mako
     wl-clipboard
+    wlrctl
     grim
     slurp
     brightnessctl
