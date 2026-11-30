@@ -8,8 +8,14 @@
 }:
 let
   greeter = pkgs-unstable.noctalia-greeter;
+  cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
   greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
     keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
+    cursor = {
+      theme = "TheDot-Light";
+      size = 24;
+      path = "${cursor}/share/icons";
+    };
   };
 in
 {

@@ -1,5 +1,5 @@
 [general]
-autostart = ["~/.local/bin/wlr-autoscale", "theme apply"]
+autostart = ["~/.local/bin/wlr-autoscale 140 0.05", "theme apply"]
 mod_key = "Alt"
 
 [appearance.blur]
