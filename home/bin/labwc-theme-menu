@@ -1,0 +1,6 @@
+#!/bin/sh
+echo '<openbox_pipe_menu>'
+for t in $(theme list); do
+  printf '<item label="%s"><action name="Execute" command="theme set %s" /></item>\n' "$t" "$t"
+done
+echo '</openbox_pipe_menu>'

@@ -65,6 +65,7 @@ in
   xdg.configFile = {
     "niri/config.kdl".source = ./config/niri/config.kdl;
     "labwc/rc.xml".source = ./config/labwc/rc.xml;
+    "labwc/menu.xml".source = ./config/labwc/menu.xml;
     "labwc/environment".source = ./config/labwc/environment;
     "labwc/autostart".source = ./config/labwc/autostart;
     "labwc/shutdown".source = ./config/labwc/shutdown;

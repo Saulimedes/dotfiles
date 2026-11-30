@@ -7,6 +7,11 @@
     <followMouse>yes</followMouse>
     <raiseOnFocus>no</raiseOnFocus>
   </focus>
+  <windowRules>
+    <windowRule identifier="*">
+      <action name="SetDecorations" decorations="border" />
+    </windowRule>
+  </windowRules>
   <desktops>
     <names><name>1</name><name>2</name><name>3</name><name>4</name><name>5</name><name>6</name><name>7</name><name>8</name><name>9</name></names>
   </desktops>
