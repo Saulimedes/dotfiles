@@ -302,8 +302,9 @@ let
     plugins.enabled = lib.remove "luochen1990/niri-ribbon" settings.plugins.enabled;
   };
   umbrielSettings = lib.recursiveUpdate labwcSettings {
+    widget.layout.type = "local/taskbar:umbriel-layout";
     bar.default.capsule_group = map (
-      g: g // { members = lib.remove "show_desktop" g.members; }
+      g: g // { members = map (m: if m == "show_desktop" then "layout" else m) g.members; }
     ) labwcSettings.bar.default.capsule_group;
   };
 

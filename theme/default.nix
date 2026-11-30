@@ -717,6 +717,21 @@ let
       $accent = ${rgba accent "ff"}
       EOF
 
+      cat > $out/umbriel.toml <<'EOF'
+      [input.cursor]
+      theme = "${cursor}"
+      size = 24
+      [colors]
+      backdrop = "${bg}"
+      background = "${bg}"
+      text_primary = "${fg}"
+      text_muted = "${muted}"
+      accent_primary = "${accent}"
+      [colors.border]
+      focused = "${accent}"
+      unfocused = "${muted}"
+      EOF
+
       cat > $out/niri.kdl <<'EOF'
       cursor {
           xcursor-theme "${cursor}"
@@ -904,6 +919,13 @@ let
         if [ -f "$dir/cursor" ]; then printf 'XCURSOR_THEME=%s\nXCURSOR_SIZE=24\n' "$(cat "$dir/cursor")" > "$cfg/labwc/environment.d/cursor.env"; fi
         pkill -HUP -x labwc 2>/dev/null || true
 
+        mkdir -p "$cfg/umbriel"
+        if [ -f "$dir/umbriel.toml" ]; then
+          cp --no-preserve=mode "$dir/umbriel.toml" "$cfg/umbriel/theme.toml.new"
+          mv -f "$cfg/umbriel/theme.toml.new" "$cfg/umbriel/theme.toml"
+          umbriel msg config-reload >/dev/null 2>&1 || true
+        fi
+
         mkdir -p "$cfg/niri"
         cp --no-preserve=mode "$dir/niri.kdl" "$cfg/niri/theme.kdl.new"
         mv -f "$cfg/niri/theme.kdl.new" "$cfg/niri/theme.kdl"
@@ -927,12 +949,13 @@ let
         icons=$(cat "$cfg/theme/current/icon-theme" 2>/dev/null || cat "$base/icon-theme")
         rm -rf "$dir"
         mkdir -p "$dir/gtk-4.0"
-        for f in name gtk-theme color-scheme other cursor gtk-settings.ini labwc.themerc; do
+        for f in name gtk-theme color-scheme other cursor gtk-settings.ini labwc.themerc umbriel.toml; do
           cp --no-preserve=mode "$base/$f" "$dir/$f"
         done
         cp --no-preserve=mode "$cfg/theme/rendered/"* "$dir/"
         cp "$dir/gtk-colors.css" "$dir/gtk-4.0/gtk.css"
         sed -i "s/xcursor-theme \".*\"/xcursor-theme \"$(cat "$dir/cursor")\"/" "$dir/niri.kdl"
+        sed -i "s/^theme = .*/theme = \"$(cat "$dir/cursor")\"/" "$dir/umbriel.toml"
         echo -n "$icons" > "$dir/icon-theme"
         sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/" "$dir/gtk-settings.ini"
         if [ "$mode" = light ]; then
