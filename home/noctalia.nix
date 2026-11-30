@@ -12,6 +12,21 @@ let
     substituteInPlace $out/niri-ribbon/ribbon.luau --replace-fail "local width = 80" "local width = 36"
     substituteInPlace $out/daily-wallpaper/daily_wallpaper.luau --replace-fail 'return os.date("%Y-%m-%d")' 'return os.date("!%Y-%m-%d", os.time() - 8 * 3600)'
   '';
+  officialPlugins = pkgs.fetchFromGitHub {
+    owner = "noctalia-dev";
+    repo = "official-plugins";
+    rev = "03ec8f1f6d9573f82205da4093833fb4cba6510e";
+    hash = "sha256-fM+2bDECWEDKxoVwK5iKsnCRam3RuCllZNgUMjUYa48=";
+  };
+  # keeps secrets out of the clipboard history and makes the timed clear work
+  officialPatched = pkgs.runCommand "noctalia-official-plugins" { } ''
+    cp -r --no-preserve=mode ${officialPlugins} $out
+    substituteInPlace $out/bitwarden/service.luau \
+      --replace-fail 'noctalia.copyToClipboard(value, "text/plain;charset=utf-8")' \
+        'noctalia.runAsync({ "sh", "-c", [[printf %s "$1" | ${pkgs.wl-clipboard}/bin/wl-copy --sensitive]], "sh", value })' \
+      --replace-fail 'noctalia.copyToClipboard("", "text/plain;charset=utf-8")' \
+        'noctalia.runAsync({ "${pkgs.wl-clipboard}/bin/wl-copy", "--clear" })'
+  '';
   files = [
     "mako.conf"
     "kitty.conf"
@@ -165,6 +180,7 @@ let
         "nzlov/daily-wallpaper"
         "dunarand/tmux-provider"
         "nightwatch75/file-search"
+        "noctalia/bitwarden"
       ];
       auto_update = "none";
       source = [
@@ -180,11 +196,21 @@ let
           location = "${plugins}";
           enabled = true;
         }
+        {
+          name = "pinned-official";
+          kind = "path";
+          location = "${officialPatched}";
+          enabled = true;
+        }
       ];
     };
     plugin_settings = {
       "cleboost/ssh-launcher".terminal = "kitty";
       "notfinaldev/web-search".search_priority = "relevance";
+      "noctalia/bitwarden" = {
+        vault_timeout = "30";
+        clear_clipboard_seconds = 30;
+      };
     };
     wallpaper = {
       transition = [ "fade" ];
@@ -265,5 +291,5 @@ in
     name: dir: lib.nameValuePair "Pictures/Wallpapers/theme-${name}.png" { source = "${dir}/wallpaper.png"; }
   ) theme.built;
 
-  home.packages = [ pkgs-unstable.noctalia pkgs-unstable.nix-search-tv ];
+  home.packages = [ pkgs-unstable.noctalia pkgs-unstable.nix-search-tv pkgs.bitwarden-cli pkgs.wtype ];
 }
