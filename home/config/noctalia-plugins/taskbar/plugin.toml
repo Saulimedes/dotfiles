@@ -35,6 +35,11 @@ entry = "umbriel-layout.luau"
   [widget.actions]
   right = "none"
 
+[[widget]]
+id = "umbriel-workspaces"
+entry = "umbriel-workspaces.luau"
+hover_highlight = false
+
 [[panel]]
 id = "windows"
 entry = "panel.luau"

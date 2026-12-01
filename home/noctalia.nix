@@ -301,9 +301,10 @@ let
     };
     plugins.enabled = lib.remove "luochen1990/niri-ribbon" settings.plugins.enabled;
   };
-  umbrielSettings = lib.recursiveUpdate labwcSettings {
+  umbrielSettings = lib.recursiveUpdate (labwcSettings // {
+    widget = labwcSettings.widget // { workspaces.type = "local/taskbar:umbriel-workspaces"; };
+  }) {
     widget.layout.type = "local/taskbar:umbriel-layout";
-    widget.workspaces.hide_when_empty = true;
     bar.default.capsule_group = map (
       g: g // { members = map (m: if m == "show_desktop" then "layout" else m) g.members; }
     ) labwcSettings.bar.default.capsule_group;
