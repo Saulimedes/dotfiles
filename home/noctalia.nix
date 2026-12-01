@@ -305,7 +305,13 @@ let
     widget = labwcSettings.widget // { workspaces.type = "local/taskbar:umbriel-workspaces"; };
   }) {
     widget.layout.type = "local/taskbar:umbriel-layout";
-    shell.corner_radius_scale = 0.85;
+    shell.corner_radius_scale = 0.35;
+    shell.panel = {
+      shadow = false;
+      borders = true;
+      border_width = 2;
+      border_color = "on_surface_variant";
+    };
     bar.default.capsule_group = map (
       g: g // { members = map (m: if m == "show_desktop" then "layout" else m) g.members; }
     ) labwcSettings.bar.default.capsule_group;
