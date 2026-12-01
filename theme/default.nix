@@ -729,7 +729,7 @@ let
       accent_primary = "${accent}"
       [colors.border]
       focused = "${accent}"
-      unfocused = "${muted}"
+      unfocused = "${bg}"
       EOF
 
       cat > $out/niri.kdl <<'EOF'

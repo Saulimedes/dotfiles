@@ -5,6 +5,9 @@ files = ["theme.toml"]
 autostart = ["~/.local/bin/wlr-autoscale 140 0.05", "theme apply"]
 mod_key = "Alt"
 
+[appearance]
+corner_radius = 4
+
 [appearance.blur]
 radius = 3
 
