@@ -66,6 +66,8 @@ hover_raises = false
 "Super+Shift+K" = "window-move-up"
 "Super+Shift+L" = "column-move-right"
 "Super+Tab" = "window-focus-next"
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold all", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold all reverse", repeat = false }
 
 "Super+T" = { action = "window-toggle-floating", repeat = false }
 "Super+Y" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
