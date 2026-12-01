@@ -3,6 +3,9 @@
   <core>
     <gap>6</gap>
   </core>
+  <placement>
+    <policy>automatic</policy>
+  </placement>
   <focus>
     <followMouse>yes</followMouse>
     <raiseOnFocus>no</raiseOnFocus>
