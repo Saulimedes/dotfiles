@@ -303,6 +303,7 @@ let
   };
   umbrielSettings = lib.recursiveUpdate labwcSettings {
     widget.layout.type = "local/taskbar:umbriel-layout";
+    widget.workspaces.hide_when_empty = true;
     bar.default.capsule_group = map (
       g: g // { members = map (m: if m == "show_desktop" then "layout" else m) g.members; }
     ) labwcSettings.bar.default.capsule_group;
