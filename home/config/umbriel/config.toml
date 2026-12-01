@@ -68,6 +68,8 @@ hover_raises = false
 "Super+Tab" = "window-focus-next"
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold all", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold all reverse", repeat = false }
+"Alt+Grave" = "spawn ~/.local/bin/umbriel-app-cycle"
+"Alt+Shift+Grave" = "spawn ~/.local/bin/umbriel-app-cycle -1"
 
 "Super+T" = { action = "window-toggle-floating", repeat = false }
 "Super+Y" = { action = "workspace-set-layout toggle scrolling dwindle master stacking", repeat = false }
