@@ -728,7 +728,7 @@ let
       text_muted = "${muted}"
       accent_primary = "${accent}"
       [colors.border]
-      focused = "${accent}"
+      focused = "${muted}"
       unfocused = "${bg}"
       EOF
 
