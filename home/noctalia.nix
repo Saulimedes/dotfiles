@@ -102,7 +102,7 @@ let
         { id = "clock"; members = [ "clock" ]; }
         { id = "tools"; members = [ "pomodoro" "control-center" "layout" ]; }
       ];
-      background_opacity = 0.82;
+      background_opacity = 1.0;
       radius = 0;
       margin_ends = 0;
       margin_edge = 0;
