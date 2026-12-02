@@ -7,12 +7,12 @@ snap() {
 case "$state:$1" in
   stacking:left) snap left ;;
   stacking:right) snap right ;;
-  stacking:down) snap bottom ;;
-  stacking:up) a="window-toggle-maximize-to-edges" ;;
+  stacking:down|stacking:k) a="window-minimize" ;;
+  stacking:up|stacking:j) a="window-toggle-maximize-to-edges" ;;
   *:left) a="column-move-left" ;;
   *:right) a="column-move-right" ;;
-  *:up) a="window-move-up" ;;
-  *:down) a="window-move-down" ;;
+  *:up|*:k) a="window-move-up" ;;
+  *:down|*:j) a="window-move-down" ;;
   *) exit 1 ;;
 esac
 exec umbriel msg $a

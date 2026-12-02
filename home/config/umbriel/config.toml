@@ -62,13 +62,11 @@ hover_raises = false
 "Super+Shift+Up" = "spawn ~/.local/bin/umbriel-key up"
 "Super+Shift+Right" = "spawn ~/.local/bin/umbriel-key right"
 "Super+Shift+H" = "spawn ~/.local/bin/umbriel-key left"
-"Super+Shift+J" = "spawn ~/.local/bin/umbriel-key down"
-"Super+Shift+K" = "spawn ~/.local/bin/umbriel-key up"
+"Super+Shift+J" = "spawn ~/.local/bin/umbriel-key j"
+"Super+Shift+K" = "spawn ~/.local/bin/umbriel-key k"
 "Super+Shift+L" = "spawn ~/.local/bin/umbriel-key right"
 "Super+Tab" = "window-focus-next"
 "Super+U" = "window-restore-minimized"
-"Super+Ctrl+J" = "window-minimize"
-"Super+Ctrl+Down" = "window-minimize"
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold all", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold all reverse", repeat = false }
 "Alt+Grave" = "spawn ~/.local/bin/umbriel-app-cycle"
