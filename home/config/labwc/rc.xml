@@ -97,64 +97,21 @@
   <mouse>
     <default />
     <context name="Frame">
+      <mousebind button="W-Left" action="Press" />
+      <mousebind button="W-Left" action="Drag" />
+      <mousebind button="W-Right" action="Press" />
+      <mousebind button="W-Right" action="Drag" />
       <mousebind button="A-Left" action="Press" />
       <mousebind button="A-Left" action="Drag" />
-      <mousebind button="W-Right" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Right" action="Drag"><action name="Resize" /></mousebind>
       <mousebind button="A-Right" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
       <mousebind button="A-Right" action="Drag"><action name="Resize" /></mousebind>
     </context>
     <context name="Client">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Move" /></mousebind>
       <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
       <mousebind button="A-Left" action="Drag"><action name="Move" /></mousebind>
     </context>
-    <context name="Top">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="Bottom">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="Left">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="Right">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="TLCorner">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="TRCorner">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="BLCorner">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
-      <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
-    </context>
-    <context name="BRCorner">
-      <mousebind button="W-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
-      <mousebind button="W-Left" action="Drag"><action name="Resize" /></mousebind>
+    <context name="Border">
+      <mousebind button="Left" action="Drag" />
       <mousebind button="A-Left" action="Press"><action name="Focus" /><action name="Raise" /></mousebind>
       <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
     </context>
