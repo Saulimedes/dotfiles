@@ -68,7 +68,7 @@ let
 
   settings = {
     shell = {
-      window_switcher.style = "compact";
+      window_switcher = { style = "compact"; mru = true; };
       screenshot = {
         directory = "${config.home.homeDirectory}/Pictures/Screenshots";
         filename_pattern = "screenshot-%Y-%m-%d_%H-%M-%S";
