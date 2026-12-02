@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+state=${XDG_STATE_HOME:-$HOME/.local/state}/umbriel
+file=$state/positions.json
+mkdir -p "$state"
+[ -s "$file" ] || echo '{}' > "$file"
+declare -A known quiet
+
+usable() {
+  umbriel outputs | awk -v o="$1" '$1 == o { f = 1 } f && /Usable area/ { split($3, a, "+"); print a[2], a[3]; exit }'
+}
+
+umbriel subscribe windows | while read -r line; do
+  while IFS=$'\t' read -r id app x y out; do
+    [ -n "$id" ] || continue
+    read -r ox oy < <(usable "$out")
+    ox=${ox:-0}; oy=${oy:-0}
+    if [ -z "${known[$id]}" ]; then
+      known[$id]="$x,$y"
+      saved=$(jq -r --arg a "$app" '.[$a] | select(.) | "\(.x) \(.y)"' "$file")
+      if [ -n "$saved" ]; then
+        read -r sx sy <<< "$saved"
+        umbriel msg window-move-to top_left "$sx" "$sy" --window "$id"
+        known[$id]="$((sx + ox)),$((sy + oy))"
+        quiet[$id]=$((SECONDS + 2))
+      fi
+    elif [ "${known[$id]}" != "$x,$y" ] && [ "$SECONDS" -ge "${quiet[$id]:-0}" ]; then
+      known[$id]="$x,$y"
+      tmp=$(jq --arg a "$app" --argjson x "$((x - ox))" --argjson y "$((y - oy))" '.[$a] = {x: $x, y: $y}' "$file") \
+        && printf '%s\n' "$tmp" > "$file"
+    fi
+  done < <(jq -r '.data[] | select(.floating and (.minimized | not) and .parent == "" and .app_id != "") | [.id, .app_id, .x, .y, .output] | @tsv' <<< "$line")
+done

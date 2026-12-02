@@ -2,7 +2,7 @@
 files = ["theme.toml"]
 
 [general]
-autostart = ["~/.local/bin/wlr-autoscale 140 0.05", "theme apply"]
+autostart = ["~/.local/bin/wlr-autoscale 140 0.05", "theme apply", "~/.local/bin/umbriel-remember"]
 mod_key = "Alt"
 
 [appearance]
