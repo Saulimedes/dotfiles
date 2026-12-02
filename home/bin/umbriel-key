@@ -1,11 +1,14 @@
 #!/bin/sh
 state=$(umbriel workspaces --json | jq -r '[.[] | select(.focused)][0].layout')
 region=$(umbriel windows --json | jq -r '[.[] | select(.active)][0].region // ""')
+snap() {
+  if [ "$region" = "$1" ]; then a="window-clear-region"; else a="window-set-region $1"; fi
+}
 case "$state:$1" in
-  stacking:left | stacking:right)
-    if [ "$region" = "$1" ]; then a="window-clear-region"; else a="window-set-region $1"; fi ;;
+  stacking:left) snap left ;;
+  stacking:right) snap right ;;
+  stacking:down) snap bottom ;;
   stacking:up) a="window-toggle-maximize-to-edges" ;;
-  stacking:down) a="window-minimize" ;;
   *:left) a="column-move-left" ;;
   *:right) a="column-move-right" ;;
   *:up) a="window-move-up" ;;
