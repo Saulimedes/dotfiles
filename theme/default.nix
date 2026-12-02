@@ -464,11 +464,11 @@ let
         @define-color error_bg_color ${red};
         @define-color error_fg_color ${bg};
         @define-color error_color ${red};
-        @define-color window_bg_color ${bg};
+        @define-color window_bg_color alpha(${bg}, 0.85);
         @define-color window_fg_color ${fg};
-        @define-color view_bg_color ${bg};
+        @define-color view_bg_color alpha(${bg}, 0.85);
         @define-color view_fg_color ${fg};
-        @define-color headerbar_bg_color ${bgAlt};
+        @define-color headerbar_bg_color alpha(${bgAlt}, 0.85);
         @define-color headerbar_fg_color ${fg};
         @define-color headerbar_border_color ${sel};
         @define-color headerbar_backdrop_color ${bg};
@@ -481,11 +481,11 @@ let
         @define-color popover_bg_color ${bgAlt};
         @define-color popover_fg_color ${fg};
         @define-color popover_shade_color ${sel};
-        @define-color sidebar_bg_color ${bgAlt};
+        @define-color sidebar_bg_color alpha(${bgAlt}, 0.85);
         @define-color sidebar_fg_color ${fg};
         @define-color sidebar_backdrop_color ${bg};
         @define-color sidebar_shade_color ${sel};
-        @define-color secondary_sidebar_bg_color ${bg};
+        @define-color secondary_sidebar_bg_color alpha(${bg}, 0.85);
         @define-color secondary_sidebar_fg_color ${fg};
         @define-color secondary_sidebar_backdrop_color ${bg};
         @define-color secondary_sidebar_shade_color ${sel};

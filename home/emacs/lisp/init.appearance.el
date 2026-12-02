@@ -1,5 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 ;; Frame dimensions (push to preserve early-init.el settings)
+(push '(alpha-background . 85) default-frame-alist)
 (push '(width . 160) default-frame-alist)
 (push '(height . 60) default-frame-alist)
 
