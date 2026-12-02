@@ -1,7 +1,7 @@
 ;; -*- lexical-binding: t; -*-
 ;; Frame dimensions (push to preserve early-init.el settings)
-(push '(width . 160) default-frame-alist)
-(push '(height . 60) default-frame-alist)
+(push '(width . 130) default-frame-alist)
+(push '(height . 40) default-frame-alist)
 
 ;; Better frame behavior
 (setq frame-title-format '("%b - Emacs")
