@@ -1,0 +1,14 @@
+#!/bin/sh
+layout=$(umbriel workspaces --json | jq -r '[.[] | select(.focused)][0].layout')
+case "$layout:$1" in
+  stacking:left) a="window-set-region left" ;;
+  stacking:right) a="window-set-region right" ;;
+  stacking:up) a="window-toggle-maximize-to-edges" ;;
+  stacking:down) a="window-minimize" ;;
+  *:left) a="column-move-left" ;;
+  *:right) a="column-move-right" ;;
+  *:up) a="window-move-up" ;;
+  *:down) a="window-move-down" ;;
+  *) exit 1 ;;
+esac
+exec umbriel msg $a
