@@ -678,7 +678,7 @@ let
       EOF
 
       cat > $out/mako.conf <<'EOF'
-      background-color=${bg}ee
+      background-color=${bg}
       text-color=${fg}
       border-color=${accent}
       [urgency=critical]
