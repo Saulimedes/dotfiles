@@ -1,8 +1,9 @@
 #!/bin/sh
-layout=$(umbriel workspaces --json | jq -r '[.[] | select(.focused)][0].layout')
-case "$layout:$1" in
-  stacking:left) a="window-set-region left" ;;
-  stacking:right) a="window-set-region right" ;;
+state=$(umbriel workspaces --json | jq -r '[.[] | select(.focused)][0].layout')
+region=$(umbriel windows --json | jq -r '[.[] | select(.active)][0].region // ""')
+case "$state:$1" in
+  stacking:left | stacking:right)
+    if [ "$region" = "$1" ]; then a="window-clear-region"; else a="window-set-region $1"; fi ;;
   stacking:up) a="window-toggle-maximize-to-edges" ;;
   stacking:down) a="window-minimize" ;;
   *:left) a="column-move-left" ;;
