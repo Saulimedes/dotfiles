@@ -19,7 +19,10 @@ let
   };
 in
 {
-  imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/programs/wayland/umbriel.nix" ];
+  imports = [
+    "${inputs.nixpkgs-unstable}/nixos/modules/programs/wayland/umbriel.nix"
+    inputs.ewm.nixosModules.default
+  ];
 
   programs.niri.enable = true;
   programs.labwc.enable = true;
@@ -27,6 +30,11 @@ in
     enable = true;
     package = pkgs-unstable.umbriel;
     portalPackage = pkgs-unstable.xdg-desktop-portal-umbriel;
+  };
+  programs.ewm = {
+    enable = true;
+    ewmPackage = pkgs-unstable.callPackage "${inputs.ewm}/nix/default.nix" { emacsPackage = pkgs-unstable.emacs-pgtk; };
+    emacsPackage = import ../home/emacs-package.nix { inherit lib pkgs-unstable inputs; } [ config.programs.ewm.ewmPackage ];
   };
 
   services.greetd = {

@@ -38,7 +38,7 @@ let
 
   noctalia = pkgs.writeShellScript "noctalia-session" ''
     case ''${XDG_CURRENT_DESKTOP:-} in
-      labwc*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-labwc" ;;
+      labwc*|ewm*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-labwc" ;;
       [Uu]mbriel*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-umbriel" ;;
     esac
     exec ${pkgs-unstable.noctalia}/bin/noctalia
