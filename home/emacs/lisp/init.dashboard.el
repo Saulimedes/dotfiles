@@ -722,6 +722,8 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
       (with-selected-window (or win (frame-selected-window frame))
         (with-current-buffer buf (my/dashboard--render))))))
 (advice-add #'my/apply-nix-theme :after #'my/dashboard-retheme)
+(add-hook 'after-make-frame-functions
+          (lambda (f) (when (display-graphic-p f) (run-at-time 0 nil #'my/dashboard-retheme))))
 
 (global-set-key (kbd "C-c d") #'my/show-dashboard)
 

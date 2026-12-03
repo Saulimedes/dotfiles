@@ -8,4 +8,8 @@
   (define-keymap :keymap ewm-mode-map
     "s-SPC" (lambda () (interactive)
               (start-process "noctalia" nil "noctalia" "msg" "panel-toggle" "launcher"))
-    "s-<return>" (lambda () (interactive) (start-process "kitty" nil "kitty"))))
+    "s-<return>" (lambda () (interactive) (start-process "kitty" nil "kitty")))
+  (add-hook 'emacs-startup-hook
+            (lambda ()
+              (run-with-timer 1 nil #'start-process "autoscale" nil
+                              (expand-file-name "~/.local/bin/wlr-autoscale") "140" "0.05"))))
