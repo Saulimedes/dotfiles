@@ -8,6 +8,7 @@ in
 {
   imports = [
     ./shell.nix
+    ./shells.nix
     ./desktop.nix
     ./noctalia.nix
     ./emacs.nix
