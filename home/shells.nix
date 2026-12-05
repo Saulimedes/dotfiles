@@ -56,16 +56,18 @@ let
     FZF_DEFAULT_OPTS = "--height 40% --layout=reverse --color=fg:7,bg:-1,hl:4,fg+:7,bg+:-1,hl+:4";
   };
 
-  nuInit = pkgs.runCommand "nu-init" { } ''
+  q = s: "'" + lib.replaceStrings [ "'" ] [ "''" ] s + "'";
+
+  elvInit = pkgs.runCommand "elvish-init" { } ''
     mkdir $out
-    ${pkgs.starship}/bin/starship init nu > $out/starship.nu
-    ${pkgs.zoxide}/bin/zoxide init --cmd cd nushell > $out/zoxide.nu
-    HOME=$TMPDIR ${pkgs.atuin}/bin/atuin init nu --disable-up-arrow > $out/atuin.nu
-    ${pkgs.carapace}/bin/carapace _carapace nushell | grep -v homeless-shelter > $out/carapace.nu
+    ${pkgs.starship}/bin/starship init elvish > $out/starship.elv
+    ${pkgs.zoxide}/bin/zoxide init --cmd cd elvish > $out/zoxide.elv
+    ${pkgs.direnv}/bin/direnv hook elvish > $out/direnv.elv
+    ${pkgs.carapace}/bin/carapace _carapace elvish | grep -v homeless-shelter > $out/carapace.elv
   '';
 in
 {
-  home.packages = [ pkgs.carapace ];
+  home.packages = [ pkgs.carapace pkgs.elvish ];
 
   programs.zsh = {
     enable = true;
@@ -98,30 +100,16 @@ in
     '';
   };
 
-  programs.nushell = {
-    enable = true;
-    shellAliases = removeAttrs aliases [ "cp" "mv" "mkdir" ] // abbrs;
-    environmentVariables = env // {
-      RIPGREP_CONFIG_PATH = lib.hm.nushell.mkNushellInline "$env.HOME | path join .config/ripgrep/ripgreprc";
-      SSH_AUTH_SOCK = lib.hm.nushell.mkNushellInline "$env.XDG_RUNTIME_DIR | path join gnupg/S.gpg-agent.ssh";
-    };
-    settings = {
-      show_banner = false;
-      edit_mode = "emacs";
-      history.file_format = "sqlite";
-      completions.algorithm = "fuzzy";
-    };
-    extraConfig = ''
-      $env.PATH = ($env.PATH | split row (char esep) | prepend [($env.HOME | path join .local/bin) ($env.HOME | path join .krew/bin) ($env.HOME | path join .cargo/bin)] | uniq)
-      $env.config.hooks.env_change.PWD = ($env.config.hooks.env_change.PWD? | default [] | append {||
-        if (which direnv | is-empty) { return }
-        direnv export json | from json | default {} | load-env
-      })
-      source ${nuInit}/starship.nu
-      source ${nuInit}/zoxide.nu
-      source ${nuInit}/atuin.nu
-      source ${nuInit}/carapace.nu
-      def --env mcd [dir: path] { mkdir $dir; cd $dir }
-    '';
-  };
+  xdg.configFile."elvish/rc.elv".text = lib.concatLines (
+    lib.mapAttrsToList (k: v: "set-env ${k} ${q v}") (removeAttrs env [ "RIPGREP_CONFIG_PATH" ])
+    ++ [
+      "set-env RIPGREP_CONFIG_PATH $E:HOME/.config/ripgrep/ripgreprc"
+      "set-env SSH_AUTH_SOCK $E:XDG_RUNTIME_DIR/gnupg/S.gpg-agent.ssh"
+      "set paths = [~/.local/bin ~/.krew/bin ~/.cargo/bin $@paths]"
+    ]
+    ++ lib.mapAttrsToList (k: v: "fn ${k} {|@a| e:${v} $@a }") aliases
+    ++ lib.mapAttrsToList (k: v: "set edit:command-abbr[${k}] = ${q v}") abbrs
+    ++ map (f: "eval (slurp < ${elvInit}/${f}.elv)") [ "starship" "zoxide" "direnv" "carapace" ]
+    ++ [ "fn mcd {|d| e:mkdir -p $d; cd $d }" ]
+  );
 }
