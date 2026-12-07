@@ -26,6 +26,7 @@ in
 
   programs.niri.enable = true;
   programs.labwc.enable = true;
+  services.desktopManager.cosmic.enable = true;
   programs.umbriel = {
     enable = true;
     package = pkgs-unstable.umbriel;
