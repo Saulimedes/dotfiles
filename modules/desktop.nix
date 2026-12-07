@@ -71,6 +71,7 @@
     enable = true;
     indicator = true;
   };
+  systemd.user.services.nm-applet.serviceConfig.ExecCondition = "/bin/sh -c '[ \"$XDG_CURRENT_DESKTOP\" != COSMIC ]'";
 
   fonts = {
     enableDefaultPackages = true;
