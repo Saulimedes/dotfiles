@@ -72,7 +72,6 @@ in
     "labwc/autostart".source = ./config/labwc/autostart;
     "labwc/shutdown".source = ./config/labwc/shutdown;
     "umbriel/config.toml".source = ./config/umbriel/config.toml;
-    "hypr" = rec' ./config/hypr;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
       border-size=2

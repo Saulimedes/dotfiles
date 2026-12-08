@@ -37,7 +37,6 @@ let
     "ghostty"
     "tmux.conf"
     "niri.kdl"
-    "hyprlock.conf"
     "btop.theme"
     "emacs.el"
     "gtk-colors.css"
@@ -242,8 +241,9 @@ let
       lock_before_suspend = true;
       transition = [ "fade" ];
       transition_duration = 200;
-      blur_intensity = 0.7;
-      tint_intensity = 0.3;
+      blurred_desktop = true;
+      blur_intensity = 1.0;
+      tint_intensity = 0.12;
     };
     idle = {
       behavior_order = [ "lock" "suspend-on-battery" ];

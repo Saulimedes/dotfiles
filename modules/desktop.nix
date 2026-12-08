@@ -57,7 +57,6 @@ in
   services.accounts-daemon.enable = true;
   security.polkit.enable = true;
 
-  security.pam.services.hyprlock = { };
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -125,7 +124,6 @@ in
 
   environment.systemPackages = with pkgs; [
     greeter
-    hyprlock
     xwayland-satellite # niri starts it on demand for X11 apps
     mako
     wl-clipboard

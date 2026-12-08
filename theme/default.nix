@@ -711,11 +711,6 @@ let
       ${lib.concatStringsSep "\n" (lib.imap0 (i: v: "palette = ${toString i}=${v}") ansi)}
       EOF
 
-      cat > $out/hyprlock.conf <<'EOF'
-      $bg = ${rgba bg "ff"}
-      $fg = ${rgba fg "ff"}
-      $accent = ${rgba accent "ff"}
-      EOF
 
       cat > $out/umbriel.toml <<'EOF'
       [input.cursor]
