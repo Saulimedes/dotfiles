@@ -12,6 +12,10 @@ let
     dired = [ "<super> <shift> KEY_E" (cmd "~/.local/bin/emacs-popup dired") ];
     browser = [ "<super> KEY_B" "brave-origin" ];
     music = [ "<super> KEY_N" "psysonic" ];
+    switch = [ "<alt> KEY_TAB" "noctalia msg window-switcher hold all" ];
+    switchback = [ "<alt> <shift> KEY_TAB" "noctalia msg window-switcher hold all reverse" ];
+    app = [ "<alt> KEY_GRAVE" "noctalia msg window-switcher hold current" ];
+    appback = [ "<alt> <shift> KEY_GRAVE" "noctalia msg window-switcher hold current reverse" ];
     lock = [ "<super> KEY_ESC" "loginctl lock-session" ];
     themenext = [ "<super> <shift> KEY_T" "theme next" ];
     themetoggle = [ "<super> <alt> KEY_T" "theme toggle" ];
@@ -46,8 +50,8 @@ in
     };
     place.mode = "cascade";
     switcher = {
-      next_view = "<alt> KEY_TAB";
-      prev_view = "<alt> <shift> KEY_TAB";
+      next_view = "<super> KEY_TAB";
+      prev_view = "<super> <shift> KEY_TAB";
     };
     grid = {
       slot_l = "<super> <shift> KEY_H";
@@ -55,7 +59,7 @@ in
       slot_c = "<super> KEY_M";
     };
     wm-actions = {
-      toggle_fullscreen = "<super> KEY_F";
+      toggle_fullscreen = "<super> <shift> KEY_K";
       minimize = "<super> KEY_DOWN";
     };
     vswitch = {
@@ -68,9 +72,9 @@ in
       lib.mapAttrs' (n: v: lib.nameValuePair "binding_${n}" (builtins.elemAt v 0)) commands
       // lib.mapAttrs' (n: v: lib.nameValuePair "command_${n}" (builtins.elemAt v 1)) commands;
     autostart = {
-      env = "dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE";
+      session = "dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE; systemctl --user reset-failed; systemctl --user start wayfire-session.target";
+      autostart_wf_shell = false;
       scale = "~/.local/bin/wlr-autoscale";
-      target = "systemctl --user reset-failed; systemctl --user start wayfire-session.target";
       theme = "theme apply >/dev/null 2>&1";
     };
   };
