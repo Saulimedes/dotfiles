@@ -145,6 +145,26 @@
         "type": "github"
       }
     },
+    "pila": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796706929,
+        "narHash": "sha256-frB64cQANHxPtYC42VQ9tfvix1DHza9Z3j0vpcVpXyg=",
+        "owner": "igalmarino",
+        "repo": "pila",
+        "rev": "8e20dcce701bb41df77c7f839240f6f89868d0e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "igalmarino",
+        "repo": "pila",
+        "type": "github"
+      }
+    },
     "psysonic": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
@@ -173,6 +193,7 @@
         "luciole": "luciole",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "pila": "pila",
         "psysonic": "psysonic",
         "scan-mode": "scan-mode"
       }

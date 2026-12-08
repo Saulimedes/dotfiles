@@ -7,6 +7,7 @@
   ...
 }:
 let
+  pila = inputs.pila.packages.${pkgs.stdenv.hostPlatform.system}.pila;
   greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
   greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
@@ -25,6 +26,8 @@ in
   ];
 
   programs.niri.enable = true;
+  services.displayManager.sessionPackages = [ pila ];
+  systemd.packages = [ pila ];
   programs.labwc.enable = true;
   programs.wayfire.enable = true;
   programs.umbriel = {
@@ -71,7 +74,7 @@ in
   };
   services.blueman.enable = true;
 
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk pila ];
   services.flatpak.enable = true;
   programs.dconf.enable = true; # theme switching writes GTK/portal settings here
 

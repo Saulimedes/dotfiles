@@ -23,6 +23,10 @@
     };
 
     psysonic.url = "github:Psysonic/psysonic?ref=release";
+    pila = {
+      url = "github:igalmarino/pila";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     ewm = {
       url = "git+https://codeberg.org/ezemtsov/ewm";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
