@@ -5,7 +5,7 @@
   users.users.becker = {
     isNormalUser = true;
     description = "becker";
-    shell = pkgs.fish;
+    shell = pkgs.zsh;
     extraGroups = [
       "wheel"
       "networkmanager"
