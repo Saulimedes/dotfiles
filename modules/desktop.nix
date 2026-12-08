@@ -14,6 +14,7 @@
 
   programs.niri.enable = true;
   programs.labwc.enable = true;
+  programs.wayfire.enable = true;
   services.desktopManager.cosmic.enable = true;
   programs.umbriel = {
     enable = true;

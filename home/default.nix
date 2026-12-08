@@ -11,6 +11,7 @@ in
     ./shells.nix
     ./desktop.nix
     ./noctalia.nix
+    ./wayfire.nix
     ./emacs.nix
     ./projects.nix
   ];
