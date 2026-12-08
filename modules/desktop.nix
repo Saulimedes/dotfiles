@@ -146,6 +146,7 @@ in
     inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     kitty
+    ghostty
     brave-origin
     telegram-desktop
     session-desktop

@@ -12,8 +12,6 @@ let
     dired = [ "<super> <shift> KEY_E" (cmd "~/.local/bin/emacs-popup dired") ];
     browser = [ "<super> KEY_B" "brave-origin" ];
     music = [ "<super> KEY_N" "psysonic" ];
-    switch = [ "<alt> KEY_TAB" "noctalia msg window-switcher hold all" ];
-    switchback = [ "<alt> <shift> KEY_TAB" "noctalia msg window-switcher hold all reverse" ];
     app = [ "<alt> KEY_GRAVE" "noctalia msg window-switcher hold current" ];
     appback = [ "<alt> <shift> KEY_GRAVE" "noctalia msg window-switcher hold current reverse" ];
     lock = [ "<super> KEY_ESC" "loginctl lock-session" ];
@@ -50,8 +48,8 @@ in
     };
     place.mode = "cascade";
     switcher = {
-      next_view = "<super> KEY_TAB";
-      prev_view = "<super> <shift> KEY_TAB";
+      next_view = "<alt> KEY_TAB";
+      prev_view = "<alt> <shift> KEY_TAB";
     };
     grid = {
       slot_l = "<super> <shift> KEY_H";
