@@ -59,7 +59,8 @@ in
       slot_c = "<super> KEY_M";
     };
     wm-actions = {
-      toggle_fullscreen = "<super> <shift> KEY_K";
+      toggle_fullscreen = "<super> KEY_F";
+      toggle_maximize = "<super> <shift> KEY_K";
       minimize = "<super> KEY_DOWN";
     };
     vswitch = {
