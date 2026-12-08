@@ -111,7 +111,6 @@ in
     };
     noctalia = graphicalUnit "Noctalia shell" "${noctalia}" {
       Unit.X-SwitchMethod = "keep-old";
-      Service.ExecCondition = "/bin/sh -c '[ \"$XDG_CURRENT_DESKTOP\" != COSMIC ]'";
       Service.Environment = [ "PATH=${pkgs.python3.withPackages (p: [ p.pillow ])}/bin:${path}" ];
       Service.Restart = "always";
     };

@@ -6,6 +6,18 @@
   pkgs-unstable,
   ...
 }:
+let
+  greeter = pkgs-unstable.noctalia-greeter;
+  cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
+  greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
+    keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
+    cursor = {
+      theme = "TheDot-Light";
+      size = 24;
+      path = "${cursor}/share/icons";
+    };
+  };
+in
 {
   imports = [
     "${inputs.nixpkgs-unstable}/nixos/modules/programs/wayland/umbriel.nix"
@@ -15,7 +27,6 @@
   programs.niri.enable = true;
   programs.labwc.enable = true;
   programs.wayfire.enable = true;
-  services.desktopManager.cosmic.enable = true;
   programs.umbriel = {
     enable = true;
     package = pkgs-unstable.umbriel;
@@ -27,7 +38,22 @@
     emacsPackage = import ../home/emacs-package.nix { inherit lib pkgs-unstable inputs; } [ config.programs.ewm.ewmPackage ];
   };
 
-  services.displayManager.cosmic-greeter.enable = true;
+  services.greetd = {
+    enable = true;
+    settings.default_session.command = lib.concatStringsSep " " [
+      "${pkgs.coreutils}/bin/env"
+      "XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share"
+      "${greeter}/bin/noctalia-greeter-session"
+    ];
+  };
+  systemd.tmpfiles.settings."10-noctalia-greeter" = {
+    "/var/lib/noctalia-greeter".d = {
+      user = "greeter";
+      group = "greeter";
+      mode = "0750";
+    };
+    "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
+  };
   services.accounts-daemon.enable = true;
   security.polkit.enable = true;
 
@@ -72,7 +98,6 @@
     enable = true;
     indicator = true;
   };
-  systemd.user.services.nm-applet.serviceConfig.ExecCondition = "/bin/sh -c '[ \"$XDG_CURRENT_DESKTOP\" != COSMIC ]'";
 
   fonts = {
     enableDefaultPackages = true;
@@ -99,6 +124,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    greeter
     hyprlock
     xwayland-satellite # niri starts it on demand for X11 apps
     mako
