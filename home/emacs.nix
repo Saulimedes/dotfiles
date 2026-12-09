@@ -45,7 +45,6 @@ in
     };
     Service = {
       Type = "notify";
-      ExecCondition = "/bin/sh -c '! systemctl --user -q is-active ewm.service'";
       NotifyAccess = "all";
       ExecStart = "${emacsPackage}/bin/emacs --fg-daemon";
       ExecStop = "${emacsPackage}/bin/emacsclient --eval '(kill-emacs)'";

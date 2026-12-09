@@ -36,26 +36,6 @@
         "type": "github"
       }
     },
-    "ewm": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795990480,
-        "narHash": "sha256-/6RwquuI3T0mp/D2tC775MT84SxJqV0zUXkmJoOdRN8=",
-        "ref": "refs/heads/master",
-        "rev": "3e836e81c12a313d4deab5f9dfb5622242b02b4f",
-        "revCount": 1272,
-        "type": "git",
-        "url": "https://codeberg.org/ezemtsov/ewm"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://codeberg.org/ezemtsov/ewm"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -145,26 +125,6 @@
         "type": "github"
       }
     },
-    "pila": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796706929,
-        "narHash": "sha256-frB64cQANHxPtYC42VQ9tfvix1DHza9Z3j0vpcVpXyg=",
-        "owner": "igalmarino",
-        "repo": "pila",
-        "rev": "8e20dcce701bb41df77c7f839240f6f89868d0e7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "igalmarino",
-        "repo": "pila",
-        "type": "github"
-      }
-    },
     "psysonic": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
@@ -188,12 +148,10 @@
       "inputs": {
         "claude-code-ide-el": "claude-code-ide-el",
         "disko": "disko",
-        "ewm": "ewm",
         "home-manager": "home-manager",
         "luciole": "luciole",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "pila": "pila",
         "psysonic": "psysonic",
         "scan-mode": "scan-mode"
       }

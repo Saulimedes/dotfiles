@@ -5,7 +5,7 @@ plugin_api = 43
 author = "local"
 license = "MIT"
 icon = "apps"
-description = "Windows grouped per app, for niri, labwc and Umbriel."
+description = "Windows grouped per app, for niri."
 dependencies = []
 
 [[widget]]
@@ -19,26 +19,6 @@ hover_highlight = false
 [[widget]]
 id = "layout"
 entry = "layout.luau"
-
-[[widget]]
-id = "labwc"
-entry = "labwc.luau"
-hover_highlight = false
-
-  [widget.actions]
-  middle = "none"
-
-[[widget]]
-id = "umbriel-layout"
-entry = "umbriel-layout.luau"
-
-  [widget.actions]
-  right = "none"
-
-[[widget]]
-id = "umbriel-workspaces"
-entry = "umbriel-workspaces.luau"
-hover_highlight = false
 
 [[panel]]
 id = "windows"

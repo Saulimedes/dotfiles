@@ -1,7 +1,0 @@
-#!/bin/sh
-id=$(umbriel windows --json | jq -r --argjson step "${1:-1}" '
-  (map(select(.active))[0]) as $cur
-  | map(select(.app_id == $cur.app_id).id) | sort
-  | select(length > 1)
-  | .[(index($cur.id) + $step + length) % length]')
-[ -n "$id" ] && exec umbriel msg window-focus "$id"

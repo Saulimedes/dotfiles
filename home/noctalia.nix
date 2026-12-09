@@ -281,72 +281,14 @@ let
     };
   };
 
-  # labwc variant: without the niri-only ribbon and window list
-  labwcSettings = lib.recursiveUpdate (settings // {
-    widget = removeAttrs settings.widget [ "tasks" "layout" "ribbon" ] // {
-      tasks.type = "local/taskbar:labwc";
-      show_desktop = {
-        type = "custom_button";
-        glyph = "device-desktop";
-        tooltip = "Show desktop";
-        actions.left = "exec ~/.local/bin/labwc-show-desktop";
-      };
-    };
-  }) {
-    bar.default = {
-      capsule_group = map (g: g // { members = map (m: if m == "layout" then "show_desktop" else m) g.members; }) (
-        lib.filter (g: g.id != "ribbon") settings.bar.default.capsule_group
-      );
-      start = [ "workspaces" "tasks" ];
-      end = lib.remove "group:ribbon" settings.bar.default.end;
-    };
-    plugins.enabled = lib.remove "luochen1990/niri-ribbon" settings.plugins.enabled;
-  };
-  umbrielSettings = lib.recursiveUpdate (labwcSettings // {
-    widget = labwcSettings.widget // { workspaces.type = "local/taskbar:umbriel-workspaces"; };
-  }) {
-    widget.layout.type = "local/taskbar:umbriel-layout";
-    shell.corner_radius_scale = 0.35;
-    shell.panel = {
-      shadow = false;
-      borders = true;
-      border_width = 2;
-      border_color = "on_surface_variant";
-    };
-    bar.default.capsule_group = map (
-      g: g // { members = map (m: if m == "show_desktop" then "layout" else m) g.members; }
-    ) labwcSettings.bar.default.capsule_group;
-  };
-
-  ewmSettings = lib.recursiveUpdate (labwcSettings // {
-    widget = removeAttrs labwcSettings.widget [ "show_desktop" ];
-  }) {
-    bar.default = {
-      capsule_group = map (g: g // { members = lib.remove "show_desktop" g.members; }) labwcSettings.bar.default.capsule_group;
-      start = [ "tasks" ];
-    };
-  };
-
   toml = name: value: (pkgs.formats.toml { }).generate name value;
 in
 {
   xdg.configFile = {
     "noctalia/config.toml".source = toml "noctalia.toml" settings;
-    "noctalia-labwc/noctalia/config.toml".source = toml "noctalia-labwc.toml" labwcSettings;
-    "noctalia-umbriel/noctalia/config.toml".source = toml "noctalia-umbriel.toml" umbrielSettings;
-    "noctalia-ewm/noctalia/config.toml".source = toml "noctalia-ewm.toml" ewmSettings;
   }
   // lib.mapAttrs' (
     name: dir: lib.nameValuePair "noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
-  ) theme.built
-  // lib.mapAttrs' (
-    name: dir: lib.nameValuePair "noctalia-labwc/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
-  ) theme.built
-  // lib.mapAttrs' (
-    name: dir: lib.nameValuePair "noctalia-umbriel/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
-  ) theme.built
-  // lib.mapAttrs' (
-    name: dir: lib.nameValuePair "noctalia-ewm/noctalia/palettes/${name}.json" { source = "${dir}/palette.json"; }
   ) theme.built;
 
   home.file = {

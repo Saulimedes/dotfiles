@@ -7,7 +7,6 @@
   ...
 }:
 let
-  pila = inputs.pila.packages.${pkgs.stdenv.hostPlatform.system}.pila;
   greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
   greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
@@ -20,26 +19,7 @@ let
   };
 in
 {
-  imports = [
-    "${inputs.nixpkgs-unstable}/nixos/modules/programs/wayland/umbriel.nix"
-    inputs.ewm.nixosModules.default
-  ];
-
   programs.niri.enable = true;
-  services.displayManager.sessionPackages = [ pila ];
-  systemd.packages = [ pila ];
-  programs.labwc.enable = true;
-  programs.wayfire.enable = true;
-  programs.umbriel = {
-    enable = true;
-    package = pkgs-unstable.umbriel;
-    portalPackage = pkgs-unstable.xdg-desktop-portal-umbriel;
-  };
-  programs.ewm = {
-    enable = true;
-    ewmPackage = pkgs-unstable.callPackage "${inputs.ewm}/nix/default.nix" { emacsPackage = pkgs-unstable.emacs-pgtk; };
-    emacsPackage = import ../home/emacs-package.nix { inherit lib pkgs-unstable inputs; } [ config.programs.ewm.ewmPackage ];
-  };
 
   services.greetd = {
     enable = true;
@@ -74,7 +54,7 @@ in
   };
   services.blueman.enable = true;
 
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk pila ];
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   services.flatpak.enable = true;
   programs.dconf.enable = true; # theme switching writes GTK/portal settings here
 

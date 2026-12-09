@@ -36,14 +36,7 @@ let
 
   niriOnly = [ "WAYLAND_DISPLAY" "NIRI_SOCKET" ];
 
-  noctalia = pkgs.writeShellScript "noctalia-session" ''
-    case ''${XDG_CURRENT_DESKTOP:-} in
-      labwc*|[Ww]ayfire*|[Pp]ila*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-labwc" ;;
-      [Uu]mbriel*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-umbriel" ;;
-      ewm*) export NOCTALIA_CONFIG_HOME="$HOME/.config/noctalia-ewm" ;;
-    esac
-    exec ${pkgs-unstable.noctalia}/bin/noctalia
-  '';
+  noctalia = "${pkgs-unstable.noctalia}/bin/noctalia";
 
   graphicalUnit =
     description: exec: extra:
@@ -66,12 +59,6 @@ in
 {
   xdg.configFile = {
     "niri/config.kdl".source = ./config/niri/config.kdl;
-    "labwc/rc.xml".source = ./config/labwc/rc.xml;
-    "labwc/menu.xml".source = ./config/labwc/menu.xml;
-    "labwc/environment".source = ./config/labwc/environment;
-    "labwc/autostart".source = ./config/labwc/autostart;
-    "labwc/shutdown".source = ./config/labwc/shutdown;
-    "umbriel/config.toml".source = ./config/umbriel/config.toml;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
       border-size=2
@@ -83,13 +70,6 @@ in
       anchor=top-right
       include=${config.xdg.configHome}/theme/current/mako.conf
     '';
-  };
-
-  systemd.user.targets.labwc-session.Unit = {
-    Description = "labwc session";
-    BindsTo = [ "graphical-session.target" ];
-    Wants = [ "graphical-session-pre.target" ];
-    After = [ "graphical-session-pre.target" ];
   };
 
   systemd.user.services = {
