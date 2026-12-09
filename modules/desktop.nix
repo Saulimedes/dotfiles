@@ -20,6 +20,7 @@ let
 in
 {
   programs.niri.enable = true;
+  programs.mangowc.enable = true;
 
   services.greetd = {
     enable = true;
