@@ -59,6 +59,7 @@ in
 {
   xdg.configFile = {
     "mango/config.conf".source = ./config/mango/config.conf;
+    "quickshell/winlist/shell.qml".source = ./config/quickshell/winlist/shell.qml;
     "niri/config.kdl".source = ./config/niri/config.kdl;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
@@ -97,7 +98,7 @@ in
     hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
   };
 
-  home.packages = [ pkgs-unstable.nirius pkgs.ycwd ];
+  home.packages = [ pkgs-unstable.nirius pkgs.ycwd pkgs.quickshell ];
 
   programs.brave = {
     enable = true;
