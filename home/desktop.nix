@@ -6,6 +6,40 @@ let
   };
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
 
+  waitalt = pkgs.writeCBin "waitalt" ''
+    #include <fcntl.h>
+    #include <glob.h>
+    #include <linux/input.h>
+    #include <string.h>
+    #include <sys/ioctl.h>
+    #include <unistd.h>
+
+    static int down(int fd, int code) {
+      unsigned char k[KEY_MAX / 8 + 1];
+      memset(k, 0, sizeof k);
+      if (ioctl(fd, EVIOCGKEY(sizeof k), k) < 0) return 0;
+      return (k[code / 8] >> (code % 8)) & 1;
+    }
+
+    int main(void) {
+      int fds[64], n = 0;
+      glob_t g;
+      if (glob("/dev/input/event*", 0, 0, &g)) return 2;
+      for (size_t i = 0; i < g.gl_pathc && n < 64; i++) {
+        int fd = open(g.gl_pathv[i], O_RDONLY | O_NONBLOCK);
+        if (fd >= 0) fds[n++] = fd;
+      }
+      if (!n) return 2;
+      for (;;) {
+        int held = 0;
+        for (int i = 0; i < n; i++)
+          held |= down(fds[i], KEY_LEFTALT) | down(fds[i], KEY_RIGHTALT);
+        if (!held) return 0;
+        usleep(15000);
+      }
+    }
+  '';
+
   autofloat = pkgs.writeShellApplication {
     name = "niri-autofloat";
     runtimeInputs = [ pkgs.niri pkgs.jq ];
@@ -98,7 +132,7 @@ in
     hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
   };
 
-  home.packages = [ pkgs-unstable.nirius pkgs.ycwd pkgs.quickshell ];
+  home.packages = [ pkgs-unstable.nirius pkgs.ycwd pkgs.quickshell pkgs.wlrctl waitalt ];
 
   programs.brave = {
     enable = true;

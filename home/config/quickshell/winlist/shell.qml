@@ -25,6 +25,7 @@ ShellRoot {
             items = build();
             if (items.length === 0) return;
             sel = items.length > 1 ? (d > 0 ? 1 : items.length - 1) : 0;
+            waitAlt.running = true;
             shown = true;
             return;
         }
@@ -33,20 +34,36 @@ ShellRoot {
 
     function commit() {
         if (!shown) return;
+        waitAlt.running = false;
         const t = items[sel];
         shown = false;
         if (t) activateTimer.target = t, activateTimer.start();
     }
 
     function cancel() {
+        waitAlt.running = false;
         shown = false;
     }
 
     Timer {
         id: activateTimer
         property var target
-        interval: 40
-        onTriggered: if (target) target.activate()
+        interval: 200
+        onTriggered: {
+            if (!target) return;
+            focusProc.command = ["wlrctl", "toplevel", "focus", "app_id:" + target.appId, "title:" + target.title];
+            focusProc.running = true;
+        }
+    }
+
+    Process {
+        id: waitAlt
+        command: ["waitalt"]
+        onExited: code => { if (code === 0) root.commit(); }
+    }
+
+    Process {
+        id: focusProc
     }
 
     Connections {
@@ -71,15 +88,21 @@ ShellRoot {
         visible: root.shown
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        implicitWidth: 560
-        implicitHeight: Math.min(root.items.length, 12) * 48 + 24
+        anchors { top: true; bottom: true; left: true; right: true }
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         WlrLayershell.namespace: "winlist"
 
 
-        Rectangle {
+        MouseArea {
             anchors.fill: parent
+            onClicked: root.cancel()
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 560
+            height: Math.min(root.items.length, 12) * 48 + 24
             radius: 14
             color: "#d916161e"
             border.color: "#33ffffff"
