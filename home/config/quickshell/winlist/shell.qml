@@ -88,10 +88,6 @@ ShellRoot {
             FocusScope {
                 anchors.fill: parent
                 focus: true
-                onActiveFocusChanged: {
-                    if (activeFocus && root.shown && !(Qt.application.keyboardModifiers & Qt.AltModifier))
-                        root.commit();
-                }
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down)
