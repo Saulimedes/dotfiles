@@ -58,6 +58,7 @@ let
 in
 {
   xdg.configFile = {
+    "mango/config.conf".source = ./config/mango/config.conf;
     "niri/config.kdl".source = ./config/niri/config.kdl;
     "mako/config".text = ''
       font=JetBrainsMono Nerd Font 10
