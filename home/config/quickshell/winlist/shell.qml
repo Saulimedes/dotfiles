@@ -26,15 +26,18 @@ ShellRoot {
             if (items.length === 0) return;
             sel = items.length > 1 ? (d > 0 ? 1 : items.length - 1) : 0;
             waitAlt.running = true;
+            previewTimer.restart();
             shown = true;
             return;
         }
         sel = (sel + d + items.length) % items.length;
+        previewTimer.restart();
     }
 
     function commit() {
         if (!shown) return;
         waitAlt.running = false;
+        previewTimer.stop();
         const t = items[sel];
         shown = false;
         if (t) activateTimer.target = t, activateTimer.start();
@@ -42,18 +45,30 @@ ShellRoot {
 
     function cancel() {
         waitAlt.running = false;
+        previewTimer.stop();
+        const t = items[0];
         shown = false;
+        if (t) activateTimer.target = t, activateTimer.start();
+    }
+
+    function focusWindow(t) {
+        if (!t) return;
+        focusProc.running = false;
+        focusProc.command = ["wlrctl", "toplevel", "focus", "app_id:" + t.appId, "title:" + t.title];
+        focusProc.running = true;
     }
 
     Timer {
         id: activateTimer
         property var target
         interval: 200
-        onTriggered: {
-            if (!target) return;
-            focusProc.command = ["wlrctl", "toplevel", "focus", "app_id:" + target.appId, "title:" + target.title];
-            focusProc.running = true;
-        }
+        onTriggered: root.focusWindow(target)
+    }
+
+    Timer {
+        id: previewTimer
+        interval: 80
+        onTriggered: root.focusWindow(root.items[root.sel])
     }
 
     Process {
