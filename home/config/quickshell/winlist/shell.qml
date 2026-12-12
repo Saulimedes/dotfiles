@@ -14,6 +14,8 @@ ShellRoot {
     property bool shown: false
     property int queued: 0
     property var pending: null
+    property var order: []
+    property bool settling: false
 
     function build() {
         const cur = ToplevelManager.toplevels.values;
@@ -52,12 +54,17 @@ ShellRoot {
         if (!shown) return;
         waitAlt.running = false;
         shown = false;
-        focusWindow(items[sel]);
+        const t = items[sel];
+        if (t && t.id !== undefined)
+            order = [t.id].concat(items.map(i => i.id).filter(id => id !== t.id));
+        settle.restart();
+        focusWindow(t);
     }
 
     function cancel() {
         waitAlt.running = false;
         shown = false;
+        settle.restart();
         focusWindow(items[0]);
     }
 
@@ -75,12 +82,37 @@ ShellRoot {
         return t ? t.secs * 1e9 + t.nanos : 0;
     }
 
+    Timer {
+        id: settle
+        interval: 400
+        onTriggered: root.settling = false
+        onRunningChanged: if (running) root.settling = true
+    }
+
+    Process {
+        id: events
+        running: root.niri
+        command: ["niri", "msg", "--json", "event-stream"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (root.shown || root.settling) return;
+                let e;
+                try { e = JSON.parse(line); } catch (x) { return; }
+                const f = e.WindowFocusChanged;
+                if (!f || f.id === null || f.id === undefined) return;
+                root.order = [f.id].concat(root.order.filter(id => id !== f.id));
+            }
+        }
+    }
+
     Process {
         id: listProc
         command: ["niri", "msg", "--json", "windows"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const all = JSON.parse(text).sort((a, b) => root.ts(b) - root.ts(a));
+                const base = JSON.parse(text).sort((a, b) => root.ts(b) - root.ts(a));
+                const known = root.order.map(id => base.find(w => w.id === id)).filter(w => w);
+                const all = known.concat(base.filter(w => !known.includes(w)));
                 root.open(all.map(w => ({ id: w.id, title: w.title || "", appId: w.app_id || "" })));
             }
         }
