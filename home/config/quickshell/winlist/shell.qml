@@ -7,62 +7,83 @@ import QtQuick.Layouts
 ShellRoot {
     id: root
 
+    readonly property bool niri: !!Quickshell.env("NIRI_SOCKET")
     property var mru: []
     property var items: []
     property int sel: 0
     property bool shown: false
+    property int queued: 0
+    property var pending: null
 
     function build() {
         const cur = ToplevelManager.toplevels.values;
         const out = root.mru.filter(t => cur.includes(t));
         for (const t of cur)
             if (!out.includes(t)) out.push(t);
-        return out;
+        return out.map(t => ({ title: t.title, appId: t.appId }));
+    }
+
+    function open(list) {
+        items = list;
+        const d = queued;
+        queued = 0;
+        if (items.length === 0) return;
+        sel = items.length > 1 ? (d > 0 ? 1 : items.length - 1) : 0;
+        waitAlt.running = true;
+        shown = true;
+        focusWindow(items[sel]);
     }
 
     function step(d) {
-        if (!shown) {
-            items = build();
-            if (items.length === 0) return;
-            sel = items.length > 1 ? (d > 0 ? 1 : items.length - 1) : 0;
-            waitAlt.running = true;
-            root.focusWindow(items[sel]);
-            shown = true;
+        if (shown) {
+            sel = (sel + d + items.length) % items.length;
+            focusWindow(items[sel]);
             return;
         }
-        sel = (sel + d + items.length) % items.length;
-        focusWindow(items[sel]);
+        queued = d;
+        if (niri) {
+            if (!listProc.running) listProc.running = true;
+        } else {
+            open(build());
+        }
     }
 
     function commit() {
         if (!shown) return;
         waitAlt.running = false;
-        const t = items[sel];
         shown = false;
-        if (t) activateTimer.target = t, activateTimer.start();
+        focusWindow(items[sel]);
     }
 
     function cancel() {
         waitAlt.running = false;
-        const t = items[0];
         shown = false;
-        if (t) activateTimer.target = t, activateTimer.start();
+        focusWindow(items[0]);
     }
 
-    property var pending: null
-
-    function focusWindow(t) {
-        if (!t) return;
-        if (focusProc.running) { pending = t; return; }
-        focusProc.command = ["wlrctl", "toplevel", "focus", "app_id:" + t.appId, "title:" + t.title];
+    function focusWindow(it) {
+        if (!it) return;
+        if (focusProc.running) { pending = it; return; }
+        focusProc.command = it.id !== undefined
+            ? ["niri", "msg", "action", "focus-window", "--id", String(it.id)]
+            : ["wlrctl", "toplevel", "focus", "app_id:" + it.appId, "title:" + it.title];
         focusProc.running = true;
     }
 
-    Timer {
-        id: activateTimer
-        property var target
-        interval: 200
-        onTriggered: root.focusWindow(target)
+    function ts(w) {
+        const t = w.focus_timestamp;
+        return t ? t.secs * 1e9 + t.nanos : 0;
+    }
+
+    Process {
+        id: listProc
+        command: ["niri", "msg", "--json", "windows"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const all = JSON.parse(text).sort((a, b) => root.ts(b) - root.ts(a));
+                root.open(all.map(w => ({ id: w.id, title: w.title || "", appId: w.app_id || "" })));
+            }
+        }
     }
 
     Process {
@@ -73,14 +94,18 @@ ShellRoot {
 
     Process {
         id: focusProc
-        onExited: { const t = root.pending; root.pending = null; if (t) root.focusWindow(t); }
+        onExited: {
+            const it = root.pending;
+            root.pending = null;
+            if (it) root.focusWindow(it);
+        }
     }
 
     Connections {
         target: ToplevelManager
         function onActiveToplevelChanged() {
             const a = ToplevelManager.activeToplevel;
-            if (!a || root.shown) return;
+            if (!a || root.shown || root.niri) return;
             root.mru = [a].concat(root.mru.filter(t => t !== a));
         }
     }
@@ -103,7 +128,6 @@ ShellRoot {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         WlrLayershell.namespace: "winlist"
 
-
         MouseArea {
             anchors.fill: parent
             onClicked: root.cancel()
@@ -118,70 +142,48 @@ ShellRoot {
             border.color: "#33ffffff"
             border.width: 1
 
-            FocusScope {
+            ListView {
                 anchors.fill: parent
-                focus: true
+                anchors.margins: 12
+                model: root.items
+                currentIndex: root.sel
+                clip: true
+                interactive: false
+                onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Tab || event.key === Qt.Key_Down)
-                        root.step(1);
-                    else if (event.key === Qt.Key_Backtab || event.key === Qt.Key_Up)
-                        root.step(-1);
-                    else if (event.key === Qt.Key_Escape)
-                        root.cancel();
-                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                        root.commit();
-                    event.accepted = true;
-                }
-                Keys.onReleased: event => {
-                    if (event.key === Qt.Key_Alt || event.key === Qt.Key_Meta)
-                        root.commit();
-                }
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    height: 48
+                    radius: 10
+                    color: index === root.sel ? "#667aa2f7" : "transparent"
 
-                ListView {
-                    id: list
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    model: root.items
-                    currentIndex: root.sel
-                    clip: true
-                    interactive: false
-                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 12
 
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        width: ListView.view.width
-                        height: 48
-                        radius: 10
-                        color: index === root.sel ? "#667aa2f7" : "transparent"
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 12
-
-                            Image {
-                                Layout.preferredWidth: 28
-                                Layout.preferredHeight: 28
-                                source: Quickshell.iconPath(modelData.appId, "application-x-executable")
-                                sourceSize.width: 28
-                                sourceSize.height: 28
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData.title || modelData.appId
-                                elide: Text.ElideRight
-                                color: "#e6e9f5"
-                                font.pixelSize: 15
-                                font.bold: index === root.sel
-                            }
-                            Text {
-                                text: modelData.appId
-                                color: "#8890b0"
-                                font.pixelSize: 12
-                            }
+                        Image {
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 28
+                            source: Quickshell.iconPath(modelData.appId, "application-x-executable")
+                            sourceSize.width: 28
+                            sourceSize.height: 28
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.title || modelData.appId
+                            elide: Text.ElideRight
+                            color: "#e6e9f5"
+                            font.pixelSize: 15
+                            font.bold: index === root.sel
+                        }
+                        Text {
+                            text: modelData.appId
+                            color: "#8890b0"
+                            font.pixelSize: 12
                         }
                     }
                 }
