@@ -85,7 +85,6 @@ animations {
 screenshot-path "~/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png"
 
 spawn-at-startup "theme" "apply"
-spawn-at-startup "qs" "-c" "winlist" "-d"
 
 layer-rule {
     match namespace="^noctalia-backdrop"
@@ -131,8 +130,8 @@ window-rule {
 }
 
 binds {
-    Alt+Tab { spawn "qs" "-c" "winlist" "ipc" "call" "switcher" "next"; }
-    Alt+Shift+Tab { spawn "qs" "-c" "winlist" "ipc" "call" "switcher" "prev"; }
+    Alt+Tab { spawn "noctalia" "msg" "window-switcher" "hold" "all"; }
+    Alt+Shift+Tab { spawn "noctalia" "msg" "window-switcher" "hold" "all" "reverse"; }
     Super+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Super+Alt+Space { spawn-sh "$HOME/.local/bin/emacs-popup launcher"; }
     Super+S { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
