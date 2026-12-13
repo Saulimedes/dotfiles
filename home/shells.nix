@@ -15,6 +15,7 @@ let
     getip6 = "curl -s -6 ifconfig.me";
     docker = "podman";
     ff = "fastfetch";
+    ngc = "sudo nix-collect-garbage --delete-older-than 14d; nix-collect-garbage --delete-older-than 14d";
   };
 
   abbrs = {
