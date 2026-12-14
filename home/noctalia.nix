@@ -10,7 +10,6 @@ let
   plugins = pkgs.runCommand "noctalia-community-plugins" { } ''
     cp -r --no-preserve=mode ${communityPlugins} $out
     substituteInPlace $out/niri-ribbon/ribbon.luau --replace-fail "local width = 80" "local width = 36"
-    substituteInPlace $out/daily-wallpaper/daily_wallpaper.luau --replace-fail 'return os.date("%Y-%m-%d")' 'return os.date("!%Y-%m-%d", os.time() - 8 * 3600)'
     # a restart mid-index left a .tmp behind that blocked indexing forever
     substituteInPlace $out/nix-search/service.luau \
       --replace-fail 'if noctalia.fileExists(keysPath .. ".tmp") then' 'if false then' \
@@ -181,7 +180,6 @@ let
         "adam-gassem/pomodoro-heatmap"
         "notfinaldev/web-search"
         "3dprogramin/mullvad"
-        "nzlov/daily-wallpaper"
         "dunarand/tmux-provider"
         "nightwatch75/file-search"
         "noctalia/bitwarden"
