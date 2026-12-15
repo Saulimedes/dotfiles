@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   aliases = {
     cp = "cp -airv";
@@ -57,18 +62,8 @@ let
     FZF_DEFAULT_OPTS = "--height 40% --layout=reverse --color=fg:7,bg:-1,hl:4,fg+:7,bg+:-1,hl+:4";
   };
 
-  q = s: "'" + lib.replaceStrings [ "'" ] [ "''" ] s + "'";
-
-  elvInit = pkgs.runCommand "elvish-init" { } ''
-    mkdir $out
-    ${pkgs.starship}/bin/starship init elvish > $out/starship.elv
-    ${pkgs.zoxide}/bin/zoxide init --cmd cd elvish > $out/zoxide.elv
-    ${pkgs.direnv}/bin/direnv hook elvish > $out/direnv.elv
-    ${pkgs.carapace}/bin/carapace _carapace elvish | grep -v homeless-shelter > $out/carapace.elv
-  '';
 in
 {
-  home.packages = [ pkgs.carapace pkgs.elvish ];
 
   programs.zsh = {
     enable = true;
@@ -102,16 +97,4 @@ in
     '';
   };
 
-  xdg.configFile."elvish/rc.elv".text = lib.concatLines (
-    lib.mapAttrsToList (k: v: "set-env ${k} ${q v}") (removeAttrs env [ "RIPGREP_CONFIG_PATH" ])
-    ++ [
-      "set-env RIPGREP_CONFIG_PATH $E:HOME/.config/ripgrep/ripgreprc"
-      "set-env SSH_AUTH_SOCK $E:XDG_RUNTIME_DIR/gnupg/S.gpg-agent.ssh"
-      "set paths = [~/.local/bin ~/.krew/bin ~/.cargo/bin $@paths]"
-    ]
-    ++ lib.mapAttrsToList (k: v: "fn ${k} {|@a| e:${v} $@a }") aliases
-    ++ lib.mapAttrsToList (k: v: "set edit:command-abbr[${k}] = ${q v}") abbrs
-    ++ map (f: "eval (slurp < ${elvInit}/${f}.elv)") [ "starship" "zoxide" "direnv" "carapace" ]
-    ++ [ "fn mcd {|d| e:mkdir -p $d; cd $d }" ]
-  );
 }

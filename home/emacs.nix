@@ -52,7 +52,7 @@ in
       RestartSec = 3;
       Environment = [
         "PATH=/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin"
-        "SHELL=/run/current-system/sw/bin/fish"
+        "SHELL=/run/current-system/sw/bin/zsh"
         "COLORTERM=truecolor"
       ];
     };

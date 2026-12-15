@@ -8,7 +8,7 @@ flake.nix            hosts, templates, lib.mkProjectShell, apps
 hosts/<name>/        machine specifics (hardware, disko, which modules)
 modules/*.nix        NixOS modules: base, desktop (niri), laptop, podman, vpn, ...
 home/                Home Manager: shell, desktop (systemd user units), emacs, projects
-home/config/         plain config files, linked into ~/.config (fish, kitty, niri, noctalia plugins, nvim ...)
+home/config/         plain config files, linked into ~/.config (kitty, niri, noctalia plugins, nvim ...)
 home/emacs/          Emacs Lisp config, symlinked in place so edits need no rebuild
 home/bin/            scripts linked to ~/.local/bin
 theme/               theme definitions + the `theme` switcher

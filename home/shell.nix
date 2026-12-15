@@ -1,4 +1,10 @@
-{ config, lib, pkgs, dotfilesDir, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  dotfilesDir,
+  ...
+}:
 let
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
   rec' = source: {
@@ -33,7 +39,6 @@ let
 in
 {
   home.packages = [
-    pkgs.grc
     identityScript
   ];
 
@@ -61,28 +66,14 @@ in
 
     "nvim".source = link "home/config/nvim";
 
-    "fish/conf.d" = rec' ./config/fish/conf.d;
-    "fish/functions" = rec' ./config/fish/functions;
-    "fish/completions" = rec' ./config/fish/completions;
-
     "tmux/tmux.conf".text =
-      builtins.readFile ./config/tmux.conf
-      + lib.concatMapStrings (p: "run-shell ${p.rtp}\n") tmuxPlugins;
+      builtins.readFile ./config/tmux.conf + lib.concatMapStrings (p: "run-shell ${p.rtp}\n") tmuxPlugins;
   };
 
   home.file = {
     ".XCompose".source = ./config/XCompose;
     ".ssh/config".source = ./config/ssh-config;
     ".local/bin" = rec' ./bin;
-  };
-
-  programs.fish = {
-    enable = true;
-    shellInit = builtins.readFile ./config/fish/config.fish;
-    plugins = [
-      { name = "autopair"; src = pkgs.fishPlugins.autopair.src; }
-      { name = "forgit"; src = pkgs.fishPlugins.forgit.src; }
-    ];
   };
 
   home.activation.identity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
