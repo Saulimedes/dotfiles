@@ -39,8 +39,6 @@ in
     "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
   };
   services.accounts-daemon.enable = true;
-  security.polkit.enable = true;
-
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -111,7 +109,6 @@ in
     xwayland-satellite # niri starts it on demand for X11 apps
     mako
     wl-clipboard
-    wlrctl
     wlr-randr
     grim
     slurp
@@ -122,8 +119,6 @@ in
     libnotify
     pavucontrol
     wiremix
-    networkmanagerapplet
-    pa_applet
 
     inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
 

@@ -115,7 +115,7 @@
             set -e
             host=$(hostname)
             sudo nixos-rebuild switch --flake ".#$host"
-            sudo nix-collect-garbage --delete-older-than 21d
+            sudo nix-collect-garbage --delete-older-than 14d
             echo "[*] $host rebuilt and garbage collected."
           ''}";
         };

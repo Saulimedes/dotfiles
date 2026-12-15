@@ -60,9 +60,6 @@ in
     "dotfiles"
   ];
 
-  home.activation.legacyCleanup = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-    rm -f "$HOME/.local/bin/hypr-theme" "$HOME/.cache/hypr-theme-current" "$HOME/.config/gtk-3.0/gtk.css"
-  '';
 
   home.activation.niriIncludes = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     mkdir -p "$HOME/.config/niri"

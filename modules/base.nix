@@ -16,7 +16,6 @@
         "nix-command"
         "flakes"
       ];
-      auto-optimise-store = true;
       trusted-users = [
         "root"
         "@wheel"
@@ -25,10 +24,11 @@
       substituters = [ "https://psysonic.cachix.org" ];
       trusted-public-keys = [ "psysonic.cachix.org-1:M9cQyQ7tgvUWOQ5Pyt8ozlMoPLtOZir6MfRuTH9/VYA=" ];
     };
+    optimise.automatic = true;
     gc = {
       automatic = true;
       dates = "weekly";
-      options = "--delete-older-than 21d";
+      options = "--delete-older-than 14d";
     };
     registry.nixpkgs.flake = inputs.nixpkgs;
     registry.dotfiles.to = {

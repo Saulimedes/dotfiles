@@ -1,7 +1,14 @@
 { lib, ... }:
 {
   # enables SSH for remote rebuilds and admin from another machine on the LAN
-  services.openssh.enable = true;
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
 
   imports = [
     ./hardware-configuration.nix
@@ -13,5 +20,6 @@
     ../../modules/vpn.nix
     ../../modules/syncthing.nix
     # ../../modules/pentest.nix
-  ] ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
+  ]
+  ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
 }
