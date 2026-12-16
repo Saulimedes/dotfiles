@@ -81,7 +81,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    ```sh
    ./install.sh notipa1 /dev/nvme0n1
    ```
-5. Reboot and log in through SDDM; labwc is the default session.
+5. Reboot and log in through noctalia-greeter; pick the labwc session.
 6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
    ```sh
    cd ~/dotfiles && git add hosts && git commit -m "hardware config for <host>"
@@ -127,7 +127,7 @@ Not managed by Nix, set up by hand: Bitwarden/Brave sign-in, VPN credentials, GP
 ### Desktop: labwc
 
 [labwc](https://labwc.github.io) with sfwbar (panel), fuzzel (launcher), mako (notifications), swaylock and
-thunar. Config: `home/config/labwc/` and `home/config/sfwbar/`; after a rebuild apply it with `pkill -HUP -x labwc`.
+Luciole (files). Config: `home/config/labwc/` and `home/config/sfwbar/`; after a rebuild apply it with `pkill -HUP -x labwc`.
 Displays: `wdisplays`; to remember a layout write `~/.config/kanshi/config`. Keys (Super):
 
 | Keys | Action |

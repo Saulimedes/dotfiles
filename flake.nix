@@ -23,6 +23,10 @@
     };
 
     psysonic.url = "github:Psysonic/psysonic?ref=release";
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =

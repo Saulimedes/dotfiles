@@ -27,7 +27,7 @@
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
     <keybind key="W-S-Return"><action name="Execute" command="ghostty" /></keybind>
     <keybind key="W-e"><action name="Execute" command="emacsclient -c -a emacs" /></keybind>
-    <keybind key="W-S-e"><action name="Execute" command="thunar" /></keybind>
+    <keybind key="W-S-e"><action name="Execute" command="luciole" /></keybind>
     <keybind key="W-v"><action name="Execute" command="sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'" /></keybind>
     <keybind key="W-S-t"><action name="Execute" command="theme next" /></keybind>
     <keybind key="W-A-t"><action name="Execute" command="theme toggle" /></keybind>

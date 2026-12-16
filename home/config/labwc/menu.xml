@@ -6,7 +6,7 @@
     <item label="Terminal"><action name="Execute" command="kitty" /></item>
     <item label="Browser"><action name="Execute" command="brave-origin" /></item>
     <item label="Emacs"><action name="Execute" command="emacsclient -a '' -c -n" /></item>
-    <item label="Files"><action name="Execute" command="thunar" /></item>
+    <item label="Files"><action name="Execute" command="luciole" /></item>
     <item label="Telegram"><action name="Execute" command="Telegram" /></item>
     <item label="Session"><action name="Execute" command="session-desktop" /></item>
     <item label="Music"><action name="Execute" command="psysonic" /></item>

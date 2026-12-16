@@ -1,26 +1,45 @@
 {
+  config,
+  lib,
   pkgs,
+  inputs,
+  pkgs-unstable,
   ...
 }:
 let
+  greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
+  greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
+    keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
+    cursor = {
+      theme = "TheDot-Light";
+      size = 24;
+      path = "${cursor}/share/icons";
+    };
+  };
 in
 {
   imports = [ ./labwc.nix ];
 
-  services.displayManager = {
-    defaultSession = "labwc";
-    sddm = {
-      enable = true;
-      wayland.enable = true;
-      settings.Theme = {
-        CursorTheme = "TheDot-Light";
-        CursorSize = 24;
-      };
-    };
+  services.greetd = {
+    enable = true;
+    settings.default_session.command = lib.concatStringsSep " " [
+      "${pkgs.coreutils}/bin/env"
+      "XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share"
+      "${greeter}/bin/noctalia-greeter-session"
+    ];
   };
+  systemd.tmpfiles.settings."10-noctalia-greeter" = {
+    "/var/lib/noctalia-greeter".d = {
+      user = "greeter";
+      group = "greeter";
+      mode = "0750";
+    };
+    "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
+  };
+  services.accounts-daemon.enable = true;
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.sddm.enableGnomeKeyring = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -47,7 +66,7 @@ in
     "x-scheme-handler/http" = "brave-origin.desktop";
     "x-scheme-handler/https" = "brave-origin.desktop";
     "text/html" = "brave-origin.desktop";
-    "inode/directory" = "thunar.desktop";
+    "inode/directory" = "dev.noctalia.luciole.desktop";
   };
 
   environment.sessionVariables = {
@@ -90,6 +109,8 @@ in
     wl-clipboard
     wlr-randr
     wdisplays
+    greeter
+    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
     cursor
     grim
     slurp
