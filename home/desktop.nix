@@ -38,7 +38,7 @@ in
     "fuzzel/fuzzel.ini".text = ''
       include=${config.xdg.configHome}/theme/current/fuzzel.ini
       [main]
-      font=JetBrainsMono Nerd Font:size=11
+      font=sans-serif:size=11
       anchor=top
       width=100
       lines=10
@@ -51,7 +51,7 @@ in
       width=1
     '';
     "mako/config".text = ''
-      font=JetBrainsMono Nerd Font 10
+      font=sans-serif 11
       border-size=2
       padding=10
       margin=8
