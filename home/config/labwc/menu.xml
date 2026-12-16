@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <openbox_menu>
   <menu id="root-menu" label="">
-    <item label="Applications"><action name="Execute" command="fuzzel" /></item>
+    <item label="Applications"><action name="Execute" command="wofi --show drun -i -I" /></item>
     <separator />
     <item label="Terminal"><action name="Execute" command="kitty" /></item>
     <item label="Browser"><action name="Execute" command="brave-origin" /></item>
