@@ -41,7 +41,7 @@ in
       font=sans-serif:size=11
       dpi-aware=no
       anchor=top
-      width=100
+      width=150
       lines=10
       icons-enabled=no
       prompt="> "

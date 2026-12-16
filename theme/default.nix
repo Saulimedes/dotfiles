@@ -703,6 +703,32 @@ let
         magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
       ''}
 
+      cat > $out/labwc.themerc <<'EOF'
+      border.width: 2
+      window.active.border.color: ${accent}
+      window.inactive.border.color: ${muted}
+      window.active.title.bg.color: ${bg}
+      window.inactive.title.bg.color: ${bg}
+      window.active.label.text.color: ${fg}
+      window.inactive.label.text.color: ${muted}
+      window.active.button.unpressed.image.color: ${fg}
+      window.inactive.button.unpressed.image.color: ${muted}
+      menu.items.bg.color: ${bg}
+      menu.items.text.color: ${fg}
+      menu.items.active.bg.color: ${region}
+      menu.items.active.text.color: ${regionFg}
+      menu.title.bg.color: ${region}
+      menu.title.text.color: ${regionFg}
+      osd.bg.color: ${bg}
+      osd.border.color: ${accent}
+      osd.label.text.color: ${fg}
+      osd.window-switcher.style-classic.item.active.border.color: ${accent}
+      osd.window-switcher.style-classic.item.active.bg.color: ${region}
+      osd.window-switcher.style-thumbnail.item.active.border.color: ${accent}
+      osd.window-switcher.style-thumbnail.item.active.bg.color: ${region}
+      osd.window-switcher.preview.border.color: ${accent}
+      EOF
+
       cat > $out/kitty.conf <<'EOF'
       foreground ${fg}
       background ${bg}
@@ -825,6 +851,9 @@ let
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
+        mkdir -p "$cfg/labwc"
+        cp --no-preserve=mode "$dir/labwc.themerc" "$cfg/labwc/themerc-override"
+        pkill -HUP -x labwc 2>/dev/null || true
         systemctl --user try-restart swaybg sfwbar 2>/dev/null || true
 
 
