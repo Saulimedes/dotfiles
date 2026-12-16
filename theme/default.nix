@@ -723,10 +723,102 @@ let
       osd.border.color: ${accent}
       osd.label.text.color: ${fg}
       osd.window-switcher.style-classic.item.active.border.color: ${accent}
-      osd.window-switcher.style-classic.item.active.bg.color: ${region}
+      osd.window-switcher.style-classic.item.active.bg.color: ${bg}
       osd.window-switcher.style-thumbnail.item.active.border.color: ${accent}
-      osd.window-switcher.style-thumbnail.item.active.bg.color: ${region}
+      osd.window-switcher.style-thumbnail.item.active.bg.color: ${bg}
       osd.window-switcher.preview.border.color: ${accent}
+      osd.window-switcher.style-classic.item.active.border.width: 2
+      osd.window-switcher.style-thumbnail.item.active.border.width: 2
+      EOF
+
+      cat > $out/luciole.toml <<'EOF'
+      [colors]
+      primary = "${accent}"
+      on_primary = "${bg}"
+      primary_container = "${tint accent 30}"
+      on_primary_container = "${fg}"
+      secondary = "${magenta}"
+      on_secondary = "${bg}"
+      secondary_container = "${tint magenta 25}"
+      on_secondary_container = "${fg}"
+      tertiary = "${cyan}"
+      on_tertiary = "${bg}"
+      tertiary_container = "${tint cyan 25}"
+      on_tertiary_container = "${fg}"
+      error = "${red}"
+      on_error = "${bg}"
+      error_container = "${tint red 25}"
+      on_error_container = "${fg}"
+      surface = "${bg}"
+      on_surface = "${fg}"
+      on_surface_variant = "${muted}"
+      surface_container_low = "${tint fg 3}"
+      surface_container = "${tint fg 6}"
+      surface_container_high = "${tint fg 11}"
+      surface_container_highest = "${tint fg 16}"
+      outline_variant = "${sel}"
+      shadow = "#000000"
+      scrim = "#000000"
+      hover = "${sel}"
+      on_hover = "${fg}"
+      [dark]
+      primary = "${accent}"
+      on_primary = "${bg}"
+      primary_container = "${tint accent 30}"
+      on_primary_container = "${fg}"
+      secondary = "${magenta}"
+      on_secondary = "${bg}"
+      secondary_container = "${tint magenta 25}"
+      on_secondary_container = "${fg}"
+      tertiary = "${cyan}"
+      on_tertiary = "${bg}"
+      tertiary_container = "${tint cyan 25}"
+      on_tertiary_container = "${fg}"
+      error = "${red}"
+      on_error = "${bg}"
+      error_container = "${tint red 25}"
+      on_error_container = "${fg}"
+      surface = "${bg}"
+      on_surface = "${fg}"
+      on_surface_variant = "${muted}"
+      surface_container_low = "${tint fg 3}"
+      surface_container = "${tint fg 6}"
+      surface_container_high = "${tint fg 11}"
+      surface_container_highest = "${tint fg 16}"
+      outline_variant = "${sel}"
+      shadow = "#000000"
+      scrim = "#000000"
+      hover = "${sel}"
+      on_hover = "${fg}"
+      [light]
+      primary = "${accent}"
+      on_primary = "${bg}"
+      primary_container = "${tint accent 30}"
+      on_primary_container = "${fg}"
+      secondary = "${magenta}"
+      on_secondary = "${bg}"
+      secondary_container = "${tint magenta 25}"
+      on_secondary_container = "${fg}"
+      tertiary = "${cyan}"
+      on_tertiary = "${bg}"
+      tertiary_container = "${tint cyan 25}"
+      on_tertiary_container = "${fg}"
+      error = "${red}"
+      on_error = "${bg}"
+      error_container = "${tint red 25}"
+      on_error_container = "${fg}"
+      surface = "${bg}"
+      on_surface = "${fg}"
+      on_surface_variant = "${muted}"
+      surface_container_low = "${tint fg 3}"
+      surface_container = "${tint fg 6}"
+      surface_container_high = "${tint fg 11}"
+      surface_container_highest = "${tint fg 16}"
+      outline_variant = "${sel}"
+      shadow = "#000000"
+      scrim = "#000000"
+      hover = "${sel}"
+      on_hover = "${fg}"
       EOF
 
       cat > $out/kitty.conf <<'EOF'
@@ -851,6 +943,8 @@ let
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
         makoctl reload 2>/dev/null || true
+        mkdir -p "$cfg/luciole"
+        cp --no-preserve=mode "$dir/luciole.toml" "$cfg/luciole/colors.toml"
         mkdir -p "$cfg/labwc"
         cp --no-preserve=mode "$dir/labwc.themerc" "$cfg/labwc/themerc-override"
         pkill -HUP -x labwc 2>/dev/null || true

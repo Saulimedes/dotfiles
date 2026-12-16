@@ -40,8 +40,7 @@ in
       [main]
       font=sans-serif:size=11
       dpi-aware=no
-      anchor=top
-      width=150
+      width=45
       lines=10
       icons-enabled=no
       prompt="> "
