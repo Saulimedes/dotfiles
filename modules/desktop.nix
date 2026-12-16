@@ -19,6 +19,8 @@ let
   };
 in
 {
+  imports = [ ./lxqt.nix ];
+
   programs.niri.enable = true;
   programs.mangowc.enable = true;
 

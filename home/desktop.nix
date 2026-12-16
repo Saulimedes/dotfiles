@@ -1,4 +1,11 @@
-{ config, lib, pkgs, dotfilesDir, pkgs-unstable, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  dotfilesDir,
+  pkgs-unstable,
+  ...
+}:
 let
   rec' = source: {
     inherit source;
@@ -8,7 +15,10 @@ let
 
   autofloat = pkgs.writeShellApplication {
     name = "niri-autofloat";
-    runtimeInputs = [ pkgs.niri pkgs.jq ];
+    runtimeInputs = [
+      pkgs.niri
+      pkgs.jq
+    ];
     text = ''
       declare -A seen
       state="''${XDG_RUNTIME_DIR:-/tmp}/layout-mode"
@@ -34,7 +44,10 @@ let
     '';
   };
 
-  niriOnly = [ "WAYLAND_DISPLAY" "NIRI_SOCKET" ];
+  niriOnly = [
+    "WAYLAND_DISPLAY"
+    "NIRI_SOCKET"
+  ];
 
   noctalia = "${pkgs-unstable.noctalia}/bin/noctalia";
 
@@ -58,6 +71,9 @@ let
 in
 {
   xdg.configFile = {
+    "labwc/rc.xml".source = ./config/labwc/rc.xml;
+    "labwc/environment".source = ./config/labwc/environment;
+    "labwc/autostart".source = ./config/labwc/autostart;
     "mango/config.conf".source = ./config/mango/config.conf;
     "niri/config.kdl".source = ./config/niri/config.kdl;
     "mako/config".text = ''
@@ -94,10 +110,22 @@ in
       Service.Environment = [ "PATH=${pkgs.python3.withPackages (p: [ p.pillow ])}/bin:${path}" ];
       Service.Restart = "always";
     };
-    hyprpolkitagent = graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
+    hyprpolkitagent =
+      graphicalUnit "Polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent"
+        { };
   };
 
-  home.packages = [ pkgs-unstable.nirius pkgs.ycwd ];
+  home.activation.lxqtSession = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e "$HOME/.config/lxqt/session.conf" ]; then
+      run mkdir -p "$HOME/.config/lxqt"
+      printf '[General]\ncompositor=labwc\nlock_command_wayland=swaylock -f -c 000000\n' > "$HOME/.config/lxqt/session.conf"
+    fi
+  '';
+
+  home.packages = [
+    pkgs-unstable.nirius
+    pkgs.ycwd
+  ];
 
   programs.brave = {
     enable = true;
