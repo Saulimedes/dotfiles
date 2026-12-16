@@ -19,6 +19,10 @@ let
 in
 {
   programs.labwc.enable = true;
+  qt = {
+    enable = true;
+    platformTheme = "lxqt";
+  };
   services.displayManager.sessionPackages = [ session ];
   environment.systemPackages =
     pkgs.lxqt.preRequisitePackages
