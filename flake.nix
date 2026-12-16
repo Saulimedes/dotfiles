@@ -23,10 +23,6 @@
     };
 
     psysonic.url = "github:Psysonic/psysonic?ref=release";
-    luciole = {
-      url = "github:noctalia-dev/luciole";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
   };
 
   outputs =
@@ -77,7 +73,8 @@
         genmifo1 = mkHost "genmifo1" { };
       };
 
-      lib.mkProjectShell = args: import ./lib/project.nix { pkgs = args.pkgs; } (builtins.removeAttrs args [ "pkgs" ]);
+      lib.mkProjectShell =
+        args: import ./lib/project.nix { pkgs = args.pkgs; } (builtins.removeAttrs args [ "pkgs" ]);
 
       templates = {
         project = {

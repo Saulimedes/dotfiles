@@ -1,16 +1,20 @@
-{ config, lib, pkgs, pkgs-unstable, inputs, dotfilesDir, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  pkgs-unstable,
+  inputs,
+  dotfilesDir,
+  ...
+}:
 let
-  theme = import ../theme {
-    inherit pkgs lib;
-    inherit (pkgs-unstable) noctalia;
-  };
+  theme = import ../theme { inherit pkgs lib; };
 in
 {
   imports = [
     ./shell.nix
     ./shells.nix
     ./desktop.nix
-    ./noctalia.nix
     ./emacs.nix
     ./projects.nix
   ];
@@ -32,7 +36,8 @@ in
     theme.script
     inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic
     (pkgs.callPackage ../theme/extra-cursors.nix { })
-  ] ++ theme.packages;
+  ]
+  ++ theme.packages;
 
   fonts.fontconfig.enable = true;
 
@@ -50,21 +55,17 @@ in
     extraConfig.PROJECTS = "${config.home.homeDirectory}/Projects";
   };
 
-  xdg.configFile."gtk-3.0/bookmarks".text = lib.concatMapStrings (d: "file://${config.home.homeDirectory}/${d}\n") [
-    "Documents"
-    "Downloads"
-    "Music"
-    "Pictures"
-    "Videos"
-    "Projects"
-    "dotfiles"
-  ];
-
-
-  home.activation.niriIncludes = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    mkdir -p "$HOME/.config/niri"
-    [ -e "$HOME/.config/niri/outputs.kdl" ] || echo "// monitor layout, see Super+P" > "$HOME/.config/niri/outputs.kdl"
-  '';
+  xdg.configFile."gtk-3.0/bookmarks".text =
+    lib.concatMapStrings (d: "file://${config.home.homeDirectory}/${d}\n")
+      [
+        "Documents"
+        "Downloads"
+        "Music"
+        "Pictures"
+        "Videos"
+        "Projects"
+        "dotfiles"
+      ];
 
   home.activation.dotfilesIcon = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${pkgs.glib}/bin/gio set "${dotfilesDir}" metadata::custom-icon-name folder-git 2>/dev/null || true

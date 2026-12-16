@@ -486,7 +486,7 @@ in where it has none."
   :if (display-graphic-p))
 
 ;; ============================================================
-;; Bracketed tabs, like the niri bar
+;; Bracketed tabs
 ;; ============================================================
 (defface my/tab-bracket '((t :inherit link :underline nil :weight bold))
   "Brackets of the selected tab.")

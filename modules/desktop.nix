@@ -1,46 +1,26 @@
 {
-  config,
-  lib,
   pkgs,
-  inputs,
-  pkgs-unstable,
   ...
 }:
 let
-  greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
-  greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
-    keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
-    cursor = {
-      theme = "TheDot-Light";
-      size = 24;
-      path = "${cursor}/share/icons";
-    };
-  };
 in
 {
   imports = [ ./lxqt.nix ];
 
-  programs.niri.enable = true;
-  programs.mangowc.enable = true;
-
-  services.greetd = {
-    enable = true;
-    settings.default_session.command = lib.concatStringsSep " " [
-      "${pkgs.coreutils}/bin/env"
-      "XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share"
-      "${greeter}/bin/noctalia-greeter-session"
-    ];
-  };
-  systemd.tmpfiles.settings."10-noctalia-greeter" = {
-    "/var/lib/noctalia-greeter".d = {
-      user = "greeter";
-      group = "greeter";
-      mode = "0750";
+  services.displayManager = {
+    defaultSession = "lxqt-wayland";
+    sddm = {
+      enable = true;
+      wayland.enable = true;
+      settings.Theme = {
+        CursorTheme = "TheDot-Light";
+        CursorSize = 24;
+      };
     };
-    "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
   };
-  services.accounts-daemon.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
 
   security.rtkit.enable = true;
   services.pipewire = {
@@ -67,7 +47,7 @@ in
     "x-scheme-handler/http" = "brave-origin.desktop";
     "x-scheme-handler/https" = "brave-origin.desktop";
     "text/html" = "brave-origin.desktop";
-    "inode/directory" = "dev.noctalia.luciole.desktop";
+    "inode/directory" = "pcmanfm-qt.desktop";
   };
 
   environment.sessionVariables = {
@@ -107,11 +87,10 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    greeter
-    xwayland-satellite # niri starts it on demand for X11 apps
-    mako
     wl-clipboard
     wlr-randr
+    wdisplays
+    cursor
     grim
     slurp
     brightnessctl
@@ -119,10 +98,7 @@ in
     wev
     glib
     libnotify
-    pavucontrol
     wiremix
-
-    inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     kitty
     ghostty

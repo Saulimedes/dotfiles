@@ -26,13 +26,19 @@ in
     ++ pkgs.lib.remove pkgs.xscreensaver pkgs.lxqt.optionalPackages
     ++ [
       pkgs.swaylock
+      pkgs.swayidle
       pkgs.kdePackages.qttools
     ];
   environment.pathsToLink = [ "/share" ];
   security.pam.services.swaylock = { };
   xdg.portal.lxqt.enable = true;
-  xdg.portal.config.lxqt.default = [
-    "lxqt"
-    "gtk"
-  ];
+  xdg.portal.wlr.enable = true;
+  xdg.portal.config.lxqt = {
+    "org.freedesktop.impl.portal.ScreenCast" = "wlr";
+    "org.freedesktop.impl.portal.Screenshot" = "wlr";
+    default = [
+      "lxqt"
+      "gtk"
+    ];
+  };
 }

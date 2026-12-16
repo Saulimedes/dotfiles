@@ -1,4 +1,4 @@
-{ pkgs, lib, noctalia }:
+{ pkgs, lib }:
 let
   schemes = "${pkgs.base16-schemes}/share/themes";
 
@@ -641,7 +641,7 @@ let
         }
       );
     in
-    pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    pkgs.runCommand "theme-${name}" { } ''
       mkdir -p $out
       echo -n ${name} > $out/name
       echo -n ${cursor} > $out/cursor
@@ -677,13 +677,6 @@ let
       ${tmuxConf}
       EOF
 
-      cat > $out/mako.conf <<'EOF'
-      background-color=${bg}
-      text-color=${fg}
-      border-color=${accent}
-      [urgency=critical]
-      border-color=${red}
-      EOF
 
       cat > $out/kitty.conf <<'EOF'
       foreground ${fg}
@@ -711,22 +704,7 @@ let
       ${lib.concatStringsSep "\n" (lib.imap0 (i: v: "palette = ${toString i}=${v}") ansi)}
       EOF
 
-      cat > $out/niri.kdl <<'EOF'
-      cursor {
-          xcursor-theme "${cursor}"
-      }
-      layout {
-          background-color "${bg}"
-          border {
-              active-color "${accent}"
-              inactive-color "${muted}"
-          }
-      }
-      EOF
 
-      ${lib.optionalString (t.wallpaper or true) ''
-        magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
-      ''}
 
       ${lib.optionalString (!generated) "cp ${pkgs.writeText "claude.json" claudeJson} $out/claude.json"}
 
@@ -744,43 +722,6 @@ let
 
   built = lib.mapAttrs mkTheme themes;
 
-  token = name: "{{colors.${name}.default.hex_stripped}}";
-
-  generatedTheme = dark: {
-    inherit dark;
-    wallpaper = false;
-    other = default;
-    palette = {
-      base00 = token "terminal_background";
-      base01 = token "surface_container";
-      base02 = token "surface_container_highest";
-      base03 = token "terminal_bright_black";
-      base04 = token "on_surface_variant";
-      base05 = token "terminal_foreground";
-      base06 = token "terminal_bright_white";
-      base07 = token "terminal_bright_white";
-      base08 = token "terminal_normal_red";
-      base09 = token "terminal_bright_yellow";
-      base0A = token "terminal_normal_yellow";
-      base0B = token "terminal_normal_green";
-      base0C = token "terminal_normal_cyan";
-      base0D = token "terminal_normal_blue";
-      base0E = token "terminal_normal_magenta";
-      base0F = token "terminal_bright_red";
-      accent = token "primary";
-    };
-    gtk = {
-      name = if dark then "adw-gtk3-dark" else "adw-gtk3";
-      generated = true;
-    };
-    icons.name = if dark then "Papirus-Dark" else "Papirus-Light";
-  };
-
-  generated = lib.mapAttrs (n: dark: mkTheme "noctalia" (generatedTheme dark)) {
-    dark = true;
-    light = false;
-  };
-
   collection = pkgs.linkFarm "themes" (lib.mapAttrsToList (n: v: {
     name = n;
     path = v;
@@ -797,13 +738,11 @@ let
       gnugrep
       procps
       dconf
-      mako
       libnotify
       tmux
       gnused
       util-linux
       systemd
-      noctalia
     ];
     text = ''
       themes=${collection}
@@ -813,23 +752,13 @@ let
       current() { cat "$state/name" 2>/dev/null || echo ${default}; }
 
       usage() {
-        echo "usage: theme [list|current|set NAME|next|toggle|apply|sync]"
+        echo "usage: theme [list|current|set NAME|next|toggle|apply]"
         echo "themes: $(ls "$themes" | tr '\n' ' ')"
       }
 
-      shell_up() { noctalia msg status >/dev/null 2>&1; }
 
       mode_of() { [ "$(cat "$themes/$1/color-scheme")" = prefer-dark ] && echo dark || echo light; }
 
-      push() {
-        [ -d "$themes/$1" ] && shell_up || return 0
-        noctalia msg theme-mode-set "$(mode_of "$1")" >/dev/null || true
-        noctalia msg color-scheme-set custom "$1" >/dev/null || true
-        case $(noctalia msg wallpaper-get) in
-          /nix/store/*theme*/wallpaper.png | */Wallpapers/theme-*.png | */noctalia-wallpaper.png)
-            noctalia msg wallpaper-set "$themes/$1/wallpaper.png" >/dev/null || true ;;
-        esac
-      }
 
       apply() {
         local name=$1 dir
@@ -863,18 +792,13 @@ let
         if [ -d "$HOME/.claude" ]; then
           mkdir -p "$HOME/.claude/themes"
           claude=$dir/claude.json
-          [ -e "$claude" ] || claude=$HOME/.claude/themes/noctalia.json
           cp --no-preserve=mode "$claude" "$HOME/.claude/themes/nix.json" 2>/dev/null || true
         fi
         for sock in /tmp/tmux-"$(id -u)"/*; do
           [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/theme/current/tmux.conf" 2>/dev/null || true
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
-        makoctl reload 2>/dev/null || true
 
-        mkdir -p "$cfg/niri"
-        cp --no-preserve=mode "$dir/niri.kdl" "$cfg/niri/theme.kdl.new"
-        mv -f "$cfg/niri/theme.kdl.new" "$cfg/niri/theme.kdl"
 
         if command -v emacsclient >/dev/null; then
           timeout 5 emacsclient -a false --eval '(when (fboundp (quote my/apply-nix-theme)) (my/apply-nix-theme))' \
@@ -882,58 +806,12 @@ let
         fi
       }
 
-      stamp() { { echo "$1"; cat "$cfg/theme/rendered/"*; } | sha256sum; }
 
-      dynamic() {
-        local mode=$1 dir=$state/dynamic base wall icons f
-        [ -s "$cfg/theme/rendered/emacs.el" ] || return 0
-        if [ "$(current)" = noctalia ] && [ "$(cat "$state/stamp" 2>/dev/null)" = "$(stamp "$mode")" ]; then
-          return 0
-        fi
-        if [ "$mode" = light ]; then base=${generated.light}; else base=${generated.dark}; fi
-        wall=$(readlink -f "$cfg/theme/current/wallpaper.png" || true)
-        icons=$(cat "$cfg/theme/current/icon-theme" 2>/dev/null || cat "$base/icon-theme")
-        rm -rf "$dir"
-        mkdir -p "$dir/gtk-4.0"
-        for f in name gtk-theme color-scheme other cursor gtk-settings.ini; do
-          cp --no-preserve=mode "$base/$f" "$dir/$f"
-        done
-        cp --no-preserve=mode "$cfg/theme/rendered/"* "$dir/"
-        cp "$dir/gtk-colors.css" "$dir/gtk-4.0/gtk.css"
-        sed -i "s/xcursor-theme \".*\"/xcursor-theme \"$(cat "$dir/cursor")\"/" "$dir/niri.kdl"
-        echo -n "$icons" > "$dir/icon-theme"
-        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icons/" "$dir/gtk-settings.ini"
-        if [ "$mode" = light ]; then
-          sed -i 's/my\/nix-theme-dark t$/my\/nix-theme-dark nil/' "$dir/emacs.el"
-        fi
-        if [ -f "$wall" ]; then ln -sfn "$wall" "$dir/wallpaper.png"; fi
-        apply noctalia "$dir"
-        stamp "$mode" > "$state/stamp"
-      }
 
-      sync_shell() {
-        local source name mode
-        shell_up || return 0
-        read -r source name <<< "$(noctalia msg color-scheme-get)"
-        mode=$(noctalia msg theme-mode-get)
-        if [ "$source" = custom ] && [ -d "$themes/$name" ]; then
-          if [ "$name" != "$(current)" ]; then
-            apply "$name"
-            push "$name"
-          elif [ "$mode" != "$(mode_of "$name")" ]; then
-            name=$(cat "$themes/$name/other")
-            apply "$name"
-            push "$name"
-          fi
-        else
-          dynamic "$mode"
-        fi
-      }
 
       switch() {
         [ -d "$themes/$1" ] || { echo "unknown theme: $1" >&2; exit 1; }
         apply "$1"
-        push "$1"
         notify-send -t 1500 "theme" "$1" 2>/dev/null || true
       }
 
@@ -945,26 +823,22 @@ let
 
       mkdir -p "$state"
       exec 9> "$state/lock"
-      if [ "$cmd" = sync ]; then flock -w 10 9 || exit 0; else flock -w 10 9 || { echo "theme: another theme run holds the lock" >&2; exit 1; }; fi
+      flock -w 10 9 || { echo "theme: another theme run holds the lock" >&2; exit 1; }
 
       case $cmd in
         set) switch "''${2:?theme name}" ;;
         apply)
           if [ -d "$themes/$(current)" ]; then
             apply "$(current)"
-            push "$(current)"
-          elif [ -d "$state/dynamic" ]; then
-            apply noctalia "$state/dynamic"
           else
             switch ${default}
           fi
           ;;
-        sync) sync_shell ;;
         toggle)
           if [ -d "$themes/$(current)" ]; then
             switch "$(cat "$themes/$(current)/other")"
           else
-            noctalia msg theme-mode-toggle
+            switch ${default}
           fi
           ;;
         next)
@@ -988,7 +862,6 @@ in
     collection
     packages
     script
-    generated
     default
     ;
 }

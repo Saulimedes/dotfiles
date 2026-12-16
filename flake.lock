@@ -57,26 +57,6 @@
         "type": "github"
       }
     },
-    "luciole": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795890189,
-        "narHash": "sha256-X944rL5t3KdD5d3wfn/OCAmlroGcKepCeeJQkwgBCQg=",
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "rev": "9c2f02a75e3d71dcc0e9dba207deb44a7a574e78",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794552581,
@@ -149,7 +129,6 @@
         "claude-code-ide-el": "claude-code-ide-el",
         "disko": "disko",
         "home-manager": "home-manager",
-        "luciole": "luciole",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "psysonic": "psysonic",
