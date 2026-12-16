@@ -40,8 +40,8 @@ in
       [main]
       font=sans-serif:size=11
       dpi-aware=no
-      width=45
-      lines=10
+      width=65
+      lines=16
       icons-enabled=no
       prompt="> "
       horizontal-pad=8
