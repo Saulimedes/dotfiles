@@ -3,9 +3,6 @@
   <core>
     <gap>6</gap>
   </core>
-  <theme>
-    <name>Vent-dark</name>
-  </theme>
   <placement>
     <policy>cascade</policy>
   </placement>
@@ -25,17 +22,18 @@
     <repeatRate>40</repeatRate>
     <repeatDelay>250</repeatDelay>
     <default />
-    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="lxqt-qdbus openmenu" /></keybind>
-    <keybind key="W-space"><action name="Execute" command="lxqt-runner" /></keybind>
-    <keybind key="W-s"><action name="Execute" command="lxqt-config" /></keybind>
-    <keybind key="W-S-w"><action name="Execute" command="pcmanfm-qt --desktop-pref=general" /></keybind>
+    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="sh -c 'pkill -x fuzzel || fuzzel'" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="fuzzel" /></keybind>
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
-    <keybind key="W-S-Return"><action name="Execute" command="qterminal" /></keybind>
+    <keybind key="W-S-Return"><action name="Execute" command="ghostty" /></keybind>
     <keybind key="W-e"><action name="Execute" command="emacsclient -c -a emacs" /></keybind>
-    <keybind key="W-S-e"><action name="Execute" command="pcmanfm-qt" /></keybind>
+    <keybind key="W-S-e"><action name="Execute" command="thunar" /></keybind>
+    <keybind key="W-v"><action name="Execute" command="sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'" /></keybind>
+    <keybind key="W-S-t"><action name="Execute" command="theme next" /></keybind>
+    <keybind key="W-A-t"><action name="Execute" command="theme toggle" /></keybind>
     <keybind key="W-b"><action name="Execute" command="brave-origin" /></keybind>
     <keybind key="W-n"><action name="Execute" command="psysonic" /></keybind>
-    <keybind key="W-Escape"><action name="Execute" command="swaylock -f -c 000000" /></keybind>
+    <keybind key="W-Escape"><action name="Execute" command="loginctl lock-session" /></keybind>
     <keybind key="W-q"><action name="Close" /></keybind>
     <keybind key="C-q"><action name="Close" /></keybind>
     <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
@@ -85,7 +83,7 @@
     <keybind key="W-Prior"><action name="GoToDesktop" to="left" /></keybind>
     <keybind key="Print"><action name="Execute" command="sh -c 'grim -g &quot;$(slurp)&quot; - | wl-copy'" /></keybind>
     <keybind key="W-S-s"><action name="Execute" command="sh -c 'grim -g &quot;$(slurp)&quot; - | wl-copy'" /></keybind>
-    <keybind key="S-Print"><action name="Execute" command="screengrab" /></keybind>
+    <keybind key="S-Print"><action name="Execute" command="sh -c 'grim -g &quot;$(slurp)&quot; - | satty -f -'" /></keybind>
     <keybind key="C-Print"><action name="Execute" command="sh -c 'grim - | wl-copy'" /></keybind>
     <keybind key="XF86AudioRaiseVolume" allowWhenLocked="yes"><action name="Execute" command="wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+" /></keybind>
     <keybind key="XF86AudioLowerVolume" allowWhenLocked="yes"><action name="Execute" command="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" /></keybind>

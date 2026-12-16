@@ -641,7 +641,7 @@ let
         }
       );
     in
-    pkgs.runCommand "theme-${name}" { } ''
+    pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
       mkdir -p $out
       echo -n ${name} > $out/name
       echo -n ${cursor} > $out/cursor
@@ -677,6 +677,31 @@ let
       ${tmuxConf}
       EOF
 
+
+      cat > $out/mako.conf <<'EOF'
+      background-color=${bg}
+      text-color=${fg}
+      border-color=${accent}
+      [urgency=critical]
+      border-color=${red}
+      EOF
+
+      cat > $out/fuzzel.ini <<'EOF'
+      [colors]
+      background=${lib.removePrefix "#" bg}f2
+      text=${lib.removePrefix "#" fg}ff
+      input=${lib.removePrefix "#" fg}ff
+      prompt=${lib.removePrefix "#" accent}ff
+      match=${lib.removePrefix "#" accent}ff
+      selection=${lib.removePrefix "#" sel}ff
+      selection-text=${lib.removePrefix "#" fg}ff
+      selection-match=${lib.removePrefix "#" accent}ff
+      border=${lib.removePrefix "#" accent}ff
+      EOF
+
+      ${lib.optionalString (t.wallpaper or true) ''
+        magick -size 2880x1800 'radial-gradient:${bgAlt}-${bg}' -attenuate 0.08 +noise Gaussian -colorspace sRGB -depth 8 $out/wallpaper.png
+      ''}
 
       cat > $out/kitty.conf <<'EOF'
       foreground ${fg}
@@ -739,6 +764,7 @@ let
       procps
       dconf
       libnotify
+      mako
       tmux
       gnused
       util-linux
@@ -798,6 +824,8 @@ let
           [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/theme/current/tmux.conf" 2>/dev/null || true
         done
         pkill -SIGUSR2 ghostty 2>/dev/null || true
+        makoctl reload 2>/dev/null || true
+        systemctl --user try-restart swaybg sfwbar 2>/dev/null || true
 
 
         if command -v emacsclient >/dev/null; then

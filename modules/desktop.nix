@@ -6,10 +6,10 @@ let
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
 in
 {
-  imports = [ ./lxqt.nix ];
+  imports = [ ./labwc.nix ];
 
   services.displayManager = {
-    defaultSession = "lxqt-wayland";
+    defaultSession = "labwc";
     sddm = {
       enable = true;
       wayland.enable = true;
@@ -47,7 +47,7 @@ in
     "x-scheme-handler/http" = "brave-origin.desktop";
     "x-scheme-handler/https" = "brave-origin.desktop";
     "text/html" = "brave-origin.desktop";
-    "inode/directory" = "pcmanfm-qt.desktop";
+    "inode/directory" = "thunar.desktop";
   };
 
   environment.sessionVariables = {

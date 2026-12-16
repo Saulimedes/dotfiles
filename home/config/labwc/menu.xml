@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="root-menu" label="">
+    <item label="Applications"><action name="Execute" command="fuzzel" /></item>
+    <separator />
+    <item label="Terminal"><action name="Execute" command="kitty" /></item>
+    <item label="Browser"><action name="Execute" command="brave-origin" /></item>
+    <item label="Emacs"><action name="Execute" command="emacsclient -a '' -c -n" /></item>
+    <item label="Files"><action name="Execute" command="thunar" /></item>
+    <item label="Telegram"><action name="Execute" command="Telegram" /></item>
+    <item label="Session"><action name="Execute" command="session-desktop" /></item>
+    <item label="Music"><action name="Execute" command="psysonic" /></item>
+    <separator />
+    <menu id="client-list-combined-menu" />
+    <menu id="capture" label="Screenshot">
+      <item label="Region"><action name="Execute" command="sh -c 'grim -g &quot;$(slurp)&quot; - | wl-copy'" /></item>
+      <item label="Region with annotation"><action name="Execute" command="sh -c 'grim -g &quot;$(slurp)&quot; - | satty -f -'" /></item>
+      <item label="Full screen"><action name="Execute" command="sh -c 'grim - | wl-copy'" /></item>
+    </menu>
+    <menu id="themes-menu" label="Theme">
+      <item label="Dark / light"><action name="Execute" command="theme toggle" /></item>
+      <item label="Next"><action name="Execute" command="theme next" /></item>
+    </menu>
+    <menu id="system" label="System">
+      <item label="Network"><action name="Execute" command="nm-connection-editor" /></item>
+      <item label="Bluetooth"><action name="Execute" command="blueman-manager" /></item>
+      <item label="Audio"><action name="Execute" command="pavucontrol" /></item>
+      <item label="Displays"><action name="Execute" command="wdisplays" /></item>
+      <item label="Monitor"><action name="Execute" command="kitty btop" /></item>
+      <item label="Reload labwc"><action name="Reconfigure" /></item>
+    </menu>
+    <separator />
+    <item label="Lock"><action name="Execute" command="loginctl lock-session" /></item>
+    <item label="Suspend"><action name="Execute" command="systemctl suspend" /></item>
+    <item label="Log out"><action name="Exit" /></item>
+    <item label="Reboot"><action name="Execute" command="systemctl reboot" /></item>
+    <item label="Shut down"><action name="Execute" command="systemctl poweroff" /></item>
+  </menu>
+  <menu id="client-menu" label="">
+    <item label="Minimize"><action name="Iconify" /></item>
+    <item label="Maximize"><action name="ToggleMaximize" /></item>
+    <item label="Fullscreen"><action name="ToggleFullscreen" /></item>
+    <item label="Always on top"><action name="ToggleAlwaysOnTop" /></item>
+    <item label="Title bar"><action name="ToggleDecorations" /></item>
+    <separator />
+    <item label="Snap left"><action name="SnapToEdge" direction="left" /></item>
+    <item label="Snap right"><action name="SnapToEdge" direction="right" /></item>
+    <item label="Move"><action name="Move" /></item>
+    <item label="Resize"><action name="Resize" /></item>
+    <menu id="send" label="Move to workspace">
+      <item label="1"><action name="SendToDesktop" to="1" /></item>
+      <item label="2"><action name="SendToDesktop" to="2" /></item>
+      <item label="3"><action name="SendToDesktop" to="3" /></item>
+      <item label="4"><action name="SendToDesktop" to="4" /></item>
+    </menu>
+    <item label="On all workspaces"><action name="ToggleOmnipresent" /></item>
+    <separator />
+    <item label="Close"><action name="Close" /></item>
+  </menu>
+</openbox_menu>

@@ -6,9 +6,9 @@ One flake for the machines (`notipa1` notebook, `genmifo1` desktop), the user en
 ```
 flake.nix            hosts, templates, lib.mkProjectShell, apps
 hosts/<name>/        machine specifics (hardware, disko, which modules)
-modules/*.nix        NixOS modules: base, desktop (LXQt on labwc), laptop, podman, vpn, ...
+modules/*.nix        NixOS modules: base, desktop (labwc), laptop, podman, vpn, ...
 home/                Home Manager: shell, desktop (labwc config), emacs, projects
-home/config/         plain config files, linked into ~/.config (kitty, labwc, nvim ...)
+home/config/         plain config files, linked into ~/.config (kitty, labwc, sfwbar, nvim ...)
 home/emacs/          Emacs Lisp config, symlinked in place so edits need no rebuild
 home/bin/            scripts linked to ~/.local/bin
 theme/               theme definitions + the `theme` switcher
@@ -81,7 +81,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    ```sh
    ./install.sh notipa1 /dev/nvme0n1
    ```
-5. Reboot and log in through SDDM; "LXQt (labwc)" is the default session.
+5. Reboot and log in through SDDM; labwc is the default session.
 6. Commit the generated hardware config (the install copied it into `~/dotfiles/hosts/<host>/`):
    ```sh
    cd ~/dotfiles && git add hosts && git commit -m "hardware config for <host>"
@@ -122,23 +122,25 @@ theme set tokyo-night          # pick a theme (applied at every activation as we
 ```
 
 Not managed by Nix, set up by hand: Bitwarden/Brave sign-in, VPN credentials, GPG key import
-(`gpg --import`), mpv plugins, Qt theming, LXQt panel and appearance settings.
+(`gpg --import`), mpv plugins, Qt theming, appearance beyond `theme`.
 
-### Desktop: LXQt on labwc
+### Desktop: labwc
 
-LXQt provides the panel, menu, launcher and notifications; [labwc](https://labwc.github.io) is the
-compositor. Config: `home/config/labwc/`; after a rebuild apply it with `pkill -HUP -x labwc`. Keys (Super):
+[labwc](https://labwc.github.io) with sfwbar (panel), fuzzel (launcher), mako (notifications), swaylock and
+thunar. Config: `home/config/labwc/` and `home/config/sfwbar/`; after a rebuild apply it with `pkill -HUP -x labwc`.
+Displays: `wdisplays`; to remember a layout write `~/.config/kanshi/config`. Keys (Super):
 
 | Keys | Action |
 | --- | --- |
-| tap `Super` / `Space` / `S` / `Shift+W` | application menu / runner / settings / wallpaper |
-| `Return` / `Shift+Return` / `B` / `E` / `Shift+E` | kitty / qterminal / browser / Emacs / files |
-| `Shift` + `H J K L` or arrows | snap; `H`/`L` and left/right toggle back on a second press |
-| `F`, `M`, `D` | fullscreen, maximize, show desktop |
+| tap `Super` or `Space` / `V` | launcher / clipboard history |
+| `Return` / `Shift+Return` / `B` / `E` / `Shift+E` | kitty / ghostty / browser / Emacs / files |
+| `Shift` + `H L` or left/right | snap, second press restores |
 | `Shift+K`, `Shift+J` | maximize, minimize |
+| `F`, `M`, `D` | fullscreen, maximize, show desktop |
 | `Q`, `Ctrl+Q`, `Alt+Tab` | close, close, switch windows |
 | `1`-`4`, `Shift+1`-`4` | go to desktop / send window there |
+| `Shift+T`, `Alt+T` | next theme, light/dark toggle |
 | `Esc` | lock |
-| `Print` or `Shift+S`, `Ctrl+Print`, `Shift+Print` | screenshot region / screen / screengrab |
+| `Print` or `Shift+S`, `Ctrl+Print`, `Shift+Print` | screenshot region / screen / annotate |
 
 If a session misbehaves, switch to a TTY (Ctrl+Alt+F3) and run `sudo nixos-rebuild switch --rollback`.

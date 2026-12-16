@@ -1,0 +1,2 @@
+systemctl --user stop labwc-session.target graphical-session.target
+systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE LABWC_PID
