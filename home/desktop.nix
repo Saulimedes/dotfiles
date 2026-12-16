@@ -39,6 +39,7 @@ in
       include=${config.xdg.configHome}/theme/current/fuzzel.ini
       [main]
       font=sans-serif:size=11
+      dpi-aware=no
       anchor=top
       width=100
       lines=10

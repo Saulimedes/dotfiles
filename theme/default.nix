@@ -688,7 +688,7 @@ let
 
       cat > $out/fuzzel.ini <<'EOF'
       [colors]
-      background=${lib.removePrefix "#" bg}f2
+      background=${lib.removePrefix "#" bg}ff
       text=${lib.removePrefix "#" fg}ff
       input=${lib.removePrefix "#" fg}ff
       prompt=${lib.removePrefix "#" accent}ff
@@ -696,7 +696,7 @@ let
       selection=${lib.removePrefix "#" sel}ff
       selection-text=${lib.removePrefix "#" fg}ff
       selection-match=${lib.removePrefix "#" accent}ff
-      border=${lib.removePrefix "#" accent}ff
+      border=${lib.removePrefix "#" muted}ff
       EOF
 
       ${lib.optionalString (t.wallpaper or true) ''
