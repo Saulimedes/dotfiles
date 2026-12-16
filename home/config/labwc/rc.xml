@@ -25,6 +25,7 @@
     <repeatRate>40</repeatRate>
     <repeatDelay>250</repeatDelay>
     <default />
+    <keybind key="Super_L" onRelease="yes"><action name="Execute" command="lxqt-qdbus openmenu" /></keybind>
     <keybind key="W-space"><action name="Execute" command="lxqt-runner" /></keybind>
     <keybind key="W-s"><action name="Execute" command="lxqt-config" /></keybind>
     <keybind key="W-S-w"><action name="Execute" command="pcmanfm-qt --desktop-pref=general" /></keybind>
@@ -57,13 +58,13 @@
       </action>
     </keybind>
     <keybind key="W-Left"><action name="PreviousWindow" /></keybind>
-    <keybind key="W-S-Left"><action name="SnapToEdge" direction="left" /></keybind>
+    <keybind key="W-S-Left"><action name="ToggleSnapToEdge" direction="left" /></keybind>
     <keybind key="W-h"><action name="PreviousWindow" /></keybind>
-    <keybind key="W-S-h"><action name="SnapToEdge" direction="left" /></keybind>
+    <keybind key="W-S-h"><action name="ToggleSnapToEdge" direction="left" /></keybind>
     <keybind key="W-Right"><action name="NextWindow" /></keybind>
-    <keybind key="W-S-Right"><action name="SnapToEdge" direction="right" /></keybind>
+    <keybind key="W-S-Right"><action name="ToggleSnapToEdge" direction="right" /></keybind>
     <keybind key="W-l"><action name="NextWindow" /></keybind>
-    <keybind key="W-S-l"><action name="SnapToEdge" direction="right" /></keybind>
+    <keybind key="W-S-l"><action name="ToggleSnapToEdge" direction="right" /></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-S-Up"><action name="MoveToEdge" direction="up" /></keybind>
     <keybind key="W-k"><action name="ToggleMaximize" /></keybind>

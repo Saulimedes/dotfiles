@@ -24,7 +24,10 @@ in
     pkgs.lxqt.preRequisitePackages
     ++ pkgs.lxqt.corePackages
     ++ pkgs.lib.remove pkgs.xscreensaver pkgs.lxqt.optionalPackages
-    ++ [ pkgs.swaylock ];
+    ++ [
+      pkgs.swaylock
+      pkgs.kdePackages.qttools
+    ];
   environment.pathsToLink = [ "/share" ];
   security.pam.services.swaylock = { };
   xdg.portal.lxqt.enable = true;
