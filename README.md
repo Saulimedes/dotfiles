@@ -135,6 +135,7 @@ compositor. Config: `home/config/labwc/`; after a rebuild apply it with `pkill -
 | `Return` / `Shift+Return` / `B` / `E` / `Shift+E` | kitty / qterminal / browser / Emacs / files |
 | `Shift` + `H J K L` or arrows | snap; `H`/`L` and left/right toggle back on a second press |
 | `F`, `M`, `D` | fullscreen, maximize, show desktop |
+| `Shift+K`, `Shift+J` | maximize, minimize |
 | `Q`, `Ctrl+Q`, `Alt+Tab` | close, close, switch windows |
 | `1`-`4`, `Shift+1`-`4` | go to desktop / send window there |
 | `Esc` | lock |
