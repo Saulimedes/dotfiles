@@ -66,9 +66,9 @@
     <keybind key="W-l"><action name="NextWindow" /></keybind>
     <keybind key="W-S-l"><action name="ToggleSnapToEdge" direction="right" /></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
-    <keybind key="W-S-Up"><action name="MoveToEdge" direction="up" /></keybind>
+    <keybind key="W-S-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-k"><action name="ToggleMaximize" /></keybind>
-    <keybind key="W-S-k"><action name="MoveToEdge" direction="up" /></keybind>
+    <keybind key="W-S-k"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-Down"><action name="SnapToEdge" direction="down" /></keybind>
     <keybind key="W-S-Down"><action name="MoveToEdge" direction="down" /></keybind>
     <keybind key="W-j"><action name="SnapToEdge" direction="down" /></keybind>
