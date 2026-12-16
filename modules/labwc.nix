@@ -6,7 +6,6 @@
   environment.systemPackages = with pkgs; [
     sfwbar
     fuzzel
-    wofi
     mako
     swaybg
     swaylock
