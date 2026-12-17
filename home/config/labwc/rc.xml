@@ -38,11 +38,11 @@
     <keybind key="C-q"><action name="Close" /></keybind>
     <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
     <keybind key="W-m"><action name="ToggleMaximize" /></keybind>
-    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
-    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
-    <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
-    <keybind key="A-grave"><action name="NextWindow" identifier="current" /></keybind>
-    <keybind key="A-S-grave"><action name="PreviousWindow" identifier="current" /></keybind>
+    <keybind key="W-Tab"><action name="NextWindow" workspace="all" /></keybind>
+    <keybind key="A-Tab"><action name="NextWindow" workspace="all" /></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow" workspace="all" /></keybind>
+    <keybind key="A-grave"><action name="NextWindow" workspace="all" identifier="current" /></keybind>
+    <keybind key="A-S-grave"><action name="PreviousWindow" workspace="all" identifier="current" /></keybind>
     <keybind key="W-d">
       <action name="ForEach">
         <query desktop="current" iconified="no" />
