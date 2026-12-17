@@ -43,6 +43,7 @@ in
       width=65
       lines=16
       icons-enabled=yes
+      image-size-ratio=1
       prompt="> "
       horizontal-pad=8
       vertical-pad=4
