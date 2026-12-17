@@ -42,7 +42,7 @@ in
       dpi-aware=no
       width=65
       lines=16
-      icons-enabled=no
+      icons-enabled=yes
       prompt="> "
       horizontal-pad=8
       vertical-pad=4

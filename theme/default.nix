@@ -687,6 +687,8 @@ let
       EOF
 
       cat > $out/fuzzel.ini <<'EOF'
+      [main]
+      icon-theme=${t.icons.name}
       [colors]
       background=${lib.removePrefix "#" bg}ff
       text=${lib.removePrefix "#" fg}ff
