@@ -18,6 +18,14 @@
   <desktops>
     <names><name>1</name><name>2</name><name>3</name><name>4</name></names>
   </desktops>
+  <windowSwitcher>
+    <fields>
+      <field content="icon" width="6%" />
+      <field content="desktop_entry_name" width="24%" />
+      <field content="title" width="62%" />
+      <field content="workspace" width="8%" />
+    </fields>
+  </windowSwitcher>
   <keyboard>
     <repeatRate>40</repeatRate>
     <repeatDelay>250</repeatDelay>
