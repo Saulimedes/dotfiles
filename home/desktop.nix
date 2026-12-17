@@ -7,7 +7,7 @@
 let
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
   wallpaper = "%h/.config/theme/current/wallpaper.png";
-  lock = "${pkgs.swaylock}/bin/swaylock -f -i ${config.xdg.configHome}/theme/current/wallpaper.png";
+  lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
 
   service =
     description: exec: extra:

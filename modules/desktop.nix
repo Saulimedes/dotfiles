@@ -9,7 +9,8 @@
 let
   greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
-  greeterConfig = (pkgs.formats.toml { }).generate "greeter.toml" {
+  theme = import ../theme { inherit pkgs lib; };
+  greeterBase = (pkgs.formats.toml { }).generate "greeter-base.toml" {
     keyboard = { inherit (config.services.xserver.xkb) layout variant options; };
     cursor = {
       theme = "TheDot-Light";
@@ -17,6 +18,9 @@ let
       path = "${cursor}/share/icons";
     };
   };
+  greeterConfig = pkgs.runCommand "greeter.toml" { } ''
+    cat ${greeterBase} ${theme.built.cyberpunk}/greeter.toml > $out
+  '';
 in
 {
   imports = [ ./labwc.nix ];

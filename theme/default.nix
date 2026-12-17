@@ -435,6 +435,7 @@ let
       regionFg = if generated then fg else "#${onRegion regionHex}";
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
+      lockBg = if t.dark then noHash bg else mix (noHash fg) p.base00 35;
       rgba = s: a: "rgba(${noHash s}${a})";
       ansi = [
         (c "base00") red green yellow blue magenta cyan fg
@@ -677,6 +678,61 @@ let
       ${tmuxConf}
       EOF
 
+
+      cat > $out/swaylock.conf <<'EOF'
+      color=${lockBg}
+      indicator-idle-visible
+      indicator-radius=70
+      indicator-thickness=6
+      inside-color=${noHash bg}
+      inside-clear-color=${noHash bg}
+      inside-ver-color=${noHash bg}
+      inside-wrong-color=${noHash bg}
+      ring-color=${noHash muted}
+      ring-clear-color=${noHash yellow}
+      ring-ver-color=${noHash accent}
+      ring-wrong-color=${noHash red}
+      key-hl-color=${noHash accent}
+      bs-hl-color=${noHash red}
+      line-uses-inside
+      separator-color=00000000
+      text-color=${noHash fg}
+      text-clear-color=${noHash fg}
+      text-ver-color=${noHash fg}
+      text-wrong-color=${noHash fg}
+      EOF
+
+      cat > $out/greeter.toml <<'EOF'
+
+      [appearance]
+      scheme = "Synced"
+      theme_mode = "${if t.dark then "dark" else "light"}"
+      hide_logo = true
+      scheme_selector_position = "hidden"
+      corner_radius_scale = 0.0
+      font_family = "Noto Sans"
+
+      [appearance.palette]
+      primary = "${accent}"
+      on_primary = "${bg}"
+      secondary = "${magenta}"
+      on_secondary = "${bg}"
+      tertiary = "${cyan}"
+      on_tertiary = "${bg}"
+      error = "${red}"
+      on_error = "${bg}"
+      surface = "${bg}"
+      on_surface = "${fg}"
+      surface_variant = "${bgAlt}"
+      on_surface_variant = "${dim}"
+      outline = "${muted}"
+      shadow = "#000000"
+      hover = "${sel}"
+      on_hover = "${fg}"
+
+      [appearance.wallpaper]
+      path = "color:${bg}"
+      EOF
 
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}
