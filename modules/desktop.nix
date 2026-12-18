@@ -18,9 +18,13 @@ let
       path = "${cursor}/share/icons";
     };
   };
-  greeterConfig = pkgs.runCommand "greeter.toml" { } ''
-    cat ${greeterBase} ${theme.built.cyberpunk}/greeter.toml > $out
+  greeterThemes = pkgs.runCommand "greeter-themes" { } ''
+    mkdir $out
+    for t in ${theme.collection}/*; do
+      cat ${greeterBase} "$t/greeter.toml" > "$out/''${t##*/}.toml"
+    done
   '';
+  themeState = "${config.users.users.becker.home}/.local/state/theme/name";
 in
 {
   imports = [ ./labwc.nix ];
@@ -39,7 +43,29 @@ in
       group = "greeter";
       mode = "0750";
     };
-    "/var/lib/noctalia-greeter/greeter.toml"."L+".argument = "${greeterConfig}";
+  };
+  environment.etc."noctalia-greeter/themes".source = greeterThemes;
+  systemd.services.greeter-theme = {
+    wantedBy = [ "multi-user.target" ];
+    before = [ "greetd.service" ];
+    restartTriggers = [ greeterThemes ];
+    serviceConfig = {
+      Type = "oneshot";
+      TimeoutStartSec = 10;
+    };
+    script = ''
+      themes=/etc/noctalia-greeter/themes
+      name=
+      if [[ -f ${themeState} && ! -L ${themeState} ]]; then
+        name=$(head -c 64 ${themeState})
+      fi
+      [[ $name =~ ^[a-z0-9-]+$ && -e $themes/$name.toml ]] || name=${theme.default}
+      ln -sfn "$themes/$name.toml" /var/lib/noctalia-greeter/greeter.toml
+    '';
+  };
+  systemd.paths.greeter-theme = {
+    wantedBy = [ "multi-user.target" ];
+    pathConfig.PathChanged = themeState;
   };
   services.accounts-daemon.enable = true;
   services.gnome.gnome-keyring.enable = true;
