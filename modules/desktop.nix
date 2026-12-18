@@ -87,7 +87,7 @@ in
         # last release with a Thunderbird build
         "uBlock0@raymondhill.net" = addon "https://github.com/gorhill/uBlock/releases/download/1.66.0/uBlock0_1.66.0.thunderbird.xpi";
         "quickFilters@axelg.com".installation_mode = "blocked";
-        "sendlater3@kamens.us" = addon (atn "send-later-3");
+        "sendlater3@kamens.us".installation_mode = "blocked";
         "emoji@ganss.org" = addon (atn "emojiaddin");
         "dkim_verifier@pl" = addon (atn "dkim-verifier");
         "{4753278b-acea-4b2b-a111-1fc9450d239d}" = addon (atn "betterunsubscribe");
