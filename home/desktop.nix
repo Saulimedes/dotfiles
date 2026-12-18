@@ -194,7 +194,10 @@ in
         @import url("file://${config.xdg.configHome}/theme/current/firefox.css");
         #sidebar-button, #alltabs-button, #fxa-toolbar-menu-button, #nav-bar toolbarspring { display: none !important; }
       '';
-      userContent = ''@import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");'';
+      userContent = ''
+        @import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");
+        * { scrollbar-width: none !important; }
+      '';
     };
   };
 
