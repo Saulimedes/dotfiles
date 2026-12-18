@@ -130,11 +130,22 @@ in
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
       default_area = "navbar";
     };
+    policies.SearchEngines = {
+      Add = [
+        {
+          Name = "Ecosia";
+          URLTemplate = "https://www.ecosia.org/search?q={searchTerms}";
+          SuggestURLTemplate = "https://ac.ecosia.org/autocomplete?q={searchTerms}&type=list";
+        }
+      ];
+      Default = "Ecosia";
+    };
     profiles.default = {
       extraConfig = builtins.readFile "${pkgs.arkenfox-userjs}/user.js" + ''
         user_pref("privacy.sanitize.sanitizeOnShutdown", false);
         user_pref("keyword.enabled", true);
         user_pref("browser.startup.page", 1);
+        user_pref("browser.download.useDownloadDir", false);
         user_pref("browser.shell.checkDefaultBrowser", false);
         user_pref("browser.newtabpage.enabled", false);
         user_pref("sidebar.revamp", true);

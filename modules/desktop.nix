@@ -104,6 +104,7 @@ in
         blankTab
         // {
           DefaultSearchProviderEnabled = true;
+          PromptForDownloadLocation = true;
           DefaultSearchProviderName = "Brave";
           DefaultSearchProviderSearchURL = "https://search.brave.com/search?q={searchTerms}";
           DefaultSearchProviderSuggestURL = "https://search.brave.com/api/suggest?q={searchTerms}";
