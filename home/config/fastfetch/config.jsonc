@@ -4,7 +4,6 @@
     "type": "kitty",
     "source": "~/.config/theme/current/logo.png",
     "width": 24,
-    "height": 12,
     "padding": {
       "top": 1,
       "right": 2
