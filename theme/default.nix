@@ -684,21 +684,21 @@ let
       indicator-radius=90
       indicator-thickness=10
       inside-color=${noHash (if t.dark then fg else bg)}
-      inside-clear-color=${noHash yellow}
-      inside-ver-color=${noHash blue}
-      inside-wrong-color=${noHash red}
+      inside-clear-color=${noHash (if t.dark then fg else bg)}
+      inside-ver-color=${noHash (if t.dark then fg else bg)}
+      inside-wrong-color=${noHash (if t.dark then fg else bg)}
       ring-color=${noHash accent}
-      ring-clear-color=${noHash yellow}
-      ring-ver-color=${noHash blue}
+      ring-clear-color=${noHash muted}
+      ring-ver-color=${noHash green}
       ring-wrong-color=${noHash red}
       key-hl-color=${noHash magenta}
       bs-hl-color=${noHash red}
       line-uses-inside
       separator-color=00000000
       text-color=${noHash (if t.dark then bg else fg)}
-      text-clear-color=${noHash bg}
-      text-ver-color=${noHash bg}
-      text-wrong-color=${noHash bg}
+      text-clear-color=${noHash (if t.dark then bg else fg)}
+      text-ver-color=${noHash (if t.dark then bg else fg)}
+      text-wrong-color=${noHash (if t.dark then bg else fg)}
       EOF
 
       cat > $out/greeter.toml <<'EOF'
