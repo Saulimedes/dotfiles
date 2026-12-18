@@ -69,6 +69,10 @@ in
   };
   programs.thunderbird = {
     enable = true;
+    policies.Preferences."mail.tabs.drawInTitlebar" = {
+      Value = true;
+      Status = "default";
+    };
     policies.ExtensionSettings =
       let
         atn = slug: "https://addons.thunderbird.net/thunderbird/downloads/latest/${slug}/latest.xpi";
@@ -83,7 +87,6 @@ in
         # last release with a Thunderbird build
         "uBlock0@raymondhill.net" = addon "https://github.com/gorhill/uBlock/releases/download/1.66.0/uBlock0_1.66.0.thunderbird.xpi";
         "quickFilters@axelg.com" = addon (atn "quickfilters");
-        "tbsync@jobisoft.de" = addon (atn "tbsync");
         "sendlater3@kamens.us" = addon (atn "send-later-3");
         "emoji@ganss.org" = addon (atn "emojiaddin");
         "dkim_verifier@pl" = addon (atn "dkim-verifier");

@@ -755,7 +755,7 @@ let
         --tab-border-radius: 0px !important;
         --toolbarbutton-border-radius: 0px !important;
       }
-      #navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar, #sidebar-box, #browser {
+      #navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar, #sidebar-box, #sidebar-main, sidebar-main, #browser {
         background-color: ${bg} !important;
         color: ${fg} !important;
       }

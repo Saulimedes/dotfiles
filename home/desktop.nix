@@ -130,12 +130,30 @@ in
         user_pref("keyword.enabled", true);
         user_pref("browser.startup.page", 1);
         user_pref("browser.shell.checkDefaultBrowser", false);
+        user_pref("sidebar.revamp", true);
+        user_pref("sidebar.verticalTabs", true);
+        user_pref("browser.tabs.inTitlebar", 1);
         user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
       '';
       userChrome = ''@import url("file://${config.xdg.configHome}/theme/current/firefox.css");'';
       userContent = ''@import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");'';
     };
   };
+
+  home.activation.bravePreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dir=${config.xdg.configHome}/BraveSoftware/Brave-Origin
+    if [ ! -L "$dir/SingletonLock" ]; then
+      mkdir -p "$dir/Default"
+      prefs="$dir/Default/Preferences"
+      [ -s "$prefs" ] || echo '{}' > "$prefs"
+      ${pkgs.jq}/bin/jq -c '
+        .brave.tabs.vertical_tabs_enabled = true
+        | .brave.tabs.compact_horizontal_tabs = true
+        | .omnibox.prevent_url_elisions = true
+        | .extensions.theme.system_theme = 1
+      ' "$prefs" > "$prefs.new" && mv -f "$prefs.new" "$prefs"
+    fi
+  '';
 
   programs.brave = {
     enable = true;
