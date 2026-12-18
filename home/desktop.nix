@@ -145,6 +145,8 @@ in
         user_pref("privacy.sanitize.sanitizeOnShutdown", false);
         user_pref("keyword.enabled", true);
         user_pref("browser.startup.page", 1);
+        user_pref("browser.startup.homepage", "about:blank");
+        user_pref("general.config.obscure_value", 0);
         user_pref("browser.download.useDownloadDir", false);
         user_pref("browser.shell.checkDefaultBrowser", false);
         user_pref("browser.newtabpage.enabled", false);
@@ -180,11 +182,23 @@ in
       '';
       userChrome = ''
         @import url("file://${config.xdg.configHome}/theme/current/firefox.css");
-        #alltabs-button, #fxa-toolbar-menu-button, #nav-bar toolbarspring { display: none !important; }
+        #sidebar-button, #alltabs-button, #fxa-toolbar-menu-button, #nav-bar toolbarspring { display: none !important; }
       '';
       userContent = ''@import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");'';
     };
   };
+
+  home.activation.thunderbirdTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    for dir in ${config.xdg.configHome}/thunderbird/*/; do
+      [ -e "$dir/prefs.js" ] || [ -e "$dir/times.json" ] || continue
+      mkdir -p "$dir/chrome"
+      for css in userChrome userContent; do
+        echo '@import url("file://${config.xdg.configHome}/theme/current/thunderbird.css");' > "$dir/chrome/$css.css"
+      done
+      grep -qs legacyUserProfileCustomizations "$dir/user.js" \
+        || echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' >> "$dir/user.js"
+    done
+  '';
 
   home.activation.bravePreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dir=${config.xdg.configHome}/BraveSoftware/Brave-Origin

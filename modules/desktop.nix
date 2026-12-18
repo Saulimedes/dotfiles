@@ -68,6 +68,7 @@ in
   };
   programs.thunderbird = {
     enable = true;
+    policies.DisableTelemetry = true;
     policies.Preferences."mail.tabs.drawInTitlebar" = {
       Value = true;
       Status = "default";
@@ -85,7 +86,7 @@ in
         "nostalgy@opto.one" = addon (atn "nostalgy_ng");
         # last release with a Thunderbird build
         "uBlock0@raymondhill.net" = addon "https://github.com/gorhill/uBlock/releases/download/1.66.0/uBlock0_1.66.0.thunderbird.xpi";
-        "quickFilters@axelg.com" = addon (atn "quickfilters");
+        "quickFilters@axelg.com".installation_mode = "blocked";
         "sendlater3@kamens.us" = addon (atn "send-later-3");
         "emoji@ganss.org" = addon (atn "emojiaddin");
         "dkim_verifier@pl" = addon (atn "dkim-verifier");

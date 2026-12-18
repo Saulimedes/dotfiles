@@ -780,6 +780,39 @@ let
       }
       EOF
 
+      cat > $out/thunderbird.css <<'EOF'
+      :root {
+        --toolbar-bgcolor: ${bg} !important;
+        --toolbar-background-color: ${bg} !important;
+        --toolbar-text-color: ${fg} !important;
+        --toolbar-field-background-color: ${bgAlt} !important;
+        --toolbar-field-text-color: ${fg} !important;
+        --toolbarbutton-icon-fill: ${fg} !important;
+        --sidebar-background-color: ${bg} !important;
+        --sidebar-text-color: ${fg} !important;
+        --sidebar-border-color: ${bgAlt} !important;
+        --tabs-toolbar-background-color: ${bg} !important;
+        --spaces-bg-color: ${bg} !important;
+        --tree-view-bg: ${bg} !important;
+        --tree-card-background: ${bg} !important;
+        --tree-card-background-selected: ${sel} !important;
+        --tree-card-background-selected-current: ${sel} !important;
+        --treeitem-background-selected: ${sel} !important;
+        --treeitem-background-hover: ${bgAlt} !important;
+        --treeitem-text-active: ${fg} !important;
+        --selected-item-color: ${accent} !important;
+        --selected-item-text-color: ${bg} !important;
+        --focus-outline-color: ${accent} !important;
+      }
+      #messengerBody, #navigation-toolbox, #unifiedToolbar, unified-toolbar, #unifiedToolbarContainer,
+      #tabs-toolbar, #spacesToolbar, #tabmail, #tabpanelcontainer, #folderPane, #folderTree,
+      #threadPane, #threadTree, #messagePane, #messagepanewrapper, #messageHeader, #status-bar,
+      #accountCentral, .list-header-bar, tree-view, tree-view-table thead, tree-view-table th {
+        background-color: ${bg} !important;
+        color: ${fg} !important;
+      }
+      EOF
+
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}
       text-color=${fg}
