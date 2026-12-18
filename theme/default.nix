@@ -733,6 +733,8 @@ let
       path = "color:${bg}"
       EOF
 
+      magick ${../home/config/fastfetch/logo.png} -fill '${accent}' -colorize 100 $out/logo.png
+
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}
       text-color=${fg}
