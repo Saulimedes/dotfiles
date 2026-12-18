@@ -105,9 +105,9 @@ in
   };
 
   systemd.user.services = {
-    sfwbar = service "Panel" "${pkgs.sfwbar}/bin/sfwbar" { };
+    sfwbar = service "Panel" "${pkgs.sfwbar}/bin/sfwbar" { Unit.StartLimitIntervalSec = 0; };
     mako = service "Notification daemon" "${pkgs.mako}/bin/mako" { };
-    swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { };
+    swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     swayidle =
       service "Idle and lock"
         "${pkgs.swayidle}/bin/swayidle -w timeout 600 '${lock}' before-sleep '${lock}' lock '${lock}'"
