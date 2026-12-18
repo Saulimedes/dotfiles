@@ -154,6 +154,7 @@ in
     kitty
     ghostty
     brave-origin
+    (pkgs.callPackage ../pkgs/helium.nix { })
     telegram-desktop
     session-desktop
   ];

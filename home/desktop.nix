@@ -9,6 +9,26 @@ let
   wallpaper = "%h/.config/theme/current/wallpaper.png";
   lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
 
+  extensionIds = [
+    "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
+    "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
+    "cclelndahbckbenkjhflpdbgdldlbecc" # Get cookies.txt LOCALLY
+    "gebbhagfogifgggkldgodflihgfeippi" # Return YouTube Dislike
+    "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
+    "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
+    "gbmgphmejlcoihgedabhgjdkcahacjlj" # Wallabagger
+  ];
+
+  extensionFiles = lib.listToAttrs (
+    lib.concatMap (
+      dir:
+      map (id: {
+        name = "${dir}/External Extensions/${id}.json";
+        value.text = builtins.toJSON { external_update_url = "https://clients2.google.com/service/update2/crx"; };
+      }) extensionIds
+    ) [ "BraveSoftware/Brave-Origin" "net.imput.helium" ]
+  );
+
   service =
     description: exec: extra:
     lib.recursiveUpdate {
@@ -28,7 +48,7 @@ let
     } extra;
 in
 {
-  xdg.configFile = {
+  xdg.configFile = extensionFiles // {
     "labwc/rc.xml".source = ./config/labwc/rc.xml;
     "labwc/menu.xml".source = ./config/labwc/menu.xml;
     "labwc/environment".source = ./config/labwc/environment;
@@ -91,15 +111,7 @@ in
 
   programs.brave = {
     enable = true;
-    package = null; # brave-origin is installed system-wide; this only writes the extension policy
-    extensions = [
-      { id = "nngceckbapebfimnlniiiahkandclblb"; } # Bitwarden Password Manager
-      { id = "ponfpcnoihfmfllpaingbgckeeldkhle"; } # Enhancer for YouTube
-      { id = "cclelndahbckbenkjhflpdbgdldlbecc"; } # Get cookies.txt LOCALLY
-      { id = "gebbhagfogifgggkldgodflihgfeippi"; } # Return YouTube Dislike
-      { id = "mnjggcdmjocbbbhaepdhchncahnbgone"; } # SponsorBlock for YouTube
-      { id = "dhdgffkkebhmkfjojejmpbldmpobfkfo"; } # Tampermonkey
-      { id = "gbmgphmejlcoihgedabhgjdkcahacjlj"; } # Wallabagger
-    ];
+    package = null; # brave-origin is installed system-wide
+    extensions = map (id: { inherit id; }) extensionIds;
   };
 }
