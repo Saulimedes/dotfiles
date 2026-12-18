@@ -44,7 +44,6 @@ in
       mode = "0750";
     };
   };
-  environment.etc."noctalia-greeter/themes".source = greeterThemes;
   systemd.services.greeter-theme = {
     wantedBy = [ "multi-user.target" ];
     before = [ "greetd.service" ];
@@ -93,6 +92,38 @@ in
         "{4753278b-acea-4b2b-a111-1fc9450d239d}" = addon (atn "betterunsubscribe");
       };
   };
+
+  environment.etc =
+    let
+      blankTab.NewTabPageLocation = "about:blank";
+    in
+    {
+      "noctalia-greeter/themes".source = greeterThemes;
+      "chromium/policies/managed/newtab.json".text = builtins.toJSON blankTab;
+      "brave/policies/managed/dotfiles.json".text = builtins.toJSON (
+        blankTab
+        // {
+          DefaultSearchProviderEnabled = true;
+          DefaultSearchProviderName = "Brave";
+          DefaultSearchProviderSearchURL = "https://search.brave.com/search?q={searchTerms}";
+          DefaultSearchProviderSuggestURL = "https://search.brave.com/api/suggest?q={searchTerms}";
+          BraveShieldsEnabled = true;
+          BraveWaybackMachineEnabled = true;
+          BraveAIChatEnabled = false;
+          BraveNewsDisabled = true;
+          BraveP3AEnabled = false;
+          BravePlaylistEnabled = false;
+          BraveRewardsDisabled = true;
+          BraveSpeedreaderEnabled = false;
+          BraveStatsPingEnabled = false;
+          BraveTalkDisabled = true;
+          BraveVPNDisabled = true;
+          BraveWalletDisabled = true;
+          BraveWebDiscoveryEnabled = false;
+          TorDisabled = true;
+        }
+      );
+    };
 
   services.accounts-daemon.enable = true;
   services.gnome.gnome-keyring.enable = true;

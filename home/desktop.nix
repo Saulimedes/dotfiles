@@ -130,6 +130,7 @@ in
         user_pref("keyword.enabled", true);
         user_pref("browser.startup.page", 1);
         user_pref("browser.shell.checkDefaultBrowser", false);
+        user_pref("browser.newtabpage.enabled", false);
         user_pref("sidebar.revamp", true);
         user_pref("sidebar.verticalTabs", true);
         user_pref("browser.tabs.inTitlebar", 1);
@@ -142,7 +143,8 @@ in
 
   home.activation.bravePreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dir=${config.xdg.configHome}/BraveSoftware/Brave-Origin
-    if [ ! -L "$dir/SingletonLock" ]; then
+    lock=$(readlink "$dir/SingletonLock" || true)
+    if [ -z "$lock" ] || ! kill -0 "''${lock##*-}" 2>/dev/null; then
       mkdir -p "$dir/Default"
       prefs="$dir/Default/Preferences"
       [ -s "$prefs" ] || echo '{}' > "$prefs"
@@ -151,6 +153,12 @@ in
         | .brave.tabs.compact_horizontal_tabs = true
         | .omnibox.prevent_url_elisions = true
         | .extensions.theme.system_theme = 1
+        | .brave.shields.twitter_embed_default = true
+        | .brave.shields.linkedin_embed_default = true
+        | .brave.shields.fb_embed_default = false
+        | .brave.twitter_embed_default = true
+        | .brave.linkedin_embed_default = true
+        | .brave.fb_embed_default = false
       ' "$prefs" > "$prefs.new" && mv -f "$prefs.new" "$prefs"
     fi
   '';
