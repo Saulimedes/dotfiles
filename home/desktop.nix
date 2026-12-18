@@ -11,12 +11,13 @@ let
 
   bitwarden = "nngceckbapebfimnlniiiahkandclblb";
   tampermonkey = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
+  wallabagger = "gbmgphmejlcoihgedabhgjdkcahacjlj";
 
   braveExtensions = [
     bitwarden
     tampermonkey
     "cclelndahbckbenkjhflpdbgdldlbecc" # Get cookies.txt LOCALLY
-    "gbmgphmejlcoihgedabhgjdkcahacjlj" # Wallabagger
+    wallabagger
     "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
     "gebbhagfogifgggkldgodflihgfeippi" # Return YouTube Dislike
     "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
@@ -124,6 +125,11 @@ in
 
   programs.firefox = {
     enable = true;
+    policies.ExtensionSettings."{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+      installation_mode = "normal_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
+      default_area = "navbar";
+    };
     profiles.default = {
       extraConfig = builtins.readFile "${pkgs.arkenfox-userjs}/user.js" + ''
         user_pref("privacy.sanitize.sanitizeOnShutdown", false);
@@ -133,10 +139,38 @@ in
         user_pref("browser.newtabpage.enabled", false);
         user_pref("sidebar.revamp", true);
         user_pref("sidebar.verticalTabs", true);
-        user_pref("browser.tabs.inTitlebar", 1);
+        user_pref("sidebar.visibility", "expand-on-hover");
+        user_pref("sidebar.expandOnHover", true);
+        user_pref("browser.tabs.inTitlebar", 0);
+        user_pref("browser.uidensity", 1);
+        user_pref("browser.compactmode.show", true);
+        user_pref("identity.fxaccounts.toolbar.enabled", false);
+        user_pref("browser.translations.enable", false);
+        user_pref("browser.ai.control.default", "blocked");
+        user_pref("browser.ai.control.sidebarChatbot", "blocked");
+        user_pref("browser.ai.control.smartTabGroups", "blocked");
+        user_pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
+        user_pref("browser.ai.control.pdfjsAltText", "blocked");
+        user_pref("browser.ai.control.smartWindow", "blocked");
+        user_pref("browser.ai.control.speechRecognition", "blocked");
+        user_pref("browser.ai.control.translations", "blocked");
+        user_pref("browser.ml.enable", false);
+        user_pref("browser.ml.chat.enabled", false);
+        user_pref("browser.ml.chat.page", false);
+        user_pref("browser.ml.chat.menu", false);
+        user_pref("browser.ml.linkPreview.enabled", false);
+        user_pref("browser.tabs.groups.smart.enabled", false);
+        user_pref("browser.tabs.groups.smart.userEnabled", false);
+        user_pref("browser.smartwindow.enabled", false);
+        user_pref("browser.search.visualSearch.featureGate", false);
+        user_pref("extensions.ml.enabled", false);
+        user_pref("pdfjs.enableAltText", false);
         user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
       '';
-      userChrome = ''@import url("file://${config.xdg.configHome}/theme/current/firefox.css");'';
+      userChrome = ''
+        @import url("file://${config.xdg.configHome}/theme/current/firefox.css");
+        #alltabs-button, #fxa-toolbar-menu-button, #nav-bar toolbarspring { display: none !important; }
+      '';
       userContent = ''@import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");'';
     };
   };
@@ -151,6 +185,8 @@ in
       ${pkgs.jq}/bin/jq -c '
         .brave.tabs.vertical_tabs_enabled = true
         | .brave.tabs.compact_horizontal_tabs = true
+        | .brave.location_bar_is_wide = true
+        | .extensions.pinned_extensions = ["${bitwarden}", "${wallabagger}"]
         | .omnibox.prevent_url_elisions = true
         | .extensions.theme.system_theme = 1
         | .brave.shields.twitter_embed_default = true
