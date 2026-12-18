@@ -130,6 +130,8 @@ in
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
       default_area = "navbar";
     };
+    policies.DisableTelemetry = true;
+    policies.DisableFirefoxStudies = true;
     policies.SearchEngines = {
       Add = [
         {
@@ -143,6 +145,14 @@ in
     profiles.default = {
       extraConfig = builtins.readFile "${pkgs.arkenfox-userjs}/user.js" + ''
         user_pref("privacy.sanitize.sanitizeOnShutdown", false);
+        user_pref("browser.formfill.enable", true);
+        user_pref("datareporting.usage.uploadEnabled", false);
+        user_pref("dom.private-attribution.submission.enabled", false);
+        user_pref("privacy.globalprivacycontrol.enabled", true);
+        user_pref("nimbus.rollouts.enabled", false);
+        user_pref("browser.urlbar.quicksuggest.online.enabled", false);
+        user_pref("browser.preferences.moreFromMozilla", false);
+        user_pref("browser.vpn_promo.enabled", false);
         user_pref("keyword.enabled", true);
         user_pref("browser.startup.page", 1);
         user_pref("browser.startup.homepage", "about:blank");
