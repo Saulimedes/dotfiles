@@ -435,7 +435,6 @@ let
       regionFg = if generated then fg else "#${onRegion regionHex}";
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
-      lockBg = if t.dark then noHash bg else mix (noHash fg) p.base00 35;
       rgba = s: a: "rgba(${noHash s}${a})";
       ansi = [
         (c "base00") red green yellow blue magenta cyan fg
@@ -680,26 +679,26 @@ let
 
 
       cat > $out/swaylock.conf <<'EOF'
-      color=${lockBg}
+      color=000000
       indicator-idle-visible
-      indicator-radius=70
-      indicator-thickness=6
-      inside-color=${noHash bg}
-      inside-clear-color=${noHash bg}
-      inside-ver-color=${noHash bg}
-      inside-wrong-color=${noHash bg}
-      ring-color=${noHash muted}
+      indicator-radius=90
+      indicator-thickness=10
+      inside-color=${noHash fg}
+      inside-clear-color=${noHash yellow}
+      inside-ver-color=${noHash blue}
+      inside-wrong-color=${noHash red}
+      ring-color=${noHash accent}
       ring-clear-color=${noHash yellow}
-      ring-ver-color=${noHash accent}
+      ring-ver-color=${noHash blue}
       ring-wrong-color=${noHash red}
-      key-hl-color=${noHash accent}
+      key-hl-color=${noHash magenta}
       bs-hl-color=${noHash red}
       line-uses-inside
       separator-color=00000000
-      text-color=${noHash fg}
-      text-clear-color=${noHash fg}
-      text-ver-color=${noHash fg}
-      text-wrong-color=${noHash fg}
+      text-color=${noHash bg}
+      text-clear-color=${noHash bg}
+      text-ver-color=${noHash bg}
+      text-wrong-color=${noHash bg}
       EOF
 
       cat > $out/greeter.toml <<'EOF'
