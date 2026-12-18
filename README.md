@@ -140,7 +140,7 @@ Displays: `wdisplays`; to remember a layout write `~/.config/kanshi/config`. Key
 | `Q`, `Ctrl+Q`, `Alt+Tab` | close, close, switch windows |
 | `1`-`4`, `Shift+1`-`4` | go to desktop / send window there |
 | `Shift+T`, `Alt+T` | next theme, light/dark toggle |
-| `Esc` | lock |
+| `Esc` | lock (also `Ctrl`+`Alt`+`L`) |
 | `Print` or `Shift+S`, `Ctrl+Print`, `Shift+Print` | screenshot region / screen / annotate |
 
 If a session misbehaves, switch to a TTY (Ctrl+Alt+F3) and run `sudo nixos-rebuild switch --rollback`.

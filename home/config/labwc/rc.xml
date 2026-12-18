@@ -43,6 +43,7 @@
     <keybind key="W-b"><action name="Execute" command="brave-origin" /></keybind>
     <keybind key="W-n"><action name="Execute" command="psysonic" /></keybind>
     <keybind key="W-Escape"><action name="Execute" command="loginctl lock-session" /></keybind>
+    <keybind key="C-A-l"><action name="Execute" command="loginctl lock-session" /></keybind>
     <keybind key="W-q"><action name="Close" /></keybind>
     <keybind key="C-q"><action name="Close" /></keybind>
     <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
