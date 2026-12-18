@@ -695,10 +695,11 @@ let
       bs-hl-color=${noHash red}
       line-uses-inside
       separator-color=00000000
-      text-color=${noHash (if t.dark then bg else fg)}
-      text-clear-color=${noHash (if t.dark then bg else fg)}
-      text-ver-color=${noHash (if t.dark then bg else fg)}
-      text-wrong-color=${noHash (if t.dark then bg else fg)}
+      text-color=00000000
+      text-caps-lock-color=00000000
+      text-clear-color=00000000
+      text-ver-color=00000000
+      text-wrong-color=00000000
       EOF
 
       cat > $out/greeter.toml <<'EOF'
