@@ -122,6 +122,21 @@ in
     hyprpolkitagent = service "Polkit agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent" { };
   };
 
+  programs.firefox = {
+    enable = true;
+    profiles.default = {
+      extraConfig = builtins.readFile "${pkgs.arkenfox-userjs}/user.js" + ''
+        user_pref("privacy.sanitize.sanitizeOnShutdown", false);
+        user_pref("keyword.enabled", true);
+        user_pref("browser.startup.page", 1);
+        user_pref("browser.shell.checkDefaultBrowser", false);
+        user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+      '';
+      userChrome = ''@import url("file://${config.xdg.configHome}/theme/current/firefox.css");'';
+      userContent = ''@import url("file://${config.xdg.configHome}/theme/current/firefox-content.css");'';
+    };
+  };
+
   programs.brave = {
     enable = true;
     package = null; # brave-origin is installed system-wide

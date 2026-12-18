@@ -735,6 +735,50 @@ let
 
       magick ${../home/config/fastfetch/logo.png} -fill '${accent}' -colorize 100 $out/logo.png
 
+      cat > $out/firefox.css <<'EOF'
+      :root {
+        --toolbox-background-color: ${bg} !important;
+        --toolbox-background-color-inactive: ${bg} !important;
+        --toolbox-text-color: ${fg} !important;
+        --toolbar-background-color: ${bg} !important;
+        --toolbar-text-color: ${fg} !important;
+        --toolbar-field-background-color: ${bgAlt} !important;
+        --toolbar-field-background-color-focus: ${bgAlt} !important;
+        --toolbar-field-text-color: ${fg} !important;
+        --toolbar-field-text-color-focus: ${fg} !important;
+        --toolbarbutton-icon-fill: ${fg} !important;
+        --tab-background-color-selected: ${sel} !important;
+        --tab-text-color-selected: ${fg} !important;
+        --panel-background-color: ${bg} !important;
+        --panel-text-color: ${fg} !important;
+        --focus-outline-color: ${accent} !important;
+        --tab-border-radius: 0px !important;
+        --toolbarbutton-border-radius: 0px !important;
+      }
+      #navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar, #sidebar-box, #browser {
+        background-color: ${bg} !important;
+        color: ${fg} !important;
+      }
+      #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer {
+        background-color: ${bg} !important;
+      }
+      .tab-background { border-radius: 0 !important; }
+      .tab-background[selected] {
+        background: ${sel} !important;
+        outline: 1px solid ${accent} !important;
+      }
+      .urlbar-background, #urlbar-background {
+        background-color: ${bgAlt} !important;
+        border-radius: 0 !important;
+      }
+      EOF
+
+      cat > $out/firefox-content.css <<'EOF'
+      @-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing"), url-prefix("chrome://browser/content/blanktab") {
+        html, body { background-color: ${bg} !important; color: ${fg} !important; }
+      }
+      EOF
+
       cat > $out/mako.conf <<'EOF'
       background-color=${bg}
       text-color=${fg}

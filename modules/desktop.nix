@@ -67,6 +67,30 @@ in
     wantedBy = [ "multi-user.target" ];
     pathConfig.PathChanged = themeState;
   };
+  programs.thunderbird = {
+    enable = true;
+    policies.ExtensionSettings =
+      let
+        atn = slug: "https://addons.thunderbird.net/thunderbird/downloads/latest/${slug}/latest.xpi";
+        addon = install_url: {
+          installation_mode = "normal_installed";
+          inherit install_url;
+        };
+      in
+      {
+        "compactHeaders@dillinger" = addon (atn "compact-headers");
+        "nostalgy@opto.one" = addon (atn "nostalgy_ng");
+        # last release with a Thunderbird build
+        "uBlock0@raymondhill.net" = addon "https://github.com/gorhill/uBlock/releases/download/1.66.0/uBlock0_1.66.0.thunderbird.xpi";
+        "quickFilters@axelg.com" = addon (atn "quickfilters");
+        "tbsync@jobisoft.de" = addon (atn "tbsync");
+        "sendlater3@kamens.us" = addon (atn "send-later-3");
+        "emoji@ganss.org" = addon (atn "emojiaddin");
+        "dkim_verifier@pl" = addon (atn "dkim-verifier");
+        "{4753278b-acea-4b2b-a111-1fc9450d239d}" = addon (atn "betterunsubscribe");
+      };
+  };
+
   services.accounts-daemon.enable = true;
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
