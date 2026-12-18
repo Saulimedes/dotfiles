@@ -683,7 +683,7 @@ let
       indicator-idle-visible
       indicator-radius=90
       indicator-thickness=10
-      inside-color=${noHash fg}
+      inside-color=${noHash (if t.dark then fg else bg)}
       inside-clear-color=${noHash yellow}
       inside-ver-color=${noHash blue}
       inside-wrong-color=${noHash red}
@@ -695,7 +695,7 @@ let
       bs-hl-color=${noHash red}
       line-uses-inside
       separator-color=00000000
-      text-color=${noHash bg}
+      text-color=${noHash (if t.dark then bg else fg)}
       text-clear-color=${noHash bg}
       text-ver-color=${noHash bg}
       text-wrong-color=${noHash bg}
