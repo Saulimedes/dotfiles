@@ -1,0 +1,31 @@
+#Api2
+
+Private {
+
+  include("battery.source")
+
+  Var BatterySvg = '<?xml version="1.0" encoding="UTF-8"?>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="40"
+          style="fill:none; stroke:@theme_fg_color; stroke-width:12; stroke-opacity:0.25"/>
+        <circle cx="50" cy="50" r="40" transform="rotate(-90 50 50)"
+          style="fill:none; stroke:@theme_fg_color; stroke-width:12; stroke-dasharray:@ARC@ 252"/>
+        @BOLT@
+      </svg>'
+
+  Var Bolt = '<path style="fill:@theme_fg_color" d="M55 24L34 55h13l-3 21 22-32H53z"/>'
+
+  export button "battery" {
+    action[0] = XBatteryInit();
+    trigger = "battery-event";
+    value = ReplaceAll(BatterySvg,
+        '@ARC@', Str(Level * 2.52, 0),
+        '@BOLT@', If(Discharging, "", Bolt));
+    style = If(!Ident($XBatteryState) & !Ident(BSDCtl), "hidden", "battery");
+    class = "module";
+    tooltip = GT("Battery") + ": " + Str(Level) + "%" + If(Time, " " +
+          Str(Time/60 - Time%60/60) + GT("h") +
+          Str(Time%60) + GT("m"), "");
+    interval = 10000;
+  }
+}

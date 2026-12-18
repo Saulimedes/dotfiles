@@ -35,6 +35,7 @@ in
     "labwc/autostart".source = ./config/labwc/autostart;
     "labwc/shutdown".source = ./config/labwc/shutdown;
     "sfwbar/sfwbar.config".source = ./config/sfwbar/sfwbar.config;
+    "sfwbar/battery.widget".source = ./config/sfwbar/battery.widget;
     "fuzzel/fuzzel.ini".text = ''
       include=${config.xdg.configHome}/theme/current/fuzzel.ini
       [main]
