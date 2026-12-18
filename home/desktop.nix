@@ -9,24 +9,37 @@ let
   wallpaper = "%h/.config/theme/current/wallpaper.png";
   lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
 
-  extensionIds = [
-    "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
-    "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
+  bitwarden = "nngceckbapebfimnlniiiahkandclblb";
+  tampermonkey = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
+
+  braveExtensions = [
+    bitwarden
+    tampermonkey
     "cclelndahbckbenkjhflpdbgdldlbecc" # Get cookies.txt LOCALLY
+    "gbmgphmejlcoihgedabhgjdkcahacjlj" # Wallabagger
+    "ponfpcnoihfmfllpaingbgckeeldkhle" # Enhancer for YouTube
     "gebbhagfogifgggkldgodflihgfeippi" # Return YouTube Dislike
     "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
-    "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
-    "gbmgphmejlcoihgedabhgjdkcahacjlj" # Wallabagger
   ];
 
+  # uBlock Origin ships with Helium
+  heliumExtensions = [
+    bitwarden
+    tampermonkey
+    "gcknhkkoolaabfmlnjonogaaifnjlfnp" # FoxyProxy
+    "ngijfjcimmlajolmohfpjegneedaflpm" # Teams Caffeine
+  ];
+
+  externalExtensions =
+    dir: ids:
+    map (id: {
+      name = "${dir}/External Extensions/${id}.json";
+      value.text = builtins.toJSON { external_update_url = "https://clients2.google.com/service/update2/crx"; };
+    }) ids;
+
   extensionFiles = lib.listToAttrs (
-    lib.concatMap (
-      dir:
-      map (id: {
-        name = "${dir}/External Extensions/${id}.json";
-        value.text = builtins.toJSON { external_update_url = "https://clients2.google.com/service/update2/crx"; };
-      }) extensionIds
-    ) [ "BraveSoftware/Brave-Origin" "net.imput.helium" ]
+    externalExtensions "BraveSoftware/Brave-Origin" braveExtensions
+    ++ externalExtensions "net.imput.helium" heliumExtensions
   );
 
   service =
@@ -112,6 +125,6 @@ in
   programs.brave = {
     enable = true;
     package = null; # brave-origin is installed system-wide
-    extensions = map (id: { inherit id; }) extensionIds;
+    extensions = map (id: { inherit id; }) braveExtensions;
   };
 }
