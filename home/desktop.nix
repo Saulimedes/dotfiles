@@ -13,6 +13,23 @@ let
     ${pkgs.procps}/bin/pgrep -x swaylock >/dev/null && exec ${pkgs.wlopm}/bin/wlopm --off '*'
   '';
 
+  lidScreen = pkgs.writeShellScript "lid-screen" ''
+    closed() {
+      ${pkgs.systemd}/bin/busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower LidIsClosed 2>/dev/null
+    }
+    last=$(closed)
+    ${pkgs.glib}/bin/gdbus monitor --system --dest org.freedesktop.UPower --object-path /org/freedesktop/UPower |
+      while read -r _; do
+        now=$(closed)
+        [ "$now" = "$last" ] && continue
+        last=$now
+        if [ "$now" = "b false" ]; then
+          ${pkgs.wlopm}/bin/wlopm --on '*'
+        elif ${pkgs.systemd}/bin/systemd-ac-power && [ "$(${pkgs.wlopm}/bin/wlopm | wc -l)" -eq 1 ]; then
+          ${pkgs.wlopm}/bin/wlopm --off '*'
+        fi
+      done
+  '';
   bitwarden = "nngceckbapebfimnlniiiahkandclblb";
   tampermonkey = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
   wallabagger = "gbmgphmejlcoihgedabhgjdkcahacjlj";
@@ -113,6 +130,7 @@ in
     sfwbar = service "Panel" "${pkgs.sfwbar}/bin/sfwbar" { Unit.StartLimitIntervalSec = 0; };
     mako = service "Notification daemon" "${pkgs.mako}/bin/mako" { };
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
+    lid-screen = service "Screen off on closed lid" "${lidScreen}" { };
     swayidle =
       service "Idle and lock"
         "${pkgs.swayidle}/bin/swayidle -w timeout 900 '${screenOffIfLocked}' resume '${screen "on"}' timeout 3600 '${lock}' timeout 4500 '${screen "off"}' resume '${screen "on"}' before-sleep '${lock}' after-resume '${screen "on"}' lock '${lock}'"
