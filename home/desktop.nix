@@ -8,6 +8,10 @@ let
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
   wallpaper = "%h/.config/theme/current/wallpaper.png";
   lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
+  screen = state: "${pkgs.wlopm}/bin/wlopm --${state} *";
+  screenOffIfLocked = pkgs.writeShellScript "screen-off-if-locked" ''
+    ${pkgs.procps}/bin/pgrep -x swaylock >/dev/null && exec ${pkgs.wlopm}/bin/wlopm --off '*'
+  '';
 
   bitwarden = "nngceckbapebfimnlniiiahkandclblb";
   tampermonkey = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
@@ -111,7 +115,7 @@ in
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     swayidle =
       service "Idle and lock"
-        "${pkgs.swayidle}/bin/swayidle -w timeout 600 '${lock}' before-sleep '${lock}' lock '${lock}'"
+        "${pkgs.swayidle}/bin/swayidle -w timeout 900 '${screenOffIfLocked}' resume '${screen "on"}' timeout 3600 '${lock}' timeout 4500 '${screen "off"}' resume '${screen "on"}' before-sleep '${lock}' after-resume '${screen "on"}' lock '${lock}'"
         { };
     cliphist =
       service "Clipboard history"
