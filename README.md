@@ -57,6 +57,18 @@ creates a flake devShell + `.envrc` and a git-ignored identity inside the projec
 Azure, gcloud, Vault and Terraform state. `cd` into it activates everything via direnv; leaving
 restores the global environment. Tools come from `packages` in the project's `flake.nix`.
 
+## Secrets
+
+[SecretSpec](https://secretspec.dev) reads from Bitwarden. Once: `bw login`
+(`bw config server <url>` first if not on bitwarden.com). Per shell: `bwu` to
+unlock, `bwl` to lock.
+
+```
+secretspec init                       # writes secretspec.toml in a project
+secretspec set API_KEY                # stored as secretspec/<project>/<profile>/API_KEY
+secretspec run -- ./start             # secrets as environment variables
+```
+
 ## Bootstrapping
 
 The repo must end up at `~/dotfiles` on every machine. Nothing is fetched at rebuild time:

@@ -17,6 +17,7 @@ in
     ./desktop.nix
     ./emacs.nix
     ./projects.nix
+    ./secrets.nix
   ];
 
   _module.args = { inherit theme; };
