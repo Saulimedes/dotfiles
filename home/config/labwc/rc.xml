@@ -4,7 +4,7 @@
     <gap>6</gap>
   </core>
   <placement>
-    <policy>cascade</policy>
+    <policy>automatic</policy>
   </placement>
   <focus>
     <followMouse>yes</followMouse>
