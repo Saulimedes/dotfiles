@@ -109,8 +109,7 @@ let
               (elisp "Feeds" "rss_feed" "N" "(elfeed)")
             ]) // { icon = "gnuemacs"; iconTheme = "simple-icons"; })
             (app "Files" "folder" "F" "luciole")
-            (app "Mail" "mail" "M" "thunderbird")
-            (submenu "Chat" "chat" "C" [
+            (submenu "Communication" "chat" "C" [
               (app "Telegram" "send" "T" "Telegram")
               (app "Signal" "forum" "S" "signal-desktop")
               (app "Matrix" "grid_view" "M" "element-desktop")
@@ -144,6 +143,7 @@ let
               (keys "Screenshot" "screenshot_region" "S" "MetaLeft+ShiftLeft+KeyS")
               (keys "Clipboard" "content_paste" "V" "MetaLeft+KeyV")
               (keys "Next theme" "palette" "T" "MetaLeft+ShiftLeft+KeyT")
+              (item "Kando settings" "tune" "K" (run "kando --settings"))
               (submenu "Power" "power_settings_new" "P" [
                 (item "Log out" "logout" "L" (run "labwc --exit"))
                 (item "Suspend" "bedtime" "S" (run "systemctl suspend"))
