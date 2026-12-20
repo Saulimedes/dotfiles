@@ -268,8 +268,8 @@ right-aligned on the line below instead of inline."
 `org-roam-directory' is only set once org-roam loads, which the dashboard
 should not trigger, so fall back to the same path as init.org.el."
   (or (bound-and-true-p org-roam-directory)
-      (expand-file-name "roam" (or (bound-and-true-p org-directory)
-                                   "~/Documents/org"))))
+      (expand-file-name "kb" (or (bound-and-true-p org-directory)
+                                 "~/Documents/org"))))
 
 (defun my/dashboard--roam-title (file)
   "Return the #+title of the org-roam note FILE, or its base name."

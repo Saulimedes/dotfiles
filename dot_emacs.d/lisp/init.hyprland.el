@@ -108,6 +108,12 @@
 
 (global-set-key (kbd "C-c h w") #'my/hypr-switch-window)
 
+(defun my/apply-theme-sync (theme)
+  "Load THEME (a symbol), replacing whatever custom theme is active.
+Called from the hypr-theme script so Emacs follows the system palette."
+  (mapc #'disable-theme custom-enabled-themes)
+  (load-theme theme t))
+
 (defvar my/launcher-extra-data-dirs
   (list "/run/current-system/sw/share"
         (format "/etc/profiles/per-user/%s/share" (user-login-name))

@@ -147,6 +147,9 @@ media-libs/vips
 www-client/brave-browser::another-brave-overlay
 www-client/helium-bin
 
+# Mail
+mail-client/thunderbird-bin
+
 # Messaging
 net-im/telegram-desktop-bin
 net-im/session-desktop-bin

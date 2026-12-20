@@ -96,9 +96,17 @@
 ;; ============================================================
 ;; Org-roam - Zettelkasten / knowledge graph
 ;; ============================================================
+;; The kb's .dir-locals.el sets these two. They are unsafe by default, so the
+;; first visit prompts, and a daemon restoring a kb note at startup has no tty
+;; to answer on (the prompt froze the GUI frame and made `e' hang).
+(dolist (kv `((org-roam-directory . ,(expand-file-name "~/Documents/org/kb"))
+              (org-roam-db-location . ,(expand-file-name "~/Documents/org/kb/org-roam.db"))))
+  (add-to-list 'safe-local-variable-values kv))
+
 (use-package org-roam
   :custom
-  (org-roam-directory (expand-file-name "roam" org-directory))
+  (org-roam-directory (expand-file-name "kb" org-directory))
+  (org-roam-db-location (expand-file-name "org-roam.db" org-roam-directory))
   (org-roam-completion-everywhere t)
   (org-roam-dailies-directory "daily/")
   (org-roam-dailies-capture-templates

@@ -3,12 +3,15 @@
 state="$HOME/.cache/hypr-theme-current"
 waybar_colors="$HOME/.config/waybar/colors.css"
 mako_conf="$HOME/.config/mako/config"
+hyprlock_conf="$HOME/.config/hypr/hyprlock.conf"
+kitty_conf="$HOME/.config/kitty/kitty.conf"
+gtk3_css="$HOME/.config/gtk-3.0/gtk.css"
 
 palette() {
     case "$1" in
-        0) echo "000000 c0caf5 565f89 7aa2f7 e0af68 f7768e" ;;
-        1) echo "2e3440 d8dee9 4c566a 88c0d0 ebcb8b bf616a" ;;
-        2) echo "282828 ebdbb2 928374 d79921 fabd2f fb4934" ;;
+        0) echo "000000 c0caf5 565f89 7aa2f7 e0af68 f7768e doom-one tokyo-night-kitty" ;;
+        1) echo "2e3440 d8dee9 4c566a 88c0d0 ebcb8b bf616a doom-nord nord" ;;
+        2) echo "282828 ebdbb2 928374 d79921 fabd2f fb4934 doom-monokai-pro gruvbox" ;;
     esac
 }
 
@@ -25,6 +28,8 @@ muted=$3
 accent=$4
 warning=$5
 critical=$6
+emacs_theme=$7
+kitty_theme=$8
 
 mkdir -p "$(dirname "$waybar_colors")"
 cat > "$waybar_colors" << EOF
@@ -44,12 +49,77 @@ sed -i \
     "$mako_conf" 2>/dev/null
 makoctl reload 2>/dev/null
 
+cat > "$hyprlock_conf" << EOF
+general {
+    hide_cursor = true
+}
+
+background {
+    monitor =
+    color = rgba(${bg}ff)
+}
+
+label {
+    monitor =
+    text = \$TIME
+    font_size = 72
+    font_family = JetBrainsMono Nerd Font
+    color = rgba(${fg}ff)
+    position = 0, 160
+    halign = center
+    valign = center
+}
+
+input-field {
+    monitor =
+    size = 300, 50
+    outline_thickness = 2
+    dots_size = 0.25
+    dots_spacing = 0.3
+    inner_color = rgba(${bg}ff)
+    outer_color = rgba(${accent}ff)
+    font_color = rgba(${fg}ff)
+    fade_on_empty = false
+    placeholder_text = <i>password</i>
+    position = 0, -40
+    halign = center
+    valign = center
+}
+EOF
+
+timeout 2 emacsclient --eval "(my/apply-theme-sync '$emacs_theme)" >/dev/null 2>&1 &
+
+sed -i \
+    -e "s|^include themes/.*|include themes/${kitty_theme}.conf|" \
+    -e "s/^background #.*/background #$bg/" \
+    "$kitty_conf" 2>/dev/null
+
+mkdir -p "$(dirname "$gtk3_css")"
+cat > "$gtk3_css" << EOF
+@define-color theme_bg_color #$bg;
+@define-color theme_fg_color #$fg;
+@define-color theme_base_color #$bg;
+@define-color theme_text_color #$fg;
+@define-color theme_selected_bg_color #$accent;
+@define-color theme_selected_fg_color #$bg;
+@define-color borders #$muted;
+@define-color warning_color #$warning;
+@define-color error_color #$critical;
+
+window, .background {
+    background-color: #$bg;
+    color: #$fg;
+}
+EOF
+
 # hyprctl keyword can't set options under the Lua config parser, so eval
 # a hl.config() call directly through the IPC socket instead.
 runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-sig=$(command ls "$runtime_dir/hypr" 2>/dev/null | head -1)
-sock="$runtime_dir/hypr/$sig/.socket.sock"
-if [ -S "$sock" ]; then
+sock=""
+for d in "$runtime_dir"/hypr/*/; do
+    [ -S "${d}.socket.sock" ] && sock="${d}.socket.sock" && break
+done
+if [ -n "$sock" ]; then
     printf '%s' "dispatch hl.config({general = {[\"col.active_border\"] = \"rgba(${accent}ff)\", [\"col.inactive_border\"] = \"rgba(${muted}aa)\"}})" \
         | socat - UNIX-CONNECT:"$sock" >/dev/null 2>&1
 fi

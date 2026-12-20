@@ -13,12 +13,12 @@
   :init
   (setq fontaine-presets
         '((regular
-           :default-family "BerkeleyMono Nerd Font"
+           :default-family "OpenMono Nerd"
            :default-weight regular
            :default-height 120
-           :variable-pitch-family "BerkeleyMono Nerd Font"
+           :variable-pitch-family "OpenMono Nerd"
            :variable-pitch-height 125
-           :fixed-pitch-family "BerkeleyMono Nerd Font"
+           :fixed-pitch-family "OpenMono Nerd"
            :fixed-pitch-weight regular
            :fixed-pitch-height 120
            :line-spacing 0.2))))

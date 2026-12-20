@@ -47,6 +47,7 @@ let
     epkgs.flymake-shellcheck
     epkgs.fontaine
     epkgs.format-all
+    epkgs.doom-themes
     epkgs.gcmh
     epkgs.git-messenger
     epkgs.git-timemachine

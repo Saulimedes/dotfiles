@@ -1,10 +1,9 @@
 @import "colors.css";
 
 * {
-    font-family: "BerkeleyMono Nerd Font", "JetBrainsMono Nerd Font", monospace;
+    font-family: "OpenMono Nerd", "JetBrainsMono Nerd Font", monospace;
     font-size: 12px;
     border: none;
-    border-radius: 0;
     min-height: 0;
 }
 
@@ -13,23 +12,61 @@ window#waybar {
     color: @fg;
 }
 
+#workspaces {
+    margin: 4px 4px;
+    background: alpha(@fg, 0.06);
+    border-radius: 8px;
+}
+
 #workspaces button {
-    padding: 0 8px;
+    padding: 0 10px;
     color: @muted;
     background: transparent;
+    border-radius: 8px;
 }
 
 #workspaces button.active {
-    color: @accent;
-    box-shadow: inset 0 -2px @accent;
+    color: @bg;
+    background: @accent;
 }
 
 #workspaces button.urgent {
     color: @critical;
 }
 
+#window {
+    margin: 4px 0;
+    padding: 0 10px;
+    color: @muted;
+}
+
+#clock {
+    margin: 4px 0;
+    padding: 0 10px;
+    background: alpha(@fg, 0.06);
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+#language, #wireplumber, #backlight, #network, #battery, #tray {
+    margin: 4px 2px;
+    padding: 0 10px;
+    background: alpha(@fg, 0.06);
+    border-radius: 8px;
+}
+
 #battery.warning { color: @warning; }
-#battery.critical { color: @critical; }
-#window, #clock, #language, #wireplumber, #backlight, #network, #battery, #tray {
-    padding: 0 6px;
+#battery.critical { color: @critical; background: alpha(@critical, 0.15); }
+
+#tray {
+    padding: 0 8px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    background: alpha(@critical, 0.25);
+    border-radius: 6px;
 }

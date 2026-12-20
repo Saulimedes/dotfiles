@@ -16,10 +16,10 @@
         "separate-outputs": true
     },
     "hyprland/language": {
-        "format": "{long}"
+        "format": " {long}"
     },
     "clock": {
-        "format": "{:%a %d %b  %H:%M}",
+        "format": " {:%a %d %b  %H:%M}",
         "tooltip-format": "{calendar}",
         "calendar": {
             "mode": "month",
@@ -40,25 +40,31 @@
         }
     },
     "wireplumber": {
-        "format": "vol {volume}%",
-        "format-muted": "muted",
-        "on-click": "pavucontrol"
+        "format": "{icon} {volume}%",
+        "format-icons": ["", "", ""],
+        "format-muted": " muted",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
     "backlight": {
-        "format": "bri {percent}%"
+        "format": "{icon} {percent}%",
+        "format-icons": ["", "", "", "", ""]
     },
     "network": {
-        "format-wifi": "{essid} {signalStrength}%",
-        "format-ethernet": "eth",
-        "format-disconnected": "offline",
+        "format-wifi": " {essid} ({signalStrength}%)",
+        "format-ethernet": " eth",
+        "format-disconnected": " offline",
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
         "on-click": "nm-connection-editor"
     },
     "battery": {
         "states": { "warning": 25, "critical": 10 },
-        "format": "bat {capacity}%",
-        "format-charging": "bat {capacity}% +"
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-icons": ["", "", "", "", ""]
     },
     "tray": {
-        "spacing": 8
+        "icon-size": 16,
+        "spacing": 10
     }
 }

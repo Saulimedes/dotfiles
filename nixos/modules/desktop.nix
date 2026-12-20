@@ -95,10 +95,10 @@
       nerd-fonts.jetbrains-mono
       nerd-fonts.symbols-only
     ];
-    # BerkeleyMono comes from ~/.local/share/fonts via .chezmoiexternal.toml
+    # OpenMono Nerd (and the rest) comes from ~/.local/share/fonts via .chezmoiexternal.toml
     fontconfig.defaultFonts = {
       monospace = [
-        "BerkeleyMono Nerd Font"
+        "OpenMono Nerd"
         "JetBrainsMono Nerd Font"
       ];
       sansSerif = [ "Noto Sans" ];
