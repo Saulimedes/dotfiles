@@ -103,7 +103,7 @@ let
                 (elisp "Today" "today" "T" "(org-roam-dailies-goto-today)")
                 (elisp "Log today" "edit_calendar" "L" "(org-roam-dailies-capture-today)")
               ])
-              (elisp "Magit dotfiles" "commit" "G" "(magit-status \"~/dotfiles\")")
+              (elisp "Dashboard" "dashboard" "D" "(progn (my/show-dashboard) (delete-other-windows))")
               (elisp "Projects" "workspaces" "P" "(call-interactively (quote projectile-switch-project))")
               (elisp "Recent files" "history" "F" "(call-interactively (quote consult-recent-file))")
               (elisp "Feeds" "rss_feed" "N" "(elfeed)")
