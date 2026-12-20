@@ -216,6 +216,7 @@ in
     brave-origin
     (pkgs.callPackage ../pkgs/helium.nix { })
     telegram-desktop
+    signal-desktop
     session-desktop
   ];
 }
