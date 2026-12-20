@@ -22,6 +22,7 @@ let
         inherit actions;
       };
     };
+  brand = { iconTheme = "simple-icons"; };
   close = { type = "close-menu"; };
   run =
     command:
@@ -85,9 +86,9 @@ let
           children = [
             (app "Terminal" "terminal" "T" "kitty")
             (submenu "Browser" "globe" "B" [
-              (app "Brave" "shield" "B" "brave-origin")
-              (app "Firefox" "local_fire_department" "F" "firefox")
-              (app "Helium" "bubble_chart" "H" "helium")
+              (app "Brave" "brave" "B" "brave-origin" // brand)
+              (app "Firefox" "firefoxbrowser" "F" "firefox" // brand)
+              (app "Helium" "helium.svg" "H" "helium" // { iconTheme = "custom"; })
             ])
             ((submenu "Emacs" "edit_note" "E" [
               (app "New frame" "open_in_new" "E" "emacsclient -c -a emacs")
@@ -186,6 +187,7 @@ in
     "kando/menu-themes/flat/theme.json5".source = ./config/kando/flat/theme.json5;
     "kando/menu-themes/flat/theme.css".source = ./config/kando/flat/theme.css;
     "kando/icon-themes/custom/emacs.svg".source = emacsIcon;
+    "kando/icon-themes/custom/helium.svg".source = ./config/kando/helium.svg;
   };
 
   home.activation.kando = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
