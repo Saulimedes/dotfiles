@@ -165,7 +165,7 @@ let
     echo "<svg xmlns='http://www.w3.org/2000/svg' viewBox='85 85 342 342'><path fill='currentColor'$d/></svg>" > $out
   '';
   psysonicIcon = pkgs.runCommand "kando-psysonic.svg" { } ''
-    sed 's/fill:#ffffff/fill:currentColor/' ${inputs.psysonic}/public/p-small.svg > $out
+    sed -e 's/fill:#ffffff/fill:currentColor/' -e 's/viewBox="[^"]*"/viewBox="-40 -32.6 195.5 195.5"/' ${inputs.psysonic}/public/p-small.svg > $out
   '';
   heliumIcon =
     pkgs.runCommand "kando-helium.svg"
