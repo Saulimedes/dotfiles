@@ -186,7 +186,7 @@ in
     ];
     fontconfig.defaultFonts = {
       monospace = [
-        "BerkeleyMono Nerd Font"
+        "OpenMono Nerd"
         "JetBrainsMono Nerd Font"
       ];
       sansSerif = [ "Noto Sans" ];

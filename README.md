@@ -129,7 +129,7 @@ Do these once per machine:
 identity-setup                 # git/jj name + email, skip if seeded in A.3 or from chezmoi.toml
 ssh-keygen -t ed25519          # your own key; add the public key to GitHub
 cd ~/dotfiles && git remote set-url origin git@github.com:<you>/dotfiles.git   # if cloned over https
-sudo nixos-rebuild switch --flake ~/dotfiles   # second switch: now fetches the private BerkeleyMono fonts over ssh
+sudo nixos-rebuild switch --flake ~/dotfiles   # second switch: now fetches the private OpenMono and other fonts over ssh
 theme set tokyo-night          # pick a theme (applied at every activation as well)
 ```
 

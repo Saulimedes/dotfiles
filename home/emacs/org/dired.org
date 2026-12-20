@@ -86,6 +86,23 @@ away its expanded folders and cursor position.
 The rest of the dirvish setup used to be one long =:config=; it is split into
 sections below, each run once dirvish is loaded and in the original order.
 
+* Directories open with the layout
+
+=dirvish-override-dired-mode= starts its sessions without the parent | current |
+preview layout (only =dirvish= and =dirvish-dwim= add it), so =dired=,
+=find-file= on a folder and search results looked like plain dired. Sessions
+created that way get =dirvish-default-layout= when the window is alone.
+
+#+begin_src emacs-lisp
+(with-eval-after-load 'dirvish
+  (advice-add 'dirvish--new :around
+              (lambda (orig &rest args)
+                (apply orig (if (and (null args) (one-window-p))
+                                (list :curr-layout dirvish-default-layout)
+                              args)))
+              '((name . my/dirvish-layout))))
+#+end_src
+
 * Yank, cut and paste
 
 The yazi keymap helpers. =y= and =x= only choose what =p= does; the files to

@@ -94,6 +94,10 @@ in
       source <(${pkgs.fzf}/bin/fzf --zsh)
       eval "$(${pkgs.atuin}/bin/atuin init zsh --disable-up-arrow)"
       mcd() { mkdir -p "$1" && cd "$1"; }
+      source ${pkgs.grc}/etc/grc.zsh
+      source ${./config/zsh/ai.zsh}
+      source ${./config/zsh/tmuxpane-suggest.zsh}
+      ZSH_AUTOSUGGEST_STRATEGY=(history tmuxpane)
     '';
   };
 

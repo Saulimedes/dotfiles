@@ -47,6 +47,14 @@
       (add-to-list 'tab-line-exclude-modes mode))))
 
 (with-eval-after-load 'dirvish
+  (advice-add 'dirvish--new :around
+              (lambda (orig &rest args)
+                (apply orig (if (and (null args) (one-window-p))
+                                (list :curr-layout dirvish-default-layout)
+                              args)))
+              '((name . my/dirvish-layout))))
+
+(with-eval-after-load 'dirvish
   (defvar my/dirvish-paste-fn #'dirvish-yank
     "What `my/dirvish-paste' does: `dirvish-yank' (copy) or `dirvish-move' (cut).")
 
