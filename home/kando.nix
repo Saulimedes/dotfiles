@@ -163,6 +163,7 @@ let
       menuTheme = "flat";
       darkMenuTheme = "flat";
       trayIconFlavor = "none";
+      hideSettingsButton = true;
       sameShortcutBehavior = "close";
       showIntroductionDialog = false;
       enableAchievements = false;
