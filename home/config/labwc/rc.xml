@@ -80,9 +80,9 @@
     <keybind key="W-S-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-k"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-S-k"><action name="ToggleMaximize" /></keybind>
-    <keybind key="W-Down"><action name="SnapToEdge" direction="down" /></keybind>
+    <keybind key="W-Down"><action name="ToggleSnapToEdge" direction="down" /></keybind>
     <keybind key="W-S-Down"><action name="Iconify" /></keybind>
-    <keybind key="W-j"><action name="SnapToEdge" direction="down" /></keybind>
+    <keybind key="W-j"><action name="ToggleSnapToEdge" direction="down" /></keybind>
     <keybind key="W-S-j"><action name="Iconify" /></keybind>
     <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
     <keybind key="W-S-1"><action name="SendToDesktop" to="1" /></keybind>
