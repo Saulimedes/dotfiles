@@ -115,3 +115,7 @@
   font-size: 15px;
   line-height: 20px;
 }
+
+.icon-container * {
+  font-variation-settings: 'FILL' 1;
+}
