@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  pkgs-unstable,
   inputs,
   hostname,
   dotfilesDir,
@@ -121,7 +122,7 @@
 
   environment.systemPackages = with pkgs; [
     zoxide
-    atuin
+    pkgs-unstable.atuin
     starship
     fzf
     bat

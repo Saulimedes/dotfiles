@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 let
@@ -92,7 +93,7 @@ in
       eval "$(${pkgs.direnv}/bin/direnv hook zsh)"
       eval "$(${pkgs.starship}/bin/starship init zsh)"
       source <(${pkgs.fzf}/bin/fzf --zsh)
-      eval "$(${pkgs.atuin}/bin/atuin init zsh --disable-up-arrow)"
+      eval "$(${pkgs-unstable.atuin}/bin/atuin init zsh --disable-up-arrow)"
       mcd() { mkdir -p "$1" && cd "$1"; }
       source ${pkgs.grc}/etc/grc.zsh
       source ${./config/zsh/ai.zsh}
