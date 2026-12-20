@@ -1,0 +1,18 @@
+{
+  name: 'Flat',
+  author: 'dotfiles',
+  license: 'CC0-1.0',
+  themeVersion: '1.0',
+  engineVersion: 1,
+  maxMenuRadius: 160,
+  centerTextWrapWidth: 95,
+  drawChildrenBelow: true,
+  drawSelectionWedges: false,
+  colors: {
+    'background-color': '#000000',
+    'text-color': '#cccccc',
+    'border-color': '#5f87af',
+    'hover-color': '#263238',
+  },
+  layers: [{ class: 'quick-key', content: 'quick-select-key' }, { class: 'icon-layer', content: 'icon' }],
+}

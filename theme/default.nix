@@ -814,7 +814,7 @@ let
       EOF
 
       cat > $out/kando.json <<'EOF'
-      {"background-color":"${bg}","text-color":"${fg}","border-color":"${accent}","hover-color":"${region}","wedge-color":"${fg}33","wedge-highlight-color":"${accent}55"}
+      {"background-color":"${bg}","text-color":"${fg}","border-color":"${accent}","hover-color":"${region}"}
       EOF
 
       cat > $out/mako.conf <<'EOF'
@@ -1087,7 +1087,7 @@ let
         kando=$cfg/kando/config.json
         mkdir -p "$cfg/kando"
         [ -s "$kando" ] || echo '{"version":"3.0.1","showIntroductionDialog":false,"enableAchievements":false,"enableAchievementNotifications":false,"enableVersionCheck":false}' > "$kando"
-        jq --slurpfile c "$dir/kando.json" '.menuThemeColors.default = $c[0] | .darkMenuThemeColors.default = $c[0]' "$kando" > "$kando.new" && mv "$kando.new" "$kando"
+        jq --slurpfile c "$dir/kando.json" '.menuThemeColors.flat = $c[0] | .darkMenuThemeColors.flat = $c[0]' "$kando" > "$kando.new" && mv "$kando.new" "$kando"
         makoctl reload 2>/dev/null || true
         mkdir -p "$cfg/luciole"
         cp --no-preserve=mode "$dir/luciole.toml" "$cfg/luciole/colors.toml"

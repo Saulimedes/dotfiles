@@ -60,6 +60,9 @@ let
       };
     };
 
+  elisp = name: icon: key: form: app name icon key "emacsclient -c -a emacs -e '${form}'";
+  workspaces = map toString (lib.range 1 4);
+
   menus = {
     inherit (kando) version;
     collections = [ ];
@@ -81,29 +84,71 @@ let
           };
           children = [
             (app "Terminal" "terminal" "T" "kitty")
-            (app "Browser" "globe" "B" "brave-origin")
-            (app "Emacs" "edit_note" "E" "emacsclient -c -a emacs")
+            (submenu "Browser" "globe" "B" [
+              (app "Brave" "shield" "B" "brave-origin")
+              (app "Firefox" "local_fire_department" "F" "firefox")
+              (app "Helium" "bubble_chart" "H" "helium")
+            ])
+            (submenu "Emacs" "edit_note" "E" [
+              (app "New frame" "open_in_new" "E" "emacsclient -c -a emacs")
+              (elisp "Agenda" "event" "A" "(progn (org-agenda nil \"a\") (delete-other-windows))")
+              (submenu "Capture" "add_notes" "C" [
+                (elisp "Todo" "check_box" "T" "(org-capture nil \"t\")")
+                (elisp "Journal" "book" "J" "(org-capture nil \"j\")")
+                (elisp "Note" "note" "N" "(org-capture nil \"n\")")
+                (elisp "Idea" "lightbulb" "I" "(org-capture nil \"i\")")
+              ])
+              (submenu "Roam" "hub" "R" [
+                (elisp "Find note" "search" "F" "(call-interactively (quote org-roam-node-find))")
+                (elisp "Today" "today" "T" "(org-roam-dailies-goto-today)")
+                (elisp "Log today" "edit_calendar" "L" "(org-roam-dailies-capture-today)")
+              ])
+              (elisp "Magit dotfiles" "commit" "G" "(magit-status \"~/dotfiles\")")
+              (elisp "Projects" "workspaces" "P" "(call-interactively (quote projectile-switch-project))")
+              (elisp "Recent files" "history" "F" "(call-interactively (quote consult-recent-file))")
+              (elisp "Feeds" "rss_feed" "N" "(elfeed)")
+            ])
             (app "Files" "folder" "F" "luciole")
-            (app "Mail" "mail" "M" "thunderbird")
+            (submenu "Chat" "chat" "C" [
+              (app "Telegram" "send" "T" "Telegram")
+              (app "Signal" "forum" "S" "signal-desktop")
+              (app "Matrix" "grid_view" "M" "element-desktop")
+              (app "Mail" "mail" "E" "thunderbird")
+            ])
             (submenu "Window" "select_window" "W" [
               (keys "Maximize" "open_in_full" "M" "MetaLeft+KeyM")
+              (keys "Fullscreen" "fullscreen" "F" "MetaLeft+KeyF")
               (keys "Snap right" "arrow_forward" "L" "MetaLeft+ShiftLeft+KeyL")
               (keys "Minimize" "minimize" "J" "MetaLeft+ShiftLeft+KeyJ")
-              (keys "Fullscreen" "fullscreen" "F" "MetaLeft+KeyF")
               (keys "Close" "close" "Q" "MetaLeft+KeyQ")
+              (keys "Show desktop" "desktop_windows" "D" "MetaLeft+KeyD")
               (keys "Snap left" "arrow_back" "H" "MetaLeft+ShiftLeft+KeyH")
             ])
+            (submenu "Workspaces" "view_carousel" "S" (
+              map (n: keys "Workspace ${n}" "counter_${n}" n "MetaLeft+Digit${n}") workspaces
+              ++ [
+                (submenu "Move window" "move_item" "M" (
+                  map (n: keys "Move to ${n}" "counter_${n}" n "MetaLeft+ShiftLeft+Digit${n}") workspaces
+                ))
+              ]
+            ))
             (submenu "Media" "play_circle" "A" [
               (item "Play / Pause" "play_pause" "P" (run "playerctl play-pause"))
               (item "Next" "skip_next" "N" (run "playerctl next"))
               (item "Mute" "volume_off" "M" (run "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
               (item "Previous" "skip_previous" "B" (run "playerctl previous"))
             ])
-            (submenu "System" "settings" "S" [
+            (submenu "System" "settings" "X" [
               (item "Lock" "lock" "L" (run "loginctl lock-session"))
               (keys "Screenshot" "screenshot_region" "S" "MetaLeft+ShiftLeft+KeyS")
               (keys "Clipboard" "content_paste" "V" "MetaLeft+KeyV")
               (keys "Next theme" "palette" "T" "MetaLeft+ShiftLeft+KeyT")
+              (submenu "Power" "power_settings_new" "P" [
+                (item "Log out" "logout" "L" (run "labwc --exit"))
+                (item "Suspend" "bedtime" "S" (run "systemctl suspend"))
+                (item "Reboot" "restart_alt" "R" (run "systemctl reboot"))
+                (item "Shut down" "power_off" "P" (run "systemctl poweroff"))
+              ])
             ])
           ];
         };
@@ -111,13 +156,40 @@ let
     ];
   };
   seed = pkgs.writeText "kando-menus.json" (builtins.toJSON menus);
+  settings = pkgs.writeText "kando-settings.json" (
+    builtins.toJSON {
+      inherit (kando) version;
+      menuTheme = "flat";
+      darkMenuTheme = "flat";
+      trayIconFlavor = "none";
+      sameShortcutBehavior = "close";
+      showIntroductionDialog = false;
+      enableAchievements = false;
+      enableAchievementNotifications = false;
+      enableVersionCheck = false;
+    }
+  );
 in
 {
   home.packages = [ kando ];
 
-  home.activation.kandoMenus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    f=${config.xdg.configHome}/kando/menus.json
-    [ -e "$f" ] || run install -Dm644 ${seed} "$f"
+  xdg.configFile = {
+    "kando/menu-themes/flat/theme.json5".source = ./config/kando/flat/theme.json5;
+    "kando/menu-themes/flat/theme.css".source = ./config/kando/flat/theme.css;
+  };
+
+  home.activation.kando = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    d=${config.xdg.configHome}/kando
+    jq=${pkgs.jq}/bin/jq
+    run mkdir -p "$d"
+    if [ ! -e "$d/menus.json" ] || { [ -e "$d/menus.seed.json" ] &&
+        [ "$($jq -S .menus "$d/menus.json")" = "$($jq -S .menus "$d/menus.seed.json")" ]; }; then
+      run install -m644 ${seed} "$d/menus.json"
+    fi
+    run install -m644 ${seed} "$d/menus.seed.json"
+    [ -s "$d/config.json" ] || run install -m644 ${settings} "$d/config.json"
+    $jq -s '.[0] * .[1]' "$d/config.json" ${settings} > "$d/config.json.new"
+    run mv "$d/config.json.new" "$d/config.json"
   '';
 
   systemd.user.services.kando = {
