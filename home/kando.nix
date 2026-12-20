@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   pkgs-unstable,
@@ -138,7 +139,7 @@ let
               (item "Next" "skip_next" "N" (run "playerctl next"))
               (item "Mute" "volume_off" "M" (run "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
               (item "Previous" "skip_previous" "B" (run "playerctl previous"))
-              (app "Psysonic" "library_music" "Y" "psysonic")
+              (app "Psysonic" "psysonic.svg" "Y" "psysonic" // { iconTheme = "custom"; })
             ])
             (submenu "System" "settings" "X" [
               (item "Lock" "lock" "L" (run "loginctl lock-session"))
@@ -162,6 +163,9 @@ let
     d=$(tr '\n' ' ' <${pkgs-unstable.emacs-pgtk}/share/icons/hicolor/scalable/apps/emacs.svg |
       grep -o '<path[^>]*id="path4237"' | grep -o ' d="[^"]*"')
     echo "<svg xmlns='http://www.w3.org/2000/svg' viewBox='85 85 342 342'><path fill='currentColor'$d/></svg>" > $out
+  '';
+  psysonicIcon = pkgs.runCommand "kando-psysonic.svg" { } ''
+    sed 's/fill:#ffffff/fill:currentColor/' ${inputs.psysonic}/public/p-small.svg > $out
   '';
   heliumIcon =
     pkgs.runCommand "kando-helium.svg"
@@ -202,6 +206,7 @@ in
     "kando/menu-themes/flat/theme.css".source = ./config/kando/flat/theme.css;
     "kando/icon-themes/custom/emacs.svg".source = emacsIcon;
     "kando/icon-themes/custom/helium.svg".source = heliumIcon;
+    "kando/icon-themes/custom/psysonic.svg".source = psysonicIcon;
   };
 
   home.activation.kando = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
