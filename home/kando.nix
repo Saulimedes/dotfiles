@@ -137,8 +137,8 @@ let
             (submenu "Media" "play_circle" "A" [
               (item "Play / Pause" "play_pause" "P" (run "playerctl play-pause"))
               (item "Next" "skip_next" "N" (run "playerctl next"))
-              (item "Mute" "volume_off" "M" (run "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
-              (item "Mute mic" "mic_off" "I" (run "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
+              (item "Mute / Unmute" "volume_off" "M" (run "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+              (item "Mic mute / unmute" "mic_off" "I" (run "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
               (item "Previous" "skip_previous" "B" (run "playerctl previous"))
               (app "Psysonic" "psysonic.svg" "Y" "psysonic" // { iconTheme = "custom"; })
             ])
