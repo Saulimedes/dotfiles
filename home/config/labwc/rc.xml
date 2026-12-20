@@ -14,6 +14,9 @@
     <windowRule identifier="*">
       <action name="SetDecorations" decorations="border" />
     </windowRule>
+    <windowRule identifier="menu.kando.Kando" title="Kando Menu" skipTaskbar="yes" skipWindowSwitcher="yes">
+      <action name="SetDecorations" decorations="none" />
+    </windowRule>
   </windowRules>
   <desktops>
     <popupTime>0</popupTime>
@@ -32,6 +35,7 @@
     <repeatDelay>250</repeatDelay>
     <default />
     <keybind key="Super_L" onRelease="yes"><action name="Execute" command="sh -c 'pkill -x fuzzel || fuzzel'" /></keybind>
+    <keybind key="W-z"><action name="Execute" command="kando --menu Main" /></keybind>
     <keybind key="W-space"><action name="Execute" command="fuzzel" /></keybind>
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
     <keybind key="W-S-Return"><action name="Execute" command="ghostty" /></keybind>

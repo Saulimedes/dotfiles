@@ -18,6 +18,7 @@ in
     ./emacs.nix
     ./projects.nix
     ./secrets.nix
+    ./kando.nix
   ];
 
   _module.args = { inherit theme; };
