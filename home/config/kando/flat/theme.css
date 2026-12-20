@@ -19,9 +19,9 @@
   }
 
   .icon-layer {
+    border-radius: 50%;
     position: absolute;
     box-sizing: border-box;
-    border: 1px solid var(--border-color);
     background-color: var(--background-color);
     transition: var(--menu-transition);
     z-index: 1;
@@ -64,7 +64,6 @@
   &.child.hovered > .icon-layer,
   &.active.hovered > .icon-layer {
     background-color: var(--hover-color);
-    border-width: 2px;
   }
 
   &.grandchild > .icon-layer {
@@ -72,7 +71,7 @@
     left: calc(-1 * var(--grandchild-size) / 2);
     width: var(--grandchild-size);
     height: var(--grandchild-size);
-    background-color: var(--border-color);
+    background-color: var(--background-color);
   }
 
   &.dragged {
@@ -82,11 +81,12 @@
   .connector {
     height: 2px;
     top: -1px;
-    background-color: var(--border-color);
+    background-color: var(--background-color);
     transition: var(--menu-transition);
   }
 
   .quick-key {
+    border-radius: 50%;
     position: absolute;
     top: calc(-1 * var(--dir-y, 0) * 34px);
     left: calc(-1 * var(--dir-x, 0) * 34px);

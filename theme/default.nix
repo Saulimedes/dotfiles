@@ -436,6 +436,8 @@ let
       magenta = c "base0E";
       noHash = s: lib.removePrefix "#" s;
       rgba = s: a: "rgba(${noHash s}${a})";
+      onAccent = if ratio "000000" (noHash accent) > ratio "ffffff" (noHash accent) then "000000" else "ffffff";
+      accentHover = mix (noHash accent) (if onAccent == "000000" then "ffffff" else "000000") 75;
       ansi = [
         (c "base00") red green yellow blue magenta cyan fg
         muted red green yellow blue magenta cyan (c "base07")
@@ -814,7 +816,7 @@ let
       EOF
 
       cat > $out/kando.json <<'EOF'
-      {"background-color":"${bg}","text-color":"${fg}","border-color":"${accent}","hover-color":"${region}"}
+      {"background-color":"${accent}","text-color":"#${onAccent}","border-color":"#${onAccent}","hover-color":"#${accentHover}"}
       EOF
 
       cat > $out/mako.conf <<'EOF'

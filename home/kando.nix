@@ -89,7 +89,7 @@ let
               (app "Firefox" "local_fire_department" "F" "firefox")
               (app "Helium" "bubble_chart" "H" "helium")
             ])
-            (submenu "Emacs" "edit_note" "E" [
+            ((submenu "Emacs" "edit_note" "E" [
               (app "New frame" "open_in_new" "E" "emacsclient -c -a emacs")
               (elisp "Agenda" "event" "A" "(progn (org-agenda nil \"a\") (delete-other-windows))")
               (submenu "Capture" "add_notes" "C" [
@@ -107,8 +107,9 @@ let
               (elisp "Projects" "workspaces" "P" "(call-interactively (quote projectile-switch-project))")
               (elisp "Recent files" "history" "F" "(call-interactively (quote consult-recent-file))")
               (elisp "Feeds" "rss_feed" "N" "(elfeed)")
-            ])
+            ]) // { icon = "gnuemacs"; iconTheme = "simple-icons"; })
             (app "Files" "folder" "F" "luciole")
+            (app "Mail" "mail" "M" "thunderbird")
             (submenu "Chat" "chat" "C" [
               (app "Telegram" "send" "T" "Telegram")
               (app "Signal" "forum" "S" "signal-desktop")
