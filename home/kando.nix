@@ -163,6 +163,20 @@ let
       grep -o '<path[^>]*id="path4237"' | grep -o ' d="[^"]*"')
     echo "<svg xmlns='http://www.w3.org/2000/svg' viewBox='85 85 342 342'><path fill='currentColor'$d/></svg>" > $out
   '';
+  heliumIcon =
+    pkgs.runCommand "kando-helium.svg"
+      {
+        nativeBuildInputs = [
+          pkgs.imagemagick
+          pkgs.potrace
+        ];
+      }
+      ''
+        magick ${pkgs.callPackage ../pkgs/helium.nix { }}/share/icons/hicolor/256x256/apps/helium.png \
+          -background black -flatten -channel R -separate -threshold 60% -negate \
+          -trim +repage -bordercolor white -border 8% -resize 1000% -threshold 50% pbm:- |
+          potrace -s -o - - | sed 's/fill="#000000"/fill="currentColor"/' > $out
+      '';
   seed = pkgs.writeText "kando-menus.json" (builtins.toJSON menus);
   settings = pkgs.writeText "kando-settings.json" (
     builtins.toJSON {
@@ -187,7 +201,7 @@ in
     "kando/menu-themes/flat/theme.json5".source = ./config/kando/flat/theme.json5;
     "kando/menu-themes/flat/theme.css".source = ./config/kando/flat/theme.css;
     "kando/icon-themes/custom/emacs.svg".source = emacsIcon;
-    "kando/icon-themes/custom/helium.svg".source = ./config/kando/helium.svg;
+    "kando/icon-themes/custom/helium.svg".source = heliumIcon;
   };
 
   home.activation.kando = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
