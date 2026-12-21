@@ -1,7 +1,8 @@
-{ ... }:
+{ lib, ... }:
 {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
 
     ../../modules/desktop.nix
     ../../modules/podman.nix
@@ -9,5 +10,6 @@
     ../../modules/apps.nix
     ../../modules/shares.nix
     ../../modules/syncthing.nix
-  ];
+  ]
+  ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
 }
