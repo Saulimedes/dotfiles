@@ -11,7 +11,6 @@
     ../../modules/podman.nix
     ../../modules/vpn.nix
     ../../modules/apps.nix
-    ../../modules/shares.nix
     ../../modules/syncthing.nix
     # ../../modules/pentest.nix
   ]

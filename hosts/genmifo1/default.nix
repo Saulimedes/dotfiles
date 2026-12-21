@@ -8,7 +8,6 @@
     ../../modules/podman.nix
     ../../modules/vpn.nix
     ../../modules/apps.nix
-    ../../modules/shares.nix
     ../../modules/syncthing.nix
   ]
   ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
