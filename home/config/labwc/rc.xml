@@ -76,6 +76,10 @@
     <keybind key="W-S-Right"><action name="ToggleSnapToEdge" direction="right" /></keybind>
     <keybind key="W-l"><action name="NextWindow" /></keybind>
     <keybind key="W-S-l"><action name="ToggleSnapToEdge" direction="right" /></keybind>
+    <keybind key="W-C-h"><action name="MoveToOutput" direction="left" wrap="no" /></keybind>
+    <keybind key="W-C-Left"><action name="MoveToOutput" direction="left" wrap="no" /></keybind>
+    <keybind key="W-C-l"><action name="MoveToOutput" direction="right" wrap="no" /></keybind>
+    <keybind key="W-C-Right"><action name="MoveToOutput" direction="right" wrap="no" /></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-S-Up"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-k"><action name="ToggleMaximize" /></keybind>
