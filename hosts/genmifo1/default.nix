@@ -18,5 +18,6 @@
   home-manager.users.becker.desktop.bar = {
     edge = "top";
     primaryOnly = true;
+    output = "HDMI-A-1"; # the wide 4K LG
   };
 }

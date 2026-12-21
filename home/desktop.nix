@@ -9,7 +9,12 @@ let
   barConfig = builtins.replaceStrings [ "@edge@" ] [ bar.edge ] (builtins.readFile ./config/sfwbar/sfwbar.config);
   barConfigFile = pkgs.writeText "sfwbar.config" barConfig;
   sfwbarPrimary = pkgs.writeShellScript "sfwbar-primary" ''
-    out=$(${pkgs.wlr-randr}/bin/wlr-randr | ${pkgs.gawk}/bin/awk '/^[^ ]/ { name = $1 } /Position: 0,0/ { print name; exit }')
+    out=${
+      if bar.output != null then
+        lib.escapeShellArg bar.output
+      else
+        "$(${pkgs.wlr-randr}/bin/wlr-randr | ${pkgs.gawk}/bin/awk '/^[^ ]/ { name = $1 } /Position: 0,0/ { print name; exit }')"
+    }
     cfg=$XDG_RUNTIME_DIR/sfwbar.config
     if [ -n "$out" ]; then
       ${pkgs.gnused}/bin/sed "s/^  mirror = .*/  monitor = \"$out\"/" ${barConfigFile} > "$cfg"
@@ -95,7 +100,13 @@ in
     primaryOnly = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "show the bar only on the output at position 0,0";
+      description = "show the bar only on the primary output: bar.output, else the one at position 0,0";
+    };
+    output = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "HDMI-A-1";
+      description = "connector name of the primary output for primaryOnly";
     };
   };
 
