@@ -1,5 +1,7 @@
 { lib, ... }:
 {
+  services.openssh.settings.PasswordAuthentication = lib.mkForce true;
+
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
