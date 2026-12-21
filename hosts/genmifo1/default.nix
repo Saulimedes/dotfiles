@@ -12,4 +12,6 @@
     ../../modules/syncthing.nix
   ]
   ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
+
+  services.openssh.settings.PasswordAuthentication = lib.mkForce true;
 }
