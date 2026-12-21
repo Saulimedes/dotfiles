@@ -9,7 +9,6 @@ let
     ebooks = "Ebooks";
     documents = "Documents";
     audiobooks = "Audiobooks";
-    stuff = "Stuff";
   };
 in
 {
