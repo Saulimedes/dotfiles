@@ -15,12 +15,12 @@
         '((regular
            :default-family "OpenMono Nerd"
            :default-weight regular
-           :default-height 120
+           :default-height 110
            :variable-pitch-family "OpenMono Nerd"
-           :variable-pitch-height 125
+           :variable-pitch-height 110
            :fixed-pitch-family "OpenMono Nerd"
            :fixed-pitch-weight regular
-           :fixed-pitch-height 120
+           :fixed-pitch-height 110
            :line-spacing 0.2))))
 
 (unless (daemonp)
