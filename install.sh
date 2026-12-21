@@ -61,7 +61,7 @@ nixos-install --root /mnt --no-root-passwd --flake "path:/mnt/etc/nixos#$host"
 printf 'becker:%s\n' "$(cat "$userpw")" | nixos-enter --root /mnt -c chpasswd
 
 mkdir -p /mnt/home/becker
-mkdir -p /mnt/home/becker/dotfiles
+mkdir -p /mnt/home/becker/dotfiles /mnt/home/becker/.config
 cp -a "$here"/. /mnt/home/becker/dotfiles/
 if [[ -f $identity ]]; then
   mkdir -p /mnt/home/becker/.config/git
