@@ -16,12 +16,6 @@ let
       DefaultSearchProviderKeyword = "ecosia.org";
       DefaultSearchProviderSearchURL = "https://www.ecosia.org/search?q={searchTerms}";
       DefaultSearchProviderSuggestURL = "https://ac.ecosia.org/autocomplete?q={searchTerms}&type=list";
-      ExtensionInstallForcelist = map (id: "${id};https://clients2.google.com/service/update2/crx") [
-        "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
-        "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
-        "gcknhkkoolaabfmlnjonogaaifnjlfnp" # FoxyProxy
-        "ngijfjcimmlajolmohfpjegneedaflpm" # Teams Caffeine
-      ];
     };
   };
   greeter = pkgs-unstable.noctalia-greeter;
