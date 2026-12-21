@@ -11,6 +11,7 @@
     swaylock
     swayidle
     wlopm
+    wlr-randr
     kanshi
     cliphist
     satty

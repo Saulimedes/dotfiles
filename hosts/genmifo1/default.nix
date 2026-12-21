@@ -14,4 +14,9 @@
   ++ lib.optional (builtins.pathExists ./disk-device.nix) ./disk-device.nix;
 
   services.openssh.settings.PasswordAuthentication = lib.mkForce true;
+
+  home-manager.users.becker.desktop.bar = {
+    edge = "top";
+    primaryOnly = true;
+  };
 }

@@ -5,6 +5,19 @@
   ...
 }:
 let
+  bar = config.desktop.bar;
+  barConfig = builtins.replaceStrings [ "@edge@" ] [ bar.edge ] (builtins.readFile ./config/sfwbar/sfwbar.config);
+  barConfigFile = pkgs.writeText "sfwbar.config" barConfig;
+  sfwbarPrimary = pkgs.writeShellScript "sfwbar-primary" ''
+    out=$(${pkgs.wlr-randr}/bin/wlr-randr | ${pkgs.gawk}/bin/awk '/^[^ ]/ { name = $1 } /Position: 0,0/ { print name; exit }')
+    cfg=$XDG_RUNTIME_DIR/sfwbar.config
+    if [ -n "$out" ]; then
+      ${pkgs.gnused}/bin/sed "s/^  mirror = .*/  monitor = \"$out\"/" ${barConfigFile} > "$cfg"
+    else
+      cp ${barConfigFile} "$cfg"
+    fi
+    exec ${pkgs.sfwbar}/bin/sfwbar -f "$cfg"
+  '';
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
   wallpaper = "%h/.config/theme/current/wallpaper.png";
   lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
@@ -74,13 +87,26 @@ let
     } extra;
 in
 {
+  options.desktop.bar = {
+    edge = lib.mkOption {
+      type = lib.types.enum [ "top" "bottom" ];
+      default = "bottom";
+    };
+    primaryOnly = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "show the bar only on the output at position 0,0";
+    };
+  };
+
+  config = {
   xdg.configFile = extensionFiles // {
     "labwc/rc.xml".source = ./config/labwc/rc.xml;
     "labwc/menu.xml".source = ./config/labwc/menu.xml;
     "labwc/environment".source = ./config/labwc/environment;
     "labwc/autostart".source = ./config/labwc/autostart;
     "labwc/shutdown".source = ./config/labwc/shutdown;
-    "sfwbar/sfwbar.config".source = ./config/sfwbar/sfwbar.config;
+    "sfwbar/sfwbar.config".source = barConfigFile;
     "sfwbar/battery.widget".source = ./config/sfwbar/battery.widget;
     "fuzzel/fuzzel.ini".text = ''
       include=${config.xdg.configHome}/theme/current/fuzzel.ini
@@ -118,7 +144,7 @@ in
   };
 
   systemd.user.services = {
-    sfwbar = service "Panel" "${pkgs.sfwbar}/bin/sfwbar" { Unit.StartLimitIntervalSec = 0; };
+    sfwbar = service "Panel" (if bar.primaryOnly then "${sfwbarPrimary}" else "${pkgs.sfwbar}/bin/sfwbar") { Unit.StartLimitIntervalSec = 0; };
     mako = service "Notification daemon" "${pkgs.mako}/bin/mako" { };
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     lid-screen = service "Screen off on closed lid" "${lidScreen}" { };
@@ -265,5 +291,6 @@ in
     enable = true;
     package = null; # brave-origin is installed system-wide
     extensions = map (id: { inherit id; }) braveExtensions;
+  };
   };
 }
