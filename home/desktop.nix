@@ -44,14 +44,6 @@ let
     "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
   ];
 
-  # uBlock Origin ships with Helium
-  heliumExtensions = [
-    bitwarden
-    tampermonkey
-    "gcknhkkoolaabfmlnjonogaaifnjlfnp" # FoxyProxy
-    "ngijfjcimmlajolmohfpjegneedaflpm" # Teams Caffeine
-  ];
-
   externalExtensions =
     dir: ids:
     map (id: {
@@ -61,7 +53,6 @@ let
 
   extensionFiles = lib.listToAttrs (
     externalExtensions "BraveSoftware/Brave-Origin" braveExtensions
-    ++ externalExtensions "net.imput.helium" heliumExtensions
   );
 
   service =
@@ -256,6 +247,17 @@ in
         | .brave.linkedin_embed_default = true
         | .brave.fb_embed_default = false
       ' "$prefs" > "$prefs.new" && mv -f "$prefs.new" "$prefs"
+    fi
+  '';
+
+  home.activation.heliumPreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dir=${config.xdg.configHome}/net.imput.helium
+    lock=$(readlink "$dir/SingletonLock" || true)
+    if [ -z "$lock" ] || ! kill -0 "''${lock##*-}" 2>/dev/null; then
+      mkdir -p "$dir/Default"
+      prefs="$dir/Default/Preferences"
+      [ -s "$prefs" ] || echo '{}' > "$prefs"
+      ${pkgs.jq}/bin/jq -c '.browser.custom_chrome_frame = false | .extensions.theme.system_theme = 1 | .helium.browser.layout = 2 | .helium.browser.rounded_frame = false | .helium.browser.show_avatar_button = false' "$prefs" > "$prefs.new" && mv -f "$prefs.new" "$prefs"
     fi
   '';
 

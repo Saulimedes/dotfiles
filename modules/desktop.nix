@@ -7,6 +7,23 @@
   ...
 }:
 let
+  heliumPackage = pkgs.callPackage ../pkgs/helium.nix {
+    policies = {
+      NewTabPageLocation = "about:blank";
+      DefaultBrowserSettingEnabled = false;
+      DefaultSearchProviderEnabled = true;
+      DefaultSearchProviderName = "Ecosia";
+      DefaultSearchProviderKeyword = "ecosia.org";
+      DefaultSearchProviderSearchURL = "https://www.ecosia.org/search?q={searchTerms}";
+      DefaultSearchProviderSuggestURL = "https://ac.ecosia.org/autocomplete?q={searchTerms}&type=list";
+      ExtensionInstallForcelist = map (id: "${id};https://clients2.google.com/service/update2/crx") [
+        "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
+        "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
+        "gcknhkkoolaabfmlnjonogaaifnjlfnp" # FoxyProxy
+        "ngijfjcimmlajolmohfpjegneedaflpm" # Teams Caffeine
+      ];
+    };
+  };
   greeter = pkgs-unstable.noctalia-greeter;
   cursor = pkgs.callPackage ../theme/thedot-cursor.nix { };
   theme = import ../theme { inherit pkgs lib; };
@@ -214,7 +231,7 @@ in
     kitty
     ghostty
     brave-origin
-    (pkgs.callPackage ../pkgs/helium.nix { })
+    heliumPackage
     telegram-desktop
     signal-desktop
     session-desktop
