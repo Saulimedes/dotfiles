@@ -65,6 +65,7 @@
             home-manager.nixosModules.home-manager
             ./modules/base.nix
             ./modules/users.nix
+            ./modules/openssh.nix
             ./modules/home.nix
             ./hosts/${hostname}
           ]

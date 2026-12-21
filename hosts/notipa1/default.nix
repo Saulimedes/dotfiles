@@ -1,15 +1,5 @@
 { lib, ... }:
 {
-  # enables SSH for remote rebuilds and admin from another machine on the LAN
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
-    };
-  };
-
   imports = [
     ./hardware-configuration.nix
     ./disko.nix
