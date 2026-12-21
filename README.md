@@ -99,18 +99,16 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
    cd ~/dotfiles && git add hosts && git commit -m "hardware config for <host>"
    ```
 
-### B. Existing NixOS machine (or migrating off the old chezmoi setup)
+### B. Existing NixOS machine
 
 ```sh
 git clone https://github.com/<you>/dotfiles ~/dotfiles && cd ~/dotfiles && git checkout nixos
-# migrating from chezmoi: mv ~/.local/share/chezmoi ~/dotfiles   (instead of cloning)
 nix run .#build notipa1                              # build first: no root, no switch
 sudo nixos-rebuild switch --flake ~/dotfiles#notipa1 # then switch (hostname is picked automatically afterwards)
 ```
 
 Existing files in the way of a link (an old `~/.config/foo`) make Home Manager refuse to activate and
-name the file: move it away and switch again. If you used chezmoi before, the old
-`~/.config/chezmoi/chezmoi.toml` is read once to seed your git identity.
+name the file: move it away and switch again.
 
 ### C. Adding a machine
 
@@ -126,7 +124,7 @@ name the file: move it away and switch again. If you used chezmoi before, the ol
 Do these once per machine:
 
 ```sh
-identity-setup                 # git/jj name + email, skip if seeded in A.3 or from chezmoi.toml
+identity-setup                 # git/jj name + email, skip if seeded in A.3
 ssh-keygen -t ed25519          # your own key; add the public key to GitHub
 cd ~/dotfiles && git remote set-url origin git@github.com:<you>/dotfiles.git   # if cloned over https
 sudo nixos-rebuild switch --flake ~/dotfiles   # second switch: now fetches the private OpenMono and other fonts over ssh

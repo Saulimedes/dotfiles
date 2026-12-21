@@ -78,16 +78,7 @@ in
 
   home.activation.identity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -f "$HOME/.config/git/identity" ]; then
-      old="$HOME/.config/chezmoi/chezmoi.toml"
-      if [ -f "$old" ]; then
-        n=$(sed -n 's/^ *name *= *"\(.*\)"/\1/p' "$old")
-        e=$(sed -n 's/^ *email *= *"\(.*\)"/\1/p' "$old")
-        run mkdir -p "$HOME/.config/git" "$HOME/.config/jj/conf.d"
-        printf '[user]\n  name = %s\n  email = %s\n' "$n" "$e" > "$HOME/.config/git/identity"
-        printf '[user]\nname = "%s"\nemail = "%s"\n' "$n" "$e" > "$HOME/.config/jj/conf.d/identity.toml"
-      else
-        echo "git identity missing: run identity-setup"
-      fi
+      echo "git identity missing: run identity-setup"
     fi
   '';
 
