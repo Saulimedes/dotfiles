@@ -23,6 +23,32 @@ let
     fi
     exec ${pkgs.sfwbar}/bin/sfwbar -f "$cfg"
   '';
+  volumeOsd = pkgs.writeShellScript "volume-osd" ''
+    get() { ${pkgs.wireplumber}/bin/wpctl get-volume "$1"; }
+    sink=$(get @DEFAULT_AUDIO_SINK@) src=$(get @DEFAULT_AUDIO_SOURCE@) id=0
+    show() {
+      id=$(${pkgs.libnotify}/bin/notify-send -a osd -p -r "$id" -t 1500 -h int:value:"$3" -i "$2" "$1")
+    }
+    ${pkgs.pulseaudio}/bin/pactl subscribe | ${pkgs.gnugrep}/bin/grep --line-buffered -E "'change' on (sink|source) #" |
+      while read -r _; do
+        s=$(get @DEFAULT_AUDIO_SINK@) m=$(get @DEFAULT_AUDIO_SOURCE@)
+        if [ "$s" != "$sink" ]; then
+          sink=$s
+          pct=$(echo "$s" | ${pkgs.gawk}/bin/awk '{ printf "%d", $2 * 100 + 0.5 }')
+          case $s in
+            *MUTED*) show "Muted" audio-volume-muted "$pct" ;;
+            *) show "Volume $pct%" audio-volume-high "$pct" ;;
+          esac
+        elif [ "$m" != "$src" ]; then
+          case "$m/$src" in
+            *MUTED*/*MUTED*) ;;
+            *MUTED*/*) show "Mic muted" microphone-sensitivity-muted 0 ;;
+            */*MUTED*) show "Mic on" audio-input-microphone 100 ;;
+          esac
+          src=$m
+        fi
+      done
+  '';
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
   wallpaper = "%h/.config/theme/current/wallpaper.png";
   lock = "${pkgs.swaylock}/bin/swaylock -f -C ${config.xdg.configHome}/theme/current/swaylock.conf";
@@ -144,8 +170,19 @@ in
       max-visible=4
       anchor=top-right
       include=${config.xdg.configHome}/theme/current/mako.conf
+      [app-name=osd]
+      anchor=bottom-center
+      width=260
+      history=0
     '';
   };
+
+  xdg.dataFile."dbus-1/services/fr.emersion.mako.service".text = ''
+    [D-BUS Service]
+    Name=org.freedesktop.Notifications
+    Exec=${pkgs.coreutils}/bin/false
+    SystemdService=mako.service
+  '';
 
   systemd.user.targets.labwc-session.Unit = {
     Description = "labwc session";
@@ -156,7 +193,13 @@ in
 
   systemd.user.services = {
     sfwbar = service "Panel" (if bar.primaryOnly then "${sfwbarPrimary}" else "${pkgs.sfwbar}/bin/sfwbar") { Unit.StartLimitIntervalSec = 0; };
-    mako = service "Notification daemon" "${pkgs.mako}/bin/mako" { };
+    mako = service "Notification daemon" "${pkgs.mako}/bin/mako" {
+      Service = {
+        Type = "dbus";
+        BusName = "org.freedesktop.Notifications";
+      };
+    };
+    volume-osd = service "Volume notifications" "${volumeOsd}" { };
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     lid-screen = service "Screen off on closed lid" "${lidScreen}" { };
     swayidle =
