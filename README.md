@@ -7,20 +7,8 @@
   <img src="https://img.shields.io/badge/distro-NixOS-5277C3?logo=nixos&logoColor=white" alt="NixOS">
   <img src="https://img.shields.io/badge/wm-labwc-2E3440" alt="labwc">
   <img src="https://img.shields.io/badge/editor-emacs-7F5AB6?logo=gnuemacs&logoColor=white" alt="Emacs">
-  <img src="https://img.shields.io/badge/shell-zsh-F15A24?logo=zsh&logoColor=white" alt="Zsh">
+  <img src="https://img.shields.io/badge/shell-zsh-F15A24?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTQgNmw2IDYtNiA2TTEzIDE4aDciLz48L3N2Zz4%3D" alt="Zsh">
 </p>
-
-# dotfiles
-
-NixOS flake for `notipa1` (notebook) and `genmifo1` (desktop), Home Manager and per-project shells.
-
-```
-hosts/       machines
-modules/     NixOS modules
-home/        Home Manager, plain configs in home/config, scripts in home/bin
-theme/       themes and the `theme` switcher
-templates/   nix flake init -t dotfiles#project|devops
-```
 
 ## Use
 
@@ -32,7 +20,7 @@ theme set NAME | next | toggle
 project-new DIR [devops]
 ```
 
-The checkout must live at `~/dotfiles`; `home/emacs` and `home/config/nvim` are linked live.
+The checkout must live at `~/dotfiles`; `home/emacs` is linked live.
 
 ## Install
 
