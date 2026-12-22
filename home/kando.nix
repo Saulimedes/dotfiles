@@ -115,7 +115,7 @@ let
               (app "Telegram" "send" "T" "Telegram")
               (app "Signal" "forum" "S" "signal-desktop")
               (app "Matrix" "grid_view" "M" "element-desktop")
-              (app "Mail" "mail" "E" "thunderbird")
+              (app "Thunderbird" "thunderbird" "E" "thunderbird" // brand)
             ])
             (submenu "Window" "select_window" "W" [
               (keys "Maximize" "open_in_full" "M" "MetaLeft+KeyM")
