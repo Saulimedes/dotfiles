@@ -1,41 +1,36 @@
 ;; -*- lexical-binding: t; -*-
-;; Enhanced Git integration with blame info and modeline indicators
 
-;; Git basics with magit
 (use-package magit
   :bind
-  ("M-g s" . magit-status)       ; Open Magit status buffer
-  ("M-g d" . magit-dispatch)     ; Open Magit dispatch popup
-  ("M-g b" . magit-blame)        ; Quick git blame
+  ("M-g s" . magit-status)
+  ("M-g d" . magit-dispatch)
+  ("M-g b" . magit-blame)
   :config
-  (setq magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1) ; Show Magit buffers in same window
+  (setq magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
   :init
-  (setq magit-save-repository-buffers 'dontask) ; Don't ask to save modified buffers when running Magit commands
-  (setq magit-repository-directories '(("~/Projects/" . 1))) ; Set the default Magit repository search path
-  (setq magit-auto-revert-mode t)) ; Auto-revert buffers when files change on disk
+  (setq magit-save-repository-buffers 'dontask)
+  (setq magit-repository-directories '(("~/Projects/" . 1)))
+  (setq magit-auto-revert-mode t))
 
-;; Jujutsu (jj) - Magit-style interface via majutsu
 (use-package majutsu
   :bind ("M-g j" . majutsu))
 
-;; Git blame information in the modeline with blamer
 (use-package blamer
-  :bind (("M-g B" . blamer-mode))  ; Toggle permanent inline blame
+  :bind (("M-g B" . blamer-mode))
   :custom
-  (blamer-idle-time 0.3)           ; Wait before showing blame
-  (blamer-min-offset 40)           ; Minimum offset from left side of window
-  (blamer-author-formatter " ✎ %s ") ; Format author string
-  (blamer-datetime-formatter "[%s]") ; Format datetime string
-  (blamer-commit-formatter " • %s") ; Format commit message
-  (blamer-max-commit-message-length 30) ; Maximum length of commit messages
-  (blamer-self-author-name "You") ; Name to use for self-authored code
+  (blamer-idle-time 0.3)
+  (blamer-min-offset 40)
+  (blamer-author-formatter " ✎ %s ")
+  (blamer-datetime-formatter "[%s]")
+  (blamer-commit-formatter " • %s")
+  (blamer-max-commit-message-length 30)
+  (blamer-self-author-name "You")
   :custom-face
   (blamer-face ((t :foreground "#7a88cf"
                    :background unspecified
                    :italic t
                    :height 0.9))))
 
-;; Show current git info in the modeline
 (use-package diff-hl
   :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
          (magit-post-refresh . diff-hl-magit-post-refresh))
@@ -45,24 +40,18 @@
   :config
   (setq diff-hl-draw-borders nil))
 
-;; Git timemachine for navigating through git history
 (use-package git-timemachine
   :bind ("M-g t" . git-timemachine-toggle))
 
-;; Browse remote repositories
 (use-package browse-at-remote
   :bind ("M-g r" . browse-at-remote))
 
-;; Show commit message at point
 (use-package git-messenger
   :bind ("M-g m" . git-messenger:popup-message)
   :config
   (setq git-messenger:show-detail t
         git-messenger:use-magit-popup t))
 
-;; Custom git-related functions
-
-;; Function to show git blame for current line
 (defun my/git-show-current-line-blame ()
   "Show git blame info for the current line."
   (interactive)
@@ -85,8 +74,6 @@
                  date
                  text)))))
 
-;; Bind the function
 (global-set-key (kbd "M-g l") 'my/git-show-current-line-blame)
-
 
 (provide 'init.git)

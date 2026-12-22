@@ -1,9 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; Modern completion stack: Vertico + Consult + Corfu + Cape
-
-;; ============================================================
-;; Minibuffer Completion: Vertico
-;; ============================================================
 
 (use-package vertico
   :demand t
@@ -23,10 +18,8 @@
   (vertico-scroll-margin 2)
   :init
   (vertico-mode)
-  ;; Vertico extensions
   (vertico-multiform-mode)
   :config
-  ;; Different display for different commands
   (setq vertico-multiform-commands
         '((consult-ripgrep buffer)
           (consult-git-grep buffer)
@@ -34,15 +27,10 @@
           (consult-imenu buffer)
           (consult-outline buffer))))
 
-;; Directory navigation extension
 (use-package vertico-directory
   :after vertico
   :ensure nil
   :hook (rfn-eshadow-update-overlay . vertico-directory-tidy))
-
-;; ============================================================
-;; Fuzzy Matching: Orderless
-;; ============================================================
 
 (use-package orderless
   :demand t
@@ -55,10 +43,6 @@
                                orderless-initialism
                                orderless-regexp)))
 
-;; ============================================================
-;; Rich Annotations: Marginalia
-;; ============================================================
-
 (use-package marginalia
   :demand t
   :bind (:map minibuffer-local-map ("M-A" . marginalia-cycle))
@@ -69,19 +53,13 @@
   :init
   (marginalia-mode))
 
-;; ============================================================
-;; Enhanced Commands: Consult
-;; ============================================================
-
 (use-package consult
   :demand t
-  :bind (;; C-x bindings
-         ("C-x b" . consult-buffer)
+  :bind (("C-x b" . consult-buffer)
          ("C-x 4 b" . consult-buffer-other-window)
          ("C-x 5 b" . consult-buffer-other-frame)
          ("C-x r b" . consult-bookmark)
          ("C-x p b" . consult-project-buffer)
-         ;; M-g bindings (goto)
          ("M-g e" . consult-compile-error)
          ("M-g f" . consult-flymake)
          ("M-g g" . consult-goto-line)
@@ -91,7 +69,6 @@
          ("M-g k" . consult-global-mark)
          ("M-g i" . consult-imenu)
          ("M-g I" . consult-imenu-multi)
-         ;; M-s bindings (search)
          ("M-s d" . consult-find)
          ("M-s g" . consult-grep)
          ("M-s G" . consult-git-grep)
@@ -100,7 +77,6 @@
          ("M-s L" . consult-line-multi)
          ("M-s k" . consult-keep-lines)
          ("M-s u" . consult-focus-lines)
-         ;; Other
          ("C-s" . consult-line)
          ("M-y" . consult-yank-pop))
   :custom
@@ -109,7 +85,6 @@
   (xref-show-xrefs-function #'consult-xref)
   (xref-show-definitions-function #'consult-xref)
   :config
-  ;; Preview on any key
   (consult-customize
    consult-theme :preview-key '(:debounce 0.2 any)
    consult-ripgrep consult-git-grep consult-grep
@@ -117,11 +92,6 @@
    consult-source-bookmark consult-source-file-register
    consult-source-recent-file consult-source-project-recent-file
    :preview-key '(:debounce 0.4 any)))
-
-;; ============================================================
-;; Context Actions: Embark
-;; ============================================================
-
 
 (use-package embark
   :demand t
@@ -140,10 +110,6 @@
   :after (embark consult)
   :demand t
   :hook (embark-collect-mode . consult-preview-at-point-mode))
-
-;; ============================================================
-;; In-Buffer Completion: Corfu
-;; ============================================================
 
 (use-package corfu
   :demand t
@@ -167,13 +133,11 @@
   (global-corfu-mode)
   (corfu-popupinfo-mode))
 
-;; Completion sources
 (use-package cape
   :demand t
   :config
   (advice-add 'eglot-completion-at-point :around #'cape-wrap-buster))
 
-;; Tmux pane completion - complete words visible in other tmux panes
 (defun my/tmux-live-p ()
   "Return non-nil if a tmux server is reachable.
 Checking `getenv' for \"TMUX\" is unreliable under the Emacs
@@ -209,12 +173,7 @@ which pane) is asking."
             (lambda (_) (my/tmux-pane-words)))
           :exclusive no)))))
 
-;; Many major modes set completion-at-point-functions buffer-locally,
-;; replacing rather than extending the global default - so adding cape
-;; sources to the default value (as above, via :init/add-to-list) never
-;; actually reaches real file buffers. after-change-major-mode-hook runs
-;; after the major mode (and its own CAPF setup) is fully done, so
-;; appending here, buffer-locally, is what actually works.
+;; modes set capfs buffer-locally, so append after the mode is set up
 (defvar-local my/cape-extra-capfs-added nil
   "Non-nil once `my/cape-add-extra-capfs' has run in this buffer.
 Both wrapping an already-wrapped capf again and re-adding cape-file
@@ -225,16 +184,7 @@ for the same buffer), so this must be idempotent.")
 (defun my/cape-add-extra-capfs ()
   (unless my/cape-extra-capfs-added
     (setq my/cape-extra-capfs-added t)
-    ;; The mode's own capf (e.g. elisp-completion-at-point) claims the
-    ;; position exclusively by default: if it has zero matching candidates
-    ;; for what you typed, completion stops right there instead of trying
-    ;; the sources below at all. cape-wrap-nonexclusive fixes that - but it
-    ;; calls its argument immediately (see its docstring: "Call CAPF..."),
-    ;; so it must be applied as :around advice on the existing function
-    ;; (lazy, invoked later whenever that capf actually runs), never
-    ;; mapped directly over the capf list, which would call each capf
-    ;; right now, at setup time, and store whatever one-off result that
-    ;; happened to produce - including nil - as a permanent list entry.
+    ;; advice, not mapcar: cape-wrap-nonexclusive calls the capf immediately
     (dolist (f completion-at-point-functions)
       (when (and (functionp f)
                  (not (advice-member-p #'cape-wrap-nonexclusive f)))
@@ -244,22 +194,15 @@ for the same buffer), so this must be idempotent.")
     (add-hook 'completion-at-point-functions #'my/cape-tmux 90 t)))
 (add-hook 'after-change-major-mode-hook #'my/cape-add-extra-capfs)
 
-;; *scratch* is created by Emacs itself at bootstrap, before this file (and
-;; the hook above) ever loads, so it never gets the hook treatment on any
-;; startup. Apply it here, once, directly.
+;; *scratch* predates the hook
 (when (get-buffer "*scratch*")
   (with-current-buffer "*scratch*"
     (my/cape-add-extra-capfs)))
 
-;; Icons for corfu
 (use-package nerd-icons-corfu
   :after corfu
   :config
   (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
-
-;; ============================================================
-;; Better Help
-;; ============================================================
 
 (use-package helpful
   :bind (("C-h f" . helpful-callable)
@@ -269,10 +212,6 @@ for the same buffer), so this must be idempotent.")
          ("C-h o" . helpful-symbol)
          ("C-c C-d" . helpful-at-point)))
 
-;; ============================================================
-;; Recent Files
-;; ============================================================
-
 (use-package recentf
   :ensure nil
   :custom
@@ -281,17 +220,11 @@ for the same buffer), so this must be idempotent.")
   :config
   (recentf-mode))
 
-;; ============================================================
-;; Consult-eglot - LSP symbol search via consult
-;; ============================================================
 (use-package consult-eglot
   :after (consult eglot)
   :bind (:map eglot-mode-map
               ("M-g s" . consult-eglot-symbols)))
 
-;; ============================================================
-;; Snippets: YASnippet
-;; ============================================================
 (use-package yasnippet
   :diminish yas-minor-mode
   :hook ((prog-mode . yas-minor-mode)
@@ -307,17 +240,11 @@ for the same buffer), so this must be idempotent.")
   (add-to-list 'yas-snippet-dirs yasnippet-snippets-dir t)
   (yas-reload-all))
 
-;; ============================================================
-;; Wgrep - Writable grep results
-;; ============================================================
 (use-package wgrep
   :custom
   (wgrep-auto-save-buffer t)
   (wgrep-change-readonly-file t))
 
-;; ============================================================
-;; Consult-dir - Quick directory switching
-;; ============================================================
 (use-package consult-dir
   :bind (("C-x C-d" . consult-dir)
          :map vertico-map

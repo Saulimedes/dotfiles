@@ -1,8 +1,5 @@
 ;; -*- lexical-binding: t; -*-
-;; gptel - LLM assistant, backed by Anthropic Claude. API key comes from the
-;; pass store via auth-source-pass (see init.code-tools.el): add it with
-;; `pass insert api.anthropic.com' (host must match exactly, gptel looks up
-;; by host "api.anthropic.com" / user "apikey").
+;; key: `pass insert api.anthropic.com' (user apikey)
 
 (use-package gptel
   :commands (gptel gptel-rewrite my/gptel-add-comments my/gptel-explain-code)
@@ -68,8 +65,6 @@ code.\n\n%s" code)
               (display-buffer (current-buffer)))
           (message "gptel explain request failed: %s" (plist-get info :status)))))))
 
-;; gptel-commit - Magit integration for generating commit messages from the
-;; staged diff, via the same gptel backend/model configured above.
 (use-package gptel-commit
   :after (gptel magit)
   :custom (gptel-commit-stream t))

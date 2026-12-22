@@ -1,10 +1,8 @@
 ;; -*- lexical-binding: t; -*-
-;; vundo
 (use-package vundo
   :config
   (setq vundo-compact-display t))
 
-;; restart emacs
 (use-package restart-emacs)
 
 (defun my/kill-buffer-quick ()
@@ -14,8 +12,6 @@
     (save-buffer))
   (kill-buffer (current-buffer)))
 
-;; Save file buffers when you leave them (buffer/window switch, focus loss)
-;; and after 5 s idle, so there is rarely anything left to ask about on close.
 (use-package super-save
   :custom
   (super-save-all-buffers t)
@@ -26,29 +22,22 @@
   (super-save-exclude '("\\.gpg\\'"))
   :config
   (super-save-mode 1)
-  ;; format-all runs from `before-save-hook': an idle save would reformat code
-  ;; under the cursor, so automatic saves skip it (C-x C-s still formats).
+  ;; idle saves skip format-all, C-x C-s still formats
   (with-eval-after-load 'format-all
     (define-advice format-all--buffer-from-hook (:around (fn &rest args) skip-on-super-save)
       (unless super-save-in-progress (apply fn args)))))
 
-;; clipmon: syncs system clipboard into kill-ring, browse with M-y
 (use-package clipmon
   :config
   (clipmon-mode 1)
   (clipmon-persist))
 
-;; Re-copy a past kill-ring entry to the clipboard, no insert
 (defun my/clipboard-select ()
   (interactive)
   (let ((entry (completing-read "Clipboard: " kill-ring nil t)))
     (kill-new entry)
     (message "Copied: %s" (truncate-string-to-width entry 60))))
 (global-set-key (kbd "C-c y") #'my/clipboard-select)
-
-;; ============================================================
-;; wcopy — watch clipboard and collect entries into a buffer
-;; ============================================================
 
 (defvar wcopy--timer nil "Timer for polling the clipboard.")
 (defvar wcopy--last nil "Last seen clipboard content.")
@@ -101,8 +90,6 @@
     (pop-to-buffer wcopy-buffer-name)
     (message "wcopy: on")))
 
-
-;; tldr - simplified man pages with examples
 (use-package tldr)
 
 (provide 'init.helper)

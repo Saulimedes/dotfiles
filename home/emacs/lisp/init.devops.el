@@ -1,9 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; DevOps: Kubernetes + AWS + GCP + Vault + Docker + Terraform/OpenTofu
-
-;; ============================================================
-;; Terraform / OpenTofu Mode
-;; ============================================================
 
 (use-package terraform-mode
   :mode ("\\.tf\\'" "\\.tfvars\\'")
@@ -12,20 +7,16 @@
   :custom
   (terraform-indent-level 2)
   :config
-  ;; Use tofu instead of terraform if available
   (when (executable-find "tofu")
     (setq terraform-format-on-save-mode-command "tofu"))
 
-  ;; Add terraform-ls to eglot
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
                  '(terraform-mode . ("terraform-ls" "serve")))))
 
-;; HCL mode for other HashiCorp files (Packer, Nomad, etc.)
 (use-package hcl-mode
   :mode ("\\.hcl\\'" "\\.nomad\\'" "\\.pkr\\.hcl\\'"))
 
-;; Terraform documentation lookup
 (defun terraform-doc-at-point ()
   "Look up Terraform documentation for resource at point."
   (interactive)
@@ -38,7 +29,6 @@
                             provider resource))
       (browse-url "https://registry.terraform.io/"))))
 
-;; Terraform helper functions
 (defun terraform-init ()
   "Run terraform/tofu init in current directory."
   (interactive)
@@ -75,7 +65,6 @@
       (special-mode)
       (switch-to-buffer buffer))))
 
-;; Terraform transient menu
 (with-eval-after-load 'transient
   (transient-define-prefix terraform-menu ()
     "Terraform/OpenTofu commands"
@@ -90,34 +79,23 @@
     ["Format"
      ("f" "Format buffer" terraform-format-buffer)]))
 
-;; Keybinding for terraform files
 (with-eval-after-load 'terraform-mode
   (define-key terraform-mode-map (kbd "C-c C-c") 'terraform-menu)
   (define-key terraform-mode-map (kbd "C-c C-d") 'terraform-doc-at-point))
-
-;; ============================================================
-;; Kubel - Interactive Kubernetes Management
-;; ============================================================
 
 (use-package kubel
   :commands (kubel kubel-namespaces)
   :custom
   (kubel-use-namespace-list 'on)
   :config
-  ;; Use vterm for exec if available
   (when (featurep 'vterm)
     (setq kubel-exec-shell 'vterm)))
 
-;; Additional kubernetes.el for overview
 (use-package kubernetes
   :commands (kubernetes-overview)
   :custom
   (kubernetes-poll-frequency 3600)
   (kubernetes-redraw-frequency 3600))
-
-;; ============================================================
-;; Kubectl Helper Functions
-;; ============================================================
 
 (defun kubectl-get-contexts ()
   "Get list of kubectl contexts."
@@ -196,10 +174,6 @@
      buffer)
     (message "Port forwarding: localhost:%s" (car (split-string ports ":")))))
 
-;; ============================================================
-;; AWS CLI Integration
-;; ============================================================
-
 (defun aws-get-profiles ()
   "Get list of AWS profiles."
   (split-string (shell-command-to-string
@@ -277,10 +251,6 @@
       (special-mode)
       (switch-to-buffer buffer))))
 
-;; ============================================================
-;; GCP CLI Integration
-;; ============================================================
-
 (defun gcp-get-projects ()
   "Get list of GCP projects."
   (split-string (shell-command-to-string
@@ -357,10 +327,6 @@
       (special-mode)
       (switch-to-buffer buffer))))
 
-;; ============================================================
-;; Vault Integration
-;; ============================================================
-
 (defun vault-set-address ()
   "Set VAULT_ADDR for current session."
   (interactive)
@@ -418,10 +384,6 @@
       (special-mode)
       (switch-to-buffer buffer))))
 
-;; ============================================================
-;; Docker Integration
-;; ============================================================
-
 (use-package docker
   :commands docker
   :bind ("C-c D" . docker)
@@ -440,14 +402,9 @@
       (special-mode)
       (switch-to-buffer buffer))))
 
-;; ============================================================
-;; Transient Menus (Magit-style)
-;; ============================================================
-
 (use-package transient
   :config
 
-  ;; Kubernetes menu
   (transient-define-prefix kubectl-menu ()
     "Kubectl commands"
     ["Context & Namespace"
@@ -461,7 +418,6 @@
      ("e" "Exec into pod" kubectl-exec)
      ("p" "Port forward" kubectl-port-forward)])
 
-  ;; AWS menu
   (transient-define-prefix aws-menu ()
     "AWS commands"
     ["Profile & Region"
@@ -475,7 +431,6 @@
     ["Connect"
      ("c" "SSM connect" aws-ssm-connect)])
 
-  ;; GCP menu
   (transient-define-prefix gcp-menu ()
     "GCP commands"
     ["Project & Region"
@@ -488,7 +443,6 @@
      ("s" "Storage buckets" gcp-storage-buckets)
      ("l" "Logs" gcp-logs)])
 
-  ;; Vault menu
   (transient-define-prefix vault-menu ()
     "Vault commands"
     ["Connection"
@@ -500,7 +454,6 @@
      ("k" "List path" vault-kv-list)
      ("g" "Get secret" vault-kv-get)])
 
-  ;; DevOps master menu
   (transient-define-prefix devops-menu ()
     "DevOps commands"
     [["Kubernetes"
@@ -526,10 +479,6 @@
      ["Docker"
       ("d" "Docker" docker)
       ("D" "Docker ps" docker-ps)]]))
-
-;; ============================================================
-;; Helm Charts
-;; ============================================================
 
 (use-package k8s-mode
   :hook (k8s-mode . yas-minor-mode))
@@ -581,10 +530,6 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
   (let ((default-directory dir))
     (compile "project-new .")))
 
-;; ============================================================
-;; Nix Flake Dev Shells
-;; ============================================================
-
 (defun nix-develop ()
   "Open a vterm (or shell) running `nix develop' in the current project."
   (interactive)
@@ -609,20 +554,14 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
   (interactive)
   (compile "nix flake update"))
 
-;; Global bindings
 (global-set-key (kbd "C-c k") 'kubectl-menu)
 (global-set-key (kbd "C-c a") 'aws-menu)
 (global-set-key (kbd "C-c G") 'gcp-menu)
 (global-set-key (kbd "C-c V") 'vault-menu)
 (global-set-key (kbd "C-c K") 'devops-menu)
 
-;; ============================================================
-;; Meow Leader Integration
-;; ============================================================
-
 (with-eval-after-load 'meow
   (meow-leader-define-key
-   ;; Kubernetes
    '("k" . (keymap))
    '("kk" . kubel)
    '("ko" . kubernetes-overview)
@@ -633,7 +572,6 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
    '("ke" . kubectl-exec)
    '("kp" . kubectl-port-forward)
 
-   ;; AWS
    '("K" . (keymap))
    '("Ka" . aws-menu)
    '("Kp" . aws-set-profile)
@@ -643,7 +581,6 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
    '("Kc" . aws-ssm-connect)
    '("Kw" . aws-whoami)
 
-   ;; GCP
    '("G" . (keymap))
    '("Gg" . gcp-menu)
    '("Gp" . gcp-set-project)
@@ -654,7 +591,6 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
    '("Gs" . gcp-storage-buckets)
    '("Gl" . gcp-logs)
 
-   ;; Vault
    '("v" . (keymap))
    '("vv" . vault-menu)
    '("va" . vault-set-address)
@@ -664,7 +600,6 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
    '("vk" . vault-kv-list)
    '("vg" . vault-kv-get)
 
-   ;; Terraform
    '("T" . (keymap))
    '("Tm" . terraform-menu)
    '("Ti" . terraform-init)
@@ -673,13 +608,11 @@ Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
    '("Tv" . terraform-validate)
    '("Ts" . terraform-state-list)
 
-   ;; Helm
    '("H" . (keymap))
    '("Ht" . helm-template)
    '("Hl" . helm-lint)
    '("Hd" . helm-dry-run)
 
-   ;; Nix
    '("N" . (keymap))
    '("Nn" . project-new)
    '("Ne" . nix-develop)

@@ -1,17 +1,13 @@
 ;; -*- lexical-binding: t; -*-
-;; Main init file — GC is managed by gcmh in init.performance.el
 
-;; Cache directory
 (defvar emacs-cache-directory (expand-file-name "~/.cache/emacs/"))
 (unless (file-exists-p emacs-cache-directory)
   (make-directory emacs-cache-directory t))
 
-;; Set the GNUPG home directory for package signatures
 (setq package-gnupghome-dir (expand-file-name "~/.gnupg"))
 (unless (file-exists-p package-gnupghome-dir)
   (make-directory package-gnupghome-dir t))
 
-;; Custom settings
 (setq custom-file (expand-file-name "custom.el" emacs-cache-directory))
 (unless (file-exists-p custom-file)
   (with-temp-buffer (write-file custom-file)))
@@ -24,24 +20,19 @@
 (require (quote use-package))
 (setq use-package-always-ensure nil)
 
-;; Nix puts packages on load-path but nothing loads their *-autoloads.el, so
-;; :init-time calls to autoloaded functions (e.g. vertico-mode) would fail with
-;; "void function". Load every autoloads file on load-path.
+;; Nix doesn't load *-autoloads.el, so :init calls to autoloads would fail.
 (dolist (dir load-path)
   (dolist (autoloads (file-expand-wildcards (expand-file-name "*-autoloads.el" dir) t))
     (load autoloads nil (quote nomessage))))
 
-;; Native compilation cache
 (when (boundp 'native-comp-eln-load-path)
   (setcar native-comp-eln-load-path
           (expand-file-name "eln-cache/" emacs-cache-directory)))
 
-;; Transient settings
 (setq transient-history-file (expand-file-name "transient/history.el" emacs-cache-directory))
 (setq transient-levels-file (expand-file-name "transient/levels.el" emacs-cache-directory))
 (setq transient-values-file (expand-file-name "transient/values.el" emacs-cache-directory))
 
-;; Sane defaults
 (setq-default
  display-line-numbers 'relative
  indent-tabs-mode nil
@@ -61,11 +52,9 @@
  initial-scratch-message nil
  ring-bell-function 'ignore)
 
-;; Enable useful minor modes
 (electric-pair-mode 1)
 (savehist-mode 1)
 
-;; Clipboard integration
 (setq select-enable-clipboard t
       select-enable-primary t)
 
@@ -76,17 +65,11 @@
   (unless (string-empty-p git-email)
     (setq user-mail-address git-email)))
 
-;; Misc better defaults
 (setopt use-short-answers t)
 (setq confirm-kill-processes nil)
-;; Killing a buffer with a live process (vterm, shell) asks separately; that
-;; query is not covered by `confirm-kill-processes' (which is for exiting Emacs).
+;; separate from `confirm-kill-processes'
 (remove-hook 'kill-buffer-query-functions #'process-kill-buffer-query-function)
-;; Daemon mode + multiple emacsclient frames/terminals: without this, a
-;; minibuffer/recursive-edit active on one terminal puts Emacs into
-;; "single keyboard" mode, and a *new* emacsclient connecting from another
-;; terminal while that's active hits "Terminal N is locked, cannot read
-;; from it" instead of just working independently.
+;; else a new emacsclient on another terminal hits "Terminal N is locked"
 (setq multiple-terminals-merge-keyboards t)
 (global-auto-revert-mode t)
 (setq context-menu-functions
@@ -97,7 +80,6 @@
         context-menu-dictionary))
 (context-menu-mode 1)
 
-;; Tree-sitter support (built-in for Emacs 29+)
 (when (and (fboundp 'treesit-available-p) (treesit-available-p))
   (dolist (entry '((c c-mode c-ts-mode)
                    (cpp c++-mode c++-ts-mode)
@@ -113,11 +95,9 @@
   (when (treesit-language-available-p 'rust)
     (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-ts-mode))))
 
-;; Better text editing defaults
 (add-hook 'text-mode-hook 'visual-line-mode)
 
-;; Loading additional Emacs Lisp files with error handling
-;; Not `user-emacs-directory': early-init.el points that at the cache dir.
+;; not `user-emacs-directory': early-init.el points that at the cache dir
 (let ((lisp-dir (expand-file-name "lisp" (file-name-directory
                                           (or load-file-name user-init-file))))
       (failed nil))
@@ -129,9 +109,7 @@
         (error (push (format "%s: %s" (file-name-nondirectory file)
                              (error-message-string err))
                      failed)))))
-  ;; One broken file must not stop the others, but it aborts the rest of that
-  ;; file silently, so surface it in *Warnings* instead of burying it in
-  ;; *Messages*.
+  ;; one broken file aborts only itself, surface it in *Warnings*
   (when failed
     (display-warning 'init
                      (concat "Failed to load (rest of each file was skipped):\n  "

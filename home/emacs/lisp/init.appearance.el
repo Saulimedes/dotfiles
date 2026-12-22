@@ -1,14 +1,12 @@
 ;; -*- lexical-binding: t; -*-
-;; Frame dimensions (push to preserve early-init.el settings)
+;; push, to keep early-init.el's entries
 (push '(width . 130) default-frame-alist)
 (push '(height . 40) default-frame-alist)
 
-;; Better frame behavior
 (setq frame-title-format '("%b - Emacs")
       frame-inhibit-implied-resize t
       frame-resize-pixelwise t)
 
-;; Font setup
 (use-package fontaine
   :init
   (setq fontaine-presets
@@ -29,21 +27,11 @@
 
 (setq-default line-spacing 0.2)
 
-;; Switching between a light and a dark theme (`modus-themes-toggle') changes
-;; `frame-background-mode', and Emacs then re-checks every frame's faces. The
-;; daemon's invisible initial frame never realizes faces defined after it
-;; was created, so that check dies with "Invalid face: appt-notification",
-;; aborts the switch and leaves the old theme enabled.
+;; the daemon's initial frame lacks later faces, so theme switches would abort
 (define-advice frame-set-background-mode (:around (orig frame &rest args) my/skip-daemon-initial-frame)
   (unless (equal (terminal-name (frame-terminal frame)) "initial_terminal")
     (apply orig frame args)))
 
-;; modus-operandi (modus-themes), not spacemacs-light: spacemacs-light
-;; leans lavender/purple. modus-themes' palette is neutral and
-;; high-contrast with no purple tint, and it's a well-maintained,
-;; accessibility-focused theme bundled with Emacs itself. SPC t t toggles
-;; to its dark twin modus-vivendi (`modus-themes-toggle'); terminal frames
-;; always use the dark one (see "Terminal" below).
 (defvar my/nix-theme-file "~/.config/theme/current/emacs.el"
   "Generated per theme by Nix (theme/default.nix); `theme` switches the symlink.")
 (defvar my/nix-theme-dark t "Non-nil when the active Nix theme is dark.")
@@ -132,7 +120,6 @@ theme accent; the other hues map to the theme's own hues."
 (my/fix-menu-face)
 (add-hook 'after-make-frame-functions #'my/fix-menu-face)
 
-;; Man-mode colors
 (use-package man
   :ensure nil
   :defer t
@@ -143,7 +130,6 @@ theme accent; the other hues map to the theme's own hues."
   (Man-underline ((t :foreground "#9FCA56" :underline t)))
   (Man-reverse ((t :foreground "#000000" :background "#D4D7D6"))))
 
-;; Highlight matching parentheses with better color
 (use-package paren
   :ensure nil
   :hook (after-init . show-paren-mode)
@@ -151,12 +137,10 @@ theme accent; the other hues map to the theme's own hues."
   (show-paren-when-point-inside-paren t)
   (show-paren-when-point-in-periphery t))
 
-;; Highlight current line
 (use-package hl-line
   :ensure nil
   :hook (after-init . global-hl-line-mode))
 
-;; pulsar - pulse line on jump (highlights whole line)
 (use-package pulsar
   :init
   (setq pulsar-pulse t
@@ -166,11 +150,8 @@ theme accent; the other hues map to the theme's own hues."
   :config
   (pulsar-global-mode 1))
 
-;; No beacon (cursor trail): it flashed on every point move, which made mouse
-;; selection look awful, and its timers spun the CPU in a daemon with tty + GUI
-;; frames. pulsar above is the only flash effect.
+;; no beacon: flashed on mouse selection, spun CPU in the daemon
 
-;; line numbers with better performance
 (use-package display-line-numbers
   :ensure nil
   :hook ((prog-mode text-mode) . display-line-numbers-mode)
@@ -178,7 +159,6 @@ theme accent; the other hues map to the theme's own hues."
   (setq display-line-numbers-type 'relative
         display-line-numbers-width-start t))
 
-;; Highlight indentation levels
 (use-package highlight-indent-guides
   :hook (prog-mode . highlight-indent-guides-mode)
   :custom
@@ -186,19 +166,7 @@ theme accent; the other hues map to the theme's own hues."
   (highlight-indent-guides-responsive 'top)
   (highlight-indent-guides-delay 0.1))
 
-;; ============================================================
-;; Mode line: custom windline-style (flat, thin accent bars)
-;; ============================================================
-;; Hand-built because every packaged modeline either shares one separator
-;; glyph between neighbors (powerline/spaceline: hover can't cover a single
-;; segment's edges) or has no separators at all (doom-modeline). Here each
-;; segment is its own "thin bar + text" run carrying one `mouse-face', so
-;; hovering recolors the bar and the text together - nothing is shared.
-;; Foreground-only coloring (no filled backgrounds) is what lets one hover
-;; face fit every segment. Colors come from standard faces, so any theme works.
-;; which-func is intentionally not shown: breadcrumb-mode's header-line
-;; already gives an imenu-based "what scope am I in" trail.
-;; winum itself is set up in init.workspace.el (keybindings live there too).
+;; hand-built so each segment's bar and text hover as one
 
 (defun my/number-to-roman (n)
   "Convert N to an uppercase Roman numeral string."
@@ -255,8 +223,7 @@ in where it has none."
                      body
                      (propertize "]" 'face hide))))
       (add-text-properties 0 (length s) (append '(mouse-face my/ml-hover) props) s)
-      ;; Plain gap outside the hover run: neighbors sharing one mouse-face
-      ;; symbol would otherwise highlight together as a single region.
+      ;; plain gap, else neighbors highlight as one region
       (concat s " "))))
 
 (defvar my/ml-buffer-map
@@ -396,14 +363,12 @@ in where it has none."
 
 (setq-default mode-line-format '(:eval (my/ml-render)))
 
-;; `highlight' face (hover on buttons/dired/completion): theme's dark
-;; foreground is illegible on its own blue background.
+;; theme's dark fg is illegible on its blue bg
 (defun my/fix-highlight-face (&rest _)
   (set-face-attribute 'highlight nil :foreground "#ffffff"))
 (my/fix-highlight-face)
 (add-hook 'after-make-frame-functions #'my/fix-highlight-face)
 
-;; Clean modeline padding
 (use-package spacious-padding
   :config
   (setq spacious-padding-widths
@@ -417,17 +382,11 @@ in where it has none."
   (unless (daemonp)
     (spacious-padding-mode 1)))
 
-;; ============================================================
-;; Solaire-mode - dim non-file buffers (VSCode-like)
-;; ============================================================
 (use-package solaire-mode
   :config
   (unless (daemonp)
     (solaire-global-mode +1)))
 
-;; ============================================================
-;; Git blame on-demand
-;; ============================================================
 (defun my/show-git-blame ()
   "Show git blame info for current line in minibuffer."
   (interactive)
@@ -452,12 +411,9 @@ in where it has none."
 
 (global-set-key (kbd "C-c g b") 'my/show-git-blame)
 
-;; ligatures with better setup
 (use-package ligature
   :config
-  ;; Enable ligatures in all modes
   (global-ligature-mode t)
-  ;; Use the following ligatures
   (ligature-set-ligatures 't '("|||>" "<|||" "<==>" "<!--" "####" "~~>" "***" "||=" "||>"
                              ":::" "::=" "=:=" "===" "==>" "=!=" "=>>" "=<<" "=/=" "!=="
                              "!!." ">=>" ">>=" ">>>" ">>-" ">->" "->>" "-->" "---" "-<<"
@@ -478,16 +434,9 @@ in where it has none."
                              "<!---" "Ef" "Et" "Hf" "Ht" "ff" "fff"
                              "th" "fi" "fl" "ft" "ffi" "ffl" "ri")))
 
-;; mode-line
-
-
-;; page-break-lines-mode
 (use-package page-break-lines
   :if (display-graphic-p))
 
-;; ============================================================
-;; Bracketed tabs
-;; ============================================================
 (defface my/tab-bracket '((t :inherit link :underline nil :weight bold))
   "Brackets of the selected tab.")
 (defface my/tab-current '((t :weight bold))
@@ -538,7 +487,7 @@ in where it has none."
          (selected (get-text-property 0 'selected name))
          (s (my/tab-bracketed name selected (get-text-property 0 'face name)))
          (end (length s)))
-    ;; The brackets need the tab's keymap properties too.
+    ;; brackets need the tab's keymap too
     (dolist (pos (list (cons 0 0) (cons (1- end) last)))
       (let ((props (copy-sequence (text-properties-at (cdr pos) name))))
         (cl-remf props 'face)
@@ -546,9 +495,6 @@ in where it has none."
     (put-text-property 0 end 'mouse-face (unless selected 'my/ml-hover) s)
     s))
 
-;; ============================================================
-;; Tab Line - built-in buffer tabs
-;; ============================================================
 (use-package tab-line
   :ensure nil
   :init
@@ -563,7 +509,6 @@ in where it has none."
     (if (display-graphic-p)
         (global-tab-line-mode 1)
       (global-tab-line-mode -1)))
-  ;; Filter out special buffers
   (setq tab-line-exclude-modes
         '(special-mode completion-list-mode help-mode
           messages-buffer-mode magit-mode))
@@ -578,17 +523,11 @@ in where it has none."
   (setq tab-line-tabs-function #'tab-line-tabs-buffer-groups)
 )
 
-;; ============================================================
-;; Breadcrumb - VSCode-like file path in header
-;; ============================================================
 (use-package breadcrumb
   :config
   (unless (daemonp)
     (breadcrumb-mode 1)))
 
-;; ============================================================
-;; Symbol overlay - highlight symbol at point (like VSCode)
-;; ============================================================
 (use-package symbol-overlay
   :hook (prog-mode . symbol-overlay-mode)
   :bind (:map symbol-overlay-mode-map
@@ -597,21 +536,12 @@ in where it has none."
               ("M-p" . symbol-overlay-switch-backward)
               ("M-c" . symbol-overlay-remove-all)))
 
-;; ============================================================
-;; Rainbow mode - colorize color strings
-;; ============================================================
 (use-package rainbow-mode
   :diminish
   :hook ((css-mode scss-mode html-mode web-mode) . rainbow-mode))
 
-;; ============================================================
-;; Visual fill column - soft wrap at fill-column (nice for prose)
-;; ============================================================
 (use-package visual-fill-column)
 
-;; ============================================================
-;; Save cursor position in files
-;; ============================================================
 (use-package saveplace
   :ensure nil
   :init
@@ -619,9 +549,6 @@ in where it has none."
   :config
   (save-place-mode 1))
 
-;; ============================================================
-;; Terminal: always the dark theme, on the terminal's own background
-;; ============================================================
 (defun my/terminal-dark-faces (frame)
   "Paint tty FRAME with `modus-vivendi', whatever theme GUI frames use.
 Themes are global, faces are not: the dark theme is loaded without enabling
@@ -640,8 +567,7 @@ inherit."
         (face-spec-set-2 face frame (face-spec-choose (nth 3 entry) frame)))))
   (set-face-attribute 'default frame :background "unspecified-bg")
   (set-frame-parameter frame 'background-mode 'dark)
-  ;; Modus fakes the mode line border on displays without :box support with
-  ;; an underline; a tty draws that under the text instead.
+  ;; modus fakes the border with an underline, drawn under text on a tty
   (dolist (face '(mode-line mode-line-active mode-line-inactive))
     (set-face-attribute face frame :underline nil :box nil)))
 
@@ -649,8 +575,7 @@ inherit."
   (dolist (frame (frame-list))
     (when (and (eq (framep frame) t) (frame-parameter frame 'my/tty-dark))
       (my/terminal-dark-faces frame))))
-;; Disabling the old theme recalculates every frame's faces too, after the
-;; new one was enabled, so both ends (and modus' own final hook) re-apply.
+;; disabling the old theme recalculates faces too
 (dolist (hook '(enable-theme-functions disable-theme-functions
                 modus-themes-after-load-theme-hook))
   (add-hook hook #'my/terminal-refresh-faces))
@@ -660,9 +585,8 @@ inherit."
   (unless (display-graphic-p)
     (set-frame-parameter nil 'my/tty-dark t)
     (my/terminal-dark-faces (selected-frame))
-    ;; Disable hl-line — it still tints even with unspecified-bg on some terminals
+    ;; hl-line still tints on some terminals
     (global-hl-line-mode -1)
-    ;; Disable GUI-only modes
     (when (bound-and-true-p spacious-padding-mode)
       (spacious-padding-mode -1))
     (when (bound-and-true-p breadcrumb-mode)
@@ -671,10 +595,6 @@ inherit."
       (solaire-global-mode -1))
     (global-tab-line-mode -1)
     (xterm-mouse-mode 1)))
-
-;; ============================================================
-;; Frame setup: apply theme + display modes per frame type
-;; ============================================================
 
 (defun my/setup-frame (frame)
   "Apply GUI/terminal-specific tweaks per frame type.
@@ -697,30 +617,17 @@ set foreground-color explicitly, not just background-color."
         (set-frame-parameter frame 'foreground-color
                               (face-foreground 'default frame t))
         (force-mode-line-update t))
-    ;; Terminal frame: dark faces for this frame only (FRAME, never nil: a nil
-    ;; frame would change every existing frame, GUI included).
+    ;; FRAME, never nil: nil would change every frame
     (with-selected-frame frame
       (my/terminal-setup)
       (force-mode-line-update t))))
 
-;; Fires for every new frame: daemon emacsclient connections and
-;; additional frames in a running session.
 (add-hook 'after-make-frame-functions #'my/setup-frame)
 
-;; No daemon theme-reload hook here (there was one): it existed only
-;; because spacemacs-theme/humanoid-themes baked truecolor-vs-fallback
-;; detection into their faces at load time, which breaks with zero frames
-;; at daemon startup. modus-themes does no such detection - its colors are
-;; correct immediately, daemon or not - so the reload was dead weight.
-
-;; Fires after init for the initial frame in non-daemon graphical mode.
 (unless (daemonp)
   (add-hook 'window-setup-hook
             (lambda () (my/setup-frame (selected-frame)))))
 
-;; ============================================================
-;; Daemon: one-time heavy setup on first graphical frame
-;; ============================================================
 (when (daemonp)
   (defvar my/daemon-display-initialized nil)
   (add-hook 'server-after-make-frame-hook

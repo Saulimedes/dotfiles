@@ -454,35 +454,35 @@ The yazi keymap, on top of =dirvish-mode-map=.
 #+begin_src emacs-lisp
 (with-eval-after-load 'dirvish
   (let ((map dirvish-mode-map))
-    (keymap-set map "h" #'my/dirvish-h)             ; leave / collapse
-    (keymap-set map "l" #'my/dirvish-l)             ; smart-enter (via dired-open)
+    (keymap-set map "h" #'my/dirvish-h)
+    (keymap-set map "l" #'my/dirvish-l)
     (keymap-set map "RET" #'my/dirvish-l)
-    (keymap-set map "<left>" #'my/dirvish-h)        ; arrow keys mirror h / l
+    (keymap-set map "<left>" #'my/dirvish-h)
     (keymap-set map "<right>" #'my/dirvish-l)
     (keymap-set map "." #'dired-omit-mode)
     (keymap-set map "H" #'dirvish-history-go-backward)
     (keymap-set map "L" #'dirvish-history-go-forward)
-    (keymap-set map "T" #'dirvish-layout-toggle)    ; toggle-pane
+    (keymap-set map "T" #'dirvish-layout-toggle)
     (keymap-set map "TAB" #'dirvish-subtree-toggle)
     (keymap-set map "<backtab>" #'dirvish-subtree-clear)
-    (keymap-set map "/" #'my/dirvish-find)           ; find (focus, keep all)
-    (keymap-set map "F" #'dirvish-narrow)            ; filter (hide the rest)
+    (keymap-set map "/" #'my/dirvish-find)           ; keep all
+    (keymap-set map "F" #'dirvish-narrow)            ; hide the rest
     (keymap-set map "n" #'my/dirvish-find-next)
     (keymap-set map "N" #'my/dirvish-find-prev)
     (keymap-set map "s" #'dirvish-fd)
     (keymap-set map "," #'dirvish-quicksort)
     (keymap-set map "?" #'dirvish-dispatch)
     (keymap-set map "z" #'find-file-zoxide)
-    (keymap-set map "f" #'my/dirvish-jump-to-char)  ; jump-to-char
+    (keymap-set map "f" #'my/dirvish-jump-to-char)
     (keymap-set map "y" #'my/dirvish-yank)
     (keymap-set map "x" #'my/dirvish-cut)
-    (keymap-set map "p" #'my/dirvish-paste)         ; smart-paste
+    (keymap-set map "p" #'my/dirvish-paste)
     (keymap-set map "a" #'my/dirvish-create)
     (keymap-set map "r" #'dired-do-rename)
     (keymap-set map "G" (lambda () (interactive) (my/dirvish-goto-edge t)))
     (keymap-set map "g" my/dirvish-g-map)
-    (keymap-set map "M" #'my/dirvish-mount)         ; mount
-    (keymap-set map "C-d" #'my/dired-diff-marked)   ; diff
+    (keymap-set map "M" #'my/dirvish-mount)
+    (keymap-set map "C-d" #'my/dired-diff-marked)
     (keymap-set map "<mouse-1>" #'dirvish-subtree-toggle-or-open)
     (keymap-set map "<mouse-3>" #'dired-mouse-find-file)))
 #+end_src

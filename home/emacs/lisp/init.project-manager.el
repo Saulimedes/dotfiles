@@ -1,18 +1,13 @@
 ;; -*- lexical-binding: t; -*-
-;; Project-specific workflows and configurations
-;; Provides per-project settings, directory management, and org integration
 
-;; Base project management with project.el
 (use-package project
-  :ensure nil  ;; Built into Emacs
+  :ensure nil
   :custom
   (project-switch-commands 'project-find-file)
   :config
-  ;; Store project-specific settings
   (defvar project-local-variables (make-hash-table :test 'equal)
     "Hash table for project-specific variables.")
   
-  ;; Project-specific variables
   (defmacro defprojectvar (name &optional default docstring)
     "Define a project-specific variable NAME with DEFAULT value and DOCSTRING."
     `(progn
@@ -29,7 +24,6 @@
              (puthash (cons ',name (project-root project)) value project-local-variables)
              value)))))
   
-  ;; Define project-specific variables
   (defprojectvar org-file nil "Project-specific org file.")
   (defprojectvar notes-directory nil "Project-specific notes directory.")
   (defprojectvar compile-command nil "Project-specific compile command.")
@@ -39,7 +33,6 @@
   (defprojectvar todo-tags nil "Project-specific TODO tags for org mode.")
   (defprojectvar known-directories nil "List of important project directories.")
   
-  ;; Add command to edit project variables
   (defun project-edit-variables ()
     "Edit variables for the current project."
     (interactive)
@@ -75,9 +68,6 @@
           (goto-char (point-min)))
         (switch-to-buffer buffer-name)))))
 
-;; Project-command menu (projectile itself is configured once, canonically,
-;; in init.projectile.el — this only defines a function, so it doesn't need
-;; projectile loaded yet).
 (defun projectile-project-command-menu ()
   "Show menu of project commands."
   (interactive)
@@ -107,7 +97,6 @@
      ((string= command "new note")
       (projectile-create-project-note)))))
 
-;; Project-specific directory management
 (defun projectile-known-directories ()
   "Show known directories for this project and jump to one."
   (interactive)
@@ -123,7 +112,6 @@
                                       dirs))))
       (dired (expand-file-name dir root)))))
 
-;; Project-specific org-mode integration
 (defun projectile-open-project-org-file ()
   "Open the org file for the current project."
   (interactive)
@@ -146,7 +134,6 @@
             (save-buffer))
           (set-project-org-file default-file project))))))
 
-;; Project-specific note taking
 (defun projectile-create-project-note ()
   "Create a new note in the project notes directory."
   (interactive)
@@ -171,7 +158,6 @@
         (insert "#+FILETAGS: :note:project:\n\n")
         (save-buffer)))))
 
-;; Project-specific agenda view
 (defun projectile-project-agenda ()
   "Show agenda for the current project."
   (interactive)
@@ -182,7 +168,6 @@
           (org-agenda nil "t"))
       (message "No project org file defined. Use M-x projectile-open-project-org-file to create one."))))
 
-;; Org-mode capture template for project tasks
 (with-eval-after-load 'org-capture
   (add-to-list 'org-capture-templates
                '("p" "Project Task" entry
@@ -193,7 +178,6 @@
                               "Tasks")
                  "* TODO %?\n%i\n%a")))
 
-;; Easy directory switching within a project
 (defun projectile-find-project-dir ()
   "Find a directory within the current project."
   (interactive)
@@ -202,9 +186,6 @@
          (dir (completing-read "Project directory: " dirs)))
     (dired (expand-file-name dir root))))
 
-;; ============================================================
-;; Direnv integration (single source for envrc-global-mode)
-;; ============================================================
 (use-package envrc
   :diminish envrc-mode
   :init
@@ -212,8 +193,7 @@
   :config
   (require 'cl-lib)
   (envrc-global-mode)
-  ;; Dedupes stale entries and fixes PWD, which direnv never touches, so
-  ;; subshells spawned here see the right cwd instead of falling back globally.
+  ;; also fixes PWD, which direnv never touches
   (defun my/fixup-process-environment (&rest _)
     (when (local-variable-p 'process-environment)
       (let ((seen (make-hash-table :test 'equal)) result
@@ -227,12 +207,10 @@
           (push (concat "PWD=" pwd) result))
         (setq-local process-environment (nreverse result)))))
   (add-hook 'envrc-mode-hook #'my/fixup-process-environment)
-  ;; envrc only advises shell-command, but shell-command-to-string switches
-  ;; buffers before calling it, so the env capture happens too late there too.
+  ;; envrc only advises shell-command, which this calls too late
   (advice-add 'shell-command-to-string :around #'envrc-propagate-environment)
   :bind-keymap ("C-c E" . envrc-command-map))
 
-;; Persist project-specific variables
 (defun save-project-variables ()
   "Save project variables to a file."
   (interactive)
@@ -251,9 +229,7 @@
         (setq project-local-variables (read (current-buffer))))
       (message "Project variables loaded from %s" file))))
 
-;; Load project variables on startup
 (add-hook 'after-init-hook 'load-project-variables)
-;; Save project variables when Emacs exits
 (add-hook 'kill-emacs-hook 'save-project-variables)
 
 (provide 'init.project-manager)

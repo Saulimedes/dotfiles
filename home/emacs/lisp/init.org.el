@@ -1,5 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; Enhanced Org Mode setup for productivity
 (use-package f)
 (use-package org
   :hook ((org-mode . org-indent-mode)
@@ -24,7 +23,6 @@
   (org-fontify-done-headline t)
   (org-fontify-quote-and-verse-blocks t)
   :config
-  ;; Better org capture templates
   (setq org-capture-templates
         '(("t" "Todo" entry (file+headline (concat org-directory "/agenda.org") "Tasks")
            "* TODO %?\n  %i\n  %a")
@@ -35,11 +33,9 @@
           ("i" "Idea" entry (file+headline (concat org-directory "/ideas.org") "Ideas")
            "* %?\n  %i\n  %a")))
   
-  ;; Set org todo keywords
   (setq org-todo-keywords
         '((sequence "TODO(t)" "NEXT(n)" "IN-PROGRESS(p)" "WAITING(w)" "SOMEDAY(s)" "|" "DONE(d)" "CANCELLED(c)")))
   
-  ;; Add colors to todo items
   (setq org-todo-keyword-faces
         '(("TODO" . (:foreground "firebrick2" :weight bold))
           ("NEXT" . (:foreground "OrangeRed" :weight bold))
@@ -49,7 +45,6 @@
           ("DONE" . (:foreground "forest green" :weight bold))
           ("CANCELLED" . (:foreground "gray50" :weight bold)))))
 
-;; Better looking org mode
 (use-package org-modern
   :hook (org-mode . org-modern-mode)
   :custom
@@ -63,7 +58,6 @@
   (org-modern-block-fringe t)
   (org-modern-block-name '("" . " ")))
 
-;; Supercharge agenda view
 (use-package org-super-agenda
   :after org-agenda
   :config
@@ -88,18 +82,12 @@
                  :scheduled future)))
   (org-super-agenda-mode))
 
-;; Org-mode keybindings (Meow compatible)
 (global-set-key (kbd "C-c o a") 'org-agenda)
 (global-set-key (kbd "C-c o c") 'org-capture)
 (global-set-key (kbd "C-c o l") 'org-store-link)
 (global-set-key (kbd "C-c o b") 'org-switchb)
 
-;; ============================================================
-;; Org-roam - Zettelkasten / knowledge graph
-;; ============================================================
-;; The kb's .dir-locals.el sets these two. They are unsafe by default, so the
-;; first visit prompts, and a daemon restoring a kb note at startup has no tty
-;; to answer on (the prompt froze the GUI frame and made `e' hang).
+;; safe-listed: the kb .dir-locals.el prompt hangs a tty-less daemon
 (dolist (kv `((org-roam-directory . ,(expand-file-name "~/Documents/org/kb"))
               (org-roam-db-location . ,(expand-file-name "~/Documents/org/kb/org-roam.db"))))
   (add-to-list 'safe-local-variable-values kv))
@@ -141,11 +129,8 @@
   :config
   (org-roam-db-autosync-mode))
 
-;; Flyspell for prose (comments in prog-mode), checks English + German at once
 (when (executable-find "hunspell")
-  ;; ispell-set-spellchecker-params is not autoloaded: calling it at top level
-  ;; raised void-function and aborted the rest of this file (pomodoro, epub
-  ;; export, the SPC S keys), so it has to wait for ispell.el.
+  ;; not autoloaded, must wait for ispell.el
   (with-eval-after-load 'ispell
     (setq ispell-program-name "hunspell"
           ispell-dictionary "en_US,de_DE")
@@ -154,9 +139,6 @@
   (add-hook 'prog-mode-hook 'flyspell-prog-mode)
   (add-hook 'text-mode-hook 'flyspell-mode))
 
-;; ============================================================
-;; Org-Pomodoro - Pomodoro technique for org tasks
-;; ============================================================
 (use-package org-pomodoro
   :after org
   :bind (:map org-mode-map
@@ -171,12 +153,8 @@
   (org-pomodoro-play-sounds t)
   (org-pomodoro-keep-killed-pomodoro-time t)
   :config
-  ;; Show pomodoro in modeline
   (setq org-pomodoro-format " %s"))
 
-;; ============================================================
-;; ox-epub - Export Org files to EPUB
-;; ============================================================
 (use-package ox-epub
   :after ox)
 

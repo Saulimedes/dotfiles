@@ -1,5 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; Modern dashboard with project workflow integration
 
 (defgroup my/dashboard nil
   "Dashboard settings."
@@ -8,9 +7,6 @@
 (defvar my/dashboard-buffer-name "*Dashboard*"
   "Name of the dashboard buffer.")
 
-;; ============================================================
-;; Faces
-;; ============================================================
 (defface my/dashboard-banner
   '((t :inherit font-lock-keyword-face :height 1.3))
   "Face for dashboard banner.")
@@ -71,10 +67,6 @@
     (agenda . 4)
     (roam . 5))
   "Items to show on dashboard with counts.")
-
-;; ============================================================
-;; Helper functions
-;; ============================================================
 
 (defun my/dashboard--insert-centered (text)
   "Insert TEXT centered in the window."
@@ -160,10 +152,6 @@ right-aligned on the line below instead of inline."
   (if (fboundp 'nerd-icons-icon-for-file)
       (concat (nerd-icons-icon-for-file file) " ")
     ""))
-
-;; ============================================================
-;; Section renderers
-;; ============================================================
 
 (defun my/dashboard--insert-recents (count)
   "Insert COUNT recent files."
@@ -315,11 +303,6 @@ does not have to load org-roam or open sqlite at startup."
                               'face 'my/dashboard-path))
           (insert "\n"))))))
 
-;; ============================================================
-;; Celestial / planetary section
-;; ============================================================
-
-;; Location: Weilheim in Oberbayern
 (setq calendar-latitude 47.84
       calendar-longitude 11.14
       calendar-location-name "Weilheim, DE")
@@ -379,14 +362,12 @@ does not have to load org-roam or open sqlite at startup."
          (phases (lunar-phase-list month year))
          (next-phase nil)
          (prev-phase nil))
-    ;; Find surrounding phases
     (dolist (phase phases)
       (let ((phase-abs (calendar-absolute-from-gregorian (car phase))))
         (if (<= phase-abs today)
             (setq prev-phase phase)
           (unless next-phase
             (setq next-phase phase)))))
-    ;; If no next phase found, check next month
     (unless next-phase
       (let* ((next-month (if (= month 12) 1 (1+ month)))
              (next-year (if (= month 12) (1+ year) year)))
@@ -398,7 +379,6 @@ does not have to load org-roam or open sqlite at startup."
                        (calendar-absolute-from-gregorian (car next-phase))))
            (days-to (when next-abs (- next-abs today)))
            (next-type (when next-phase (nth 2 next-phase)))
-           ;; 0=new 1=first-quarter 2=full 3=last-quarter
            (prev-type (if prev-phase (nth 2 prev-phase) 0))
            (phase-name (pcase prev-type
                          (0 "New Moon (waxing)")
@@ -440,9 +420,8 @@ does not have to load org-roam or open sqlite at startup."
                (night-length (- 1440 day-length))
                (day-hour-len (/ (float day-length) 12))
                (night-hour-len (/ (float night-length) 12))
-               ;; Starting planet index in Chaldean sequence for each day
-               ;; Sun=0 Mon=1 Tue=2 etc -> Chaldean start indices
-               (day-starts '(3 6 2 5 1 4 0)) ;; Sun Mon Tue Wed Thu Fri Sat
+               ;; Chaldean start index per weekday, Sun..Sat
+               (day-starts '(3 6 2 5 1 4 0))
                (start-idx (nth dow day-starts))
                (is-day (and (>= current-minutes sunrise-min)
                             (< current-minutes sunset-min)))
@@ -457,19 +436,12 @@ does not have to load org-roam or open sqlite at startup."
           (list planet (1+ (mod hour-num 12)) is-day))
       (list "unknown" 0 t))))
 
-;; ============================================================
-;; Main dashboard
-;; ============================================================
-
 (defvar my/moon-sigils
-  ;; Emoji moon-phase glyphs, not plain geometric-shapes-block circles: the
-  ;; latter render tiny (BerkeleyMono draws them at bullet-point size), while
-  ;; emoji codepoints fall back to a color emoji font at full glyph size,
-  ;; matching the zodiac/planet symbols' visual weight.
-  '((0 . "🌑")   ; new moon
-    (1 . "🌓")   ; first quarter
-    (2 . "🌕")   ; full moon
-    (3 . "🌗"))  ; last quarter
+  ;; emoji, not geometric circles: those render tiny in BerkeleyMono
+  '((0 . "🌑")
+    (1 . "🌓")
+    (2 . "🌕")
+    (3 . "🌗"))
   "Moon phase sigils.")
 
 (defvar my/zodiac-glyphs
@@ -540,8 +512,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
   (let ((inhibit-read-only t))
     (erase-buffer)
 
-    ;; Banner - PNG in GUI, braille ASCII art in terminal (an image spec
-    ;; is meaningless on a tty anyway).
     (if (and (display-graphic-p) (file-exists-p my/dashboard-banner-image))
         (let* ((image (create-image my/dashboard-banner-image nil nil
                                      :max-width 280
@@ -566,11 +536,9 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
           (insert "\n"))))
     (insert "\n")
 
-    ;; Quote
     (my/dashboard--insert-quote)
     (insert "\n")
 
-    ;; Sections
     (dolist (item my/dashboard-items)
       (let ((section (car item))
             (count (cdr item)))
@@ -589,7 +557,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
 
     (my/dashboard--insert-separator)
 
-    ;; Init stats
     (insert "    ")
     (insert (propertize (format "%.2fs  %d features  %s"
                                 (float-time (time-subtract after-init-time before-init-time))
@@ -598,7 +565,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
                         'face 'my/dashboard-dim))
     (insert "\n\n")
 
-    ;; Quick actions in two lines
     (insert "    ")
     (insert (propertize "[f]" 'face 'my/dashboard-shortcut))
     (insert (propertize " find  " 'face 'my/dashboard-dim))
@@ -633,7 +599,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
     (insert (propertize " quit" 'face 'my/dashboard-dim))
     (insert "\n")
 
-    ;; Move to first button
     (goto-char (point-min))
     (ignore-errors (forward-button 1 nil nil t))))
 
@@ -665,7 +630,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
   (local-set-key (kbd "g") #'my/dashboard-refresh)
   (local-set-key (kbd "q") #'save-buffers-kill-terminal)
 
-  ;; Navigation
   (local-set-key (kbd "j") #'forward-button)
   (local-set-key (kbd "k") #'backward-button)
   (local-set-key (kbd "RET") #'push-button)
@@ -704,14 +668,6 @@ Uses the Placidus-like approximation: house 1 starts at sunrise."
   (interactive)
   (switch-to-buffer (my/create-dashboard)))
 
-;; ============================================================
-;; Startup integration
-;; ============================================================
-
-;; initial-buffer-choice is the standard mechanism for this: emacsclient with
-;; no target file obeys it directly, and it leaves an explicit file/dir
-;; target alone (unlike a hook, which needs a manual "was *scratch* still
-;; current" check). Works uniformly for daemon and non-daemon starts.
 (setq initial-buffer-choice #'my/create-dashboard)
 
 (defun my/dashboard-retheme (&rest _)

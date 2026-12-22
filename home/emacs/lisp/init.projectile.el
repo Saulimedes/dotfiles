@@ -1,28 +1,19 @@
 ;; -*- lexical-binding: t; -*-
-;; Enhanced project management with Projectile
-;; Single canonical projectile config — do not add another `use-package
-;; projectile` block elsewhere; project-specific helpers that need projectile
-;; live in init.project-manager.el behind `with-eval-after-load 'projectile'.
+;; the only projectile config; helpers live in init.project-manager.el
 (use-package projectile
   :diminish projectile-mode
-  ;; :demand — several other modules (dashboard, tab-line project grouping,
-  ;; devops menus) call projectile functions or check `projectile-mode' from
-  ;; startup, so it must not be deferred behind the :bind-keymap below.
+  ;; other modules call projectile at startup
   :demand t
   :init
   (setq projectile-project-search-path '("~/Projects")
-        ;; projectile-find-file was a second prompt after picking the
-        ;; project - easy to cancel out of and never land in a real buffer,
-        ;; so envrc never visibly kicks in. dired lands immediately, one step.
+        ;; dired, not find-file: that prompt was easy to cancel out of
         projectile-switch-project-action #'projectile-dired
         projectile-enable-caching t
-        projectile-completion-system 'default ; Use Vertico/Marginalia instead of Ivy
+        projectile-completion-system 'default
         projectile-indexing-method 'alien
         projectile-sort-order 'recently-active)
   :config
-  ;; These append to projectile's own default-value lists, so they must run
-  ;; in :config (after projectile.el is loaded and its defcustoms exist) —
-  ;; not :init, where the variables would still be void.
+  ;; :config, the defaults are void in :init
   (setq projectile-globally-ignored-directories
         (append '(".git" ".idea" ".vscode" "node_modules" "build" "dist" "target")
                 projectile-globally-ignored-directories))
@@ -31,7 +22,7 @@
                 projectile-globally-ignored-files))
   (projectile-mode +1)
 
-  ;; Create a new project scaffold (also called from the dashboard "n" key)
+  ;; also used by the dashboard "n" key
   (defun projectile-create-project (dir)
     "Create a new project in DIR."
     (interactive "DCreate project in directory: ")

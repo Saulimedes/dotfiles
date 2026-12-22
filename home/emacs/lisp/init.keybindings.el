@@ -1,29 +1,20 @@
 ;; -*- lexical-binding: t; -*-
-;; Keybindings: Meow modal editing + Leader keys
-
-;; ============================================================
-;; Meow - Native Emacs Modal Editing
-;; ============================================================
 
 (use-package meow
   :demand t
   :custom
-  ;; y/s/p use the system clipboard: without this meow rebinds
-  ;; `select-enable-clipboard' to nil, so copies never reach other apps.
+  ;; else meow sets `select-enable-clipboard' to nil
   (meow-use-clipboard t)
   :config
   (defun meow-setup ()
     (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
 
-    ;; Motion state (for special modes)
     (meow-motion-overwrite-define-key
      '("j" . meow-next)
      '("k" . meow-prev)
      '("<escape>" . ignore))
 
-    ;; Leader key (SPC)
     (meow-leader-define-key
-     ;; Digit arguments
      '("1" . meow-digit-argument)
      '("2" . meow-digit-argument)
      '("3" . meow-digit-argument)
@@ -35,7 +26,6 @@
      '("9" . meow-digit-argument)
      '("0" . meow-digit-argument)
 
-     ;; Top-level
      '("SPC" . execute-extended-command)
      '("." . find-file)
      '("," . consult-buffer)
@@ -45,13 +35,10 @@
      '("'" . vertico-repeat)
      '("u" . universal-argument)
 
-     ;; Same letters as the dashboard shortcuts (the others, a c p s t q, are
-     ;; groups here: agenda/capture/term are SPC o a/c/e, SPC t e)
      '("r" . consult-recent-file)
      '("m" . magit-status)
      '("v" . vterm-project-root)
 
-     ;; AI (gptel + agent-shell/opencode)
      '("a" . (keymap))
      '("ag" . gptel)
      '("ar" . gptel-rewrite)
@@ -66,8 +53,6 @@
      '("ab" . claude-code-ide-switch-to-buffer)
      '("aq" . claude-code-ide-stop)
 
-     ;; Files: f finds a file directly and e opens the tree, same letters as
-     ;; the dashboard shortcuts. The rest of the file commands are under F.
      '("f" . find-file)
      '("e" . dirvish-side)
      '("F" . (keymap))
@@ -79,7 +64,6 @@
      '("FD" . dired-jump)
      '("Fy" . my/copy-file-path)
 
-     ;; Buffers
      '("b" . (keymap))
      '("bb" . consult-buffer)
      '("bd" . my/kill-buffer-quick)
@@ -91,7 +75,6 @@
      '("bS" . save-some-buffers)
      '("bm" . consult-bookmark)
 
-     ;; Windows
      '("w" . (keymap))
      '("ws" . split-window-below)
      '("wv" . split-window-right)
@@ -106,7 +89,6 @@
      '("wu" . winner-undo)
      '("wr" . winner-redo)
 
-     ;; Search
      '("s" . (keymap))
      '("ss" . consult-line)
      '("sS" . consult-line-multi)
@@ -120,11 +102,8 @@
      '("sr" . query-replace)
      '("sR" . query-replace-regexp)
 
-     ;; Project: SPC p is projectile-command-map. init.projectile.el loads
-     ;; after this file and its :bind-keymap on C-c p replaces any "p" group
-     ;; defined here, so a group here is dead on every fresh start.
+     ;; no "p" group: projectile's C-c p keymap replaces it
 
-     ;; Code/LSP
      '("c" . (keymap))
      '("cd" . xref-find-definitions)
      '("cD" . xref-find-definitions-other-window)
@@ -137,7 +116,6 @@
      '("cp" . flymake-goto-prev-error)
      '("ci" . consult-imenu)
 
-     ;; Git
      '("g" . (keymap))
      '("gg" . magit-status)
      '("gs" . magit-status)
@@ -152,7 +130,6 @@
      '("gF" . magit-pull)
      '("gj" . majutsu)
 
-     ;; Toggle
      '("t" . (keymap))
      '("tt" . modus-themes-toggle)
      '("tT" . consult-theme)
@@ -164,7 +141,6 @@
      '("tz" . delete-trailing-whitespace)
      '("te" . eshell)
 
-     ;; Help
      '("h" . (keymap))
      '("hf" . helpful-callable)
      '("hv" . helpful-variable)
@@ -175,7 +151,6 @@
      '("hb" . embark-bindings)
      '("hc" . consult-mode-command)
 
-     ;; Apps/Open
      '("o" . (keymap))
      '("oe" . eshell)
      '("oE" . eshell-here)
@@ -190,7 +165,6 @@
      '("oc" . org-capture)
      '("of" . make-frame)
 
-     ;; Insert (was C-c e: SPC e is the tree now)
      '("i" . (keymap))
      '("iu" . insert-char)
      '("ie" . emojify-insert-emoji)
@@ -198,13 +172,11 @@
      '("id" . emojify-describe-emoji-at-point)
      '("il" . emojify-list-emojis)
 
-     ;; Quit/Session
      '("q" . (keymap))
      '("qq" . save-buffers-kill-terminal)
      '("qr" . restart-emacs)
      '("qd" . my/show-dashboard))
 
-    ;; Normal state keys
     (meow-normal-define-key
      '("0" . meow-expand-0)
      '("9" . meow-expand-9)
@@ -272,12 +244,10 @@
   (meow-setup)
   (meow-global-mode 1)
 
-  ;; Cursor styles per state
   (setq meow-cursor-type-normal 'box
         meow-cursor-type-insert '(bar . 2)
         meow-cursor-type-motion 'hollow)
 
-  ;; Use insert state for these modes
   (dolist (mode '(eshell-mode
                   vterm-mode
                   term-mode
@@ -285,9 +255,7 @@
                   magit-log-edit-mode))
     (add-to-list 'meow-mode-state-list (cons mode 'insert))))
 
-;; Copy and paste: y copies the selection, or the current line when nothing is
-;; selected (like C-c in VS Code); p then pastes such a line above the current
-;; one instead of splitting it mid-line.
+;; y copies the line if nothing is selected; p pastes it above
 (defvar my/copied-line nil "Text of the last line copied by `my/copy-line'.")
 
 (defun my/copy-line ()
@@ -306,8 +274,7 @@
              (equal (current-kill 0 t) my/copied-line))
     (beginning-of-line)))
 
-;; Middle click pastes at the click: the mouse selection if there is one, else
-;; the kill ring (terminal frames have no primary selection to read).
+;; falls back to the kill ring: tty frames have no primary selection
 (defun my/mouse-paste (event)
   "Paste at the position of EVENT."
   (interactive "e")
@@ -317,10 +284,6 @@
     (yank)))
 
 (global-set-key (kbd "<mouse-2>") #'my/mouse-paste)
-
-;; ============================================================
-;; Which-Key - Keybinding hints
-;; ============================================================
 
 (use-package which-key
   :demand t
@@ -332,15 +295,11 @@
   (which-key-side-window-max-height 0.25)
   (which-key-add-column-padding 1)
   (which-key-separator " → ")
-  ;; The default is t whenever which-key loads without a GUI display (a
-  ;; daemon), and the simple fit counts lines without `line-spacing', so the
-  ;; last row of the popup was cut off.
+  ;; t under a daemon, and ignores line-spacing: last row got cut off
   (which-key-allow-imprecise-window-fit nil)
-  ;; The popup is a normal buffer: no relative line numbers in it
   :hook (which-key-init-buffer . (lambda () (setq-local display-line-numbers nil)))
   :config
   (which-key-mode)
-  ;; Better descriptions
   (which-key-add-key-based-replacements
     "SPC a" "ai"
     "SPC F" "files"
@@ -356,38 +315,25 @@
     "SPC o" "open"
     "SPC q" "quit"))
 
-;; ============================================================
-;; Global Keybindings
-;; ============================================================
-
-;; Escape quits everything
 (global-set-key (kbd "<escape>") 'keyboard-escape-quit)
 
-;; Text scaling
 (global-set-key (kbd "C-+") 'text-scale-increase)
 (global-set-key (kbd "C--") 'text-scale-decrease)
 (global-set-key (kbd "C-0") (lambda () (interactive) (text-scale-set 0)))
 (global-set-key (kbd "<C-wheel-up>") 'text-scale-increase)
 (global-set-key (kbd "<C-wheel-down>") 'text-scale-decrease)
 
-;; Window navigation (also works in insert mode)
 (global-set-key (kbd "M-h") 'windmove-left)
 (global-set-key (kbd "M-j") 'windmove-down)
 (global-set-key (kbd "M-k") 'windmove-up)
 (global-set-key (kbd "M-l") 'windmove-right)
 
-;; Buffer navigation
-;; Note: M-[ is the CSI escape prefix in terminals - never bind it globally
+;; never bind M-[: it's the terminal CSI prefix
 (global-set-key (kbd "M-{") 'previous-buffer)
 (global-set-key (kbd "M-}") 'next-buffer)
 
-;; Date/time insertion
 (global-set-key (kbd "M-S-d") 'my/insert-current-date)
 (global-set-key (kbd "M-S-t") 'my/insert-current-time)
-
-;; ============================================================
-;; Utility Functions
-;; ============================================================
 
 (defun my/copy-file-path ()
   "Copy the current buffer's file path to clipboard."
@@ -420,7 +366,6 @@
       (yank))
     (move-to-column col)))
 
-;; Winner mode for window undo/redo
 (winner-mode 1)
 
 (global-set-key (kbd "C-S-v") 'yank)

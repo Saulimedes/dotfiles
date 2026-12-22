@@ -1,7 +1,5 @@
 ;; -*- lexical-binding: t; -*-
-;; Better TAB key handling and autocompletion by filetype
 
-;; TAB: indent first, complete when already indented (Corfu popup)
 (setq tab-always-indent 'complete
       tab-first-completion 'word-or-paren-or-punct)
 
@@ -52,9 +50,7 @@ are left alone, and the region stays active so the key can be repeated."
    (t
     (indent-for-tab-command))))
 
-;; Global fallback; modes with their own TAB (org, magit, dirvish, help,
-;; vterm, eshell, corfu popup, minibuffer) keep theirs because their keymaps
-;; take precedence over this one.
+;; fallback: modes with their own TAB keymap win
 (global-set-key (kbd "TAB") 'my/tab-dwim)
 
 (defun my/backtab-dwim ()
@@ -75,11 +71,9 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
 
 (global-set-key (kbd "<backtab>") 'my/backtab-dwim)
 
-;; Filetype-specific indentation settings
-(setq-default indent-tabs-mode nil   ; Use spaces by default
-              tab-width 4)           ; Default tab width
+(setq-default indent-tabs-mode nil
+              tab-width 4)
 
-;; Programming language specific settings
 (use-package prog-mode
   :ensure nil
   :config
@@ -89,13 +83,11 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
   
   (add-hook 'prog-mode-hook 'my/set-up-prog-mode))
 
-;; Python settings
 (use-package python
   :ensure nil
   :config
   (setq python-indent-offset 4))
 
-;; JavaScript/TypeScript/JSON settings
 (use-package js
   :ensure nil
   :config
@@ -111,7 +103,6 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
   :config
   (setq js-indent-level 2))
 
-;; Web development modes
 (use-package web-mode
   :mode ("\\.html?\\'" "\\.vue\\'" "\\.svelte\\'"
          "\\.php\\'" "\\.erb\\'" "\\.hbs\\'")
@@ -124,10 +115,8 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
   (web-mode-enable-current-element-highlight t)
   (web-mode-enable-current-column-highlight t)
   :config
-  ;; Auto-close tags
   (setq web-mode-auto-close-style 2))
 
-;; CSS / SCSS / LESS
 (use-package css-mode
   :ensure nil
   :mode ("\\.css\\'" "\\.less\\'")
@@ -139,8 +128,6 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
   :custom
   (scss-compile-at-save nil))
 
-;; Emmet - expand abbreviations to HTML/CSS
-;; e.g. div.container>ul>li.item*3 + C-j = full HTML
 (use-package emmet-mode
   :hook ((web-mode . emmet-mode)
          (css-mode . emmet-mode)
@@ -150,19 +137,16 @@ Dedents by one indentation level in yaml/python, by a tab stop elsewhere."
   (emmet-indentation 2)
   (emmet-move-cursor-between-quotes t))
 
-;; C/C++ settings
 (use-package cc-mode
   :ensure nil
   :config
   (setq c-basic-offset 4))
 
-;; Yaml settings
 (use-package yaml-mode
   :mode "\\.ya?ml\\'"
   :config
   (setq yaml-indent-offset 2))
 
-;; Aggressive indentation for some modes
 (use-package aggressive-indent
   :hook ((emacs-lisp-mode lisp-mode) . aggressive-indent-mode))
 

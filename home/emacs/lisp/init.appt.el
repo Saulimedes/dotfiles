@@ -1,5 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-;; Surface org-agenda deadlines/scheduled items as real desktop notifications.
 
 (require 'appt)
 (require 'org-agenda)

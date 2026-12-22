@@ -1,32 +1,26 @@
 ;; -*- lexical-binding: t; -*-
-;; Modern Terminal Experience
 
-;; Inherits environment variables from the shell
 (use-package exec-path-from-shell
   :config
   (when (or (memq window-system '(mac ns x))
             (daemonp))
     (exec-path-from-shell-initialize)))
 
-;; VTerm - A better terminal emulator
 (use-package vterm
   :commands vterm
   :custom
   (vterm-max-scrollback 10000)
   (vterm-buffer-name-string "vterm: %s")
   (vterm-shell (or (getenv "SHELL") "/bin/sh"))
-  (vterm-always-compile-module t) ; auto-build the native module, no prompt
+  (vterm-always-compile-module t)
   :hook (vterm-mode . (lambda () (setq-local display-line-numbers nil)))
   :config
   (define-key vterm-mode-map (kbd "C-S-v") (function vterm-yank))
-  ;; Make vterm files directory tracking work with zsh/bash/fish
   (setq vterm-tramp-shells '(("ssh" "/bin/bash")
                              ("ssh" "/usr/bin/zsh")
                              ("ssh" "/usr/bin/fish"))))
 
-;; Multiple vterms management. "t" and "h" avoided under C-c t: meow uses
-;; mode-specific-map (C-c) as its leader keymap, so SPC t t/th already claim
-;; those two slots for consult-theme/hl-line-mode.
+;; not t/h under C-c t: meow SPC t t / t h own them
 (use-package multi-vterm
   :after vterm
   :bind
@@ -37,7 +31,6 @@
 (use-package fish-mode
   :mode "\\.fish\\'")
 
-;; Functions to run vterm in splits
 (defun split-horizontal-and-run-vterm ()
   "Split the window horizontally and run vterm."
   (interactive)
@@ -52,12 +45,9 @@
   (other-window 1)
   (vterm))
 
-;; Keybindings to open vterm in horizontal or vertical split (2/3 mirror
-;; C-x 2/C-x 3's split meaning; C-c t h is claimed by meow's SPC t h).
 (global-set-key (kbd "C-c t 2") 'split-horizontal-and-run-vterm)
 (global-set-key (kbd "C-c t v") 'split-vertical-and-run-vterm)
 
-;; Project-aware terminal
 (defun vterm-project-root ()
   "Open vterm in the project root, or `default-directory' if not in one."
   (interactive)
@@ -69,7 +59,6 @@
 
 (global-set-key (kbd "C-c t r") 'vterm-project-root)
 
-;; Keep legacy terminal functionality
 (use-package shell-pop
   :after vterm
   :custom
