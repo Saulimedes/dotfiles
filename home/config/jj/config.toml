@@ -2,9 +2,14 @@
 
 [ui]
 default-command = "log"
+pager = "less -FRX"
 editor = "emacsclient -t -a ''"
-diff-formatter = ":git"
+diff-formatter = ["difft", "--color=always", "$left", "$right"]
 conflict-marker-style = "git"
+movement.edit = true
+
+[snapshot]
+max-new-file-size = 100000000
 
 [git]
 colocate = true
@@ -13,6 +18,28 @@ colocate = true
 auto-track-bookmarks = "*"
 
 [aliases]
-tug = ["bookmark", "move", "--from", "heads(::@- & bookmarks())", "--to", "@-"]
+tug = ["bookmark", "move", "--from", "heads(::@- & bookmarks())", "--to", "heads(::@ & ~empty())"]
 push = ["git", "push"]
 fetch = ["git", "fetch"]
+
+[revset-aliases]
+'2weeks' = 'committer_date(after:"2 weeks ago")'
+
+[template-aliases]
+'format_short_id(id)' = 'id.shortest(4)'
+'format_short_signature(signature)' = '""'
+'format_short_signature_oneline(signature)' = 'signature.name()'
+
+[templates]
+log = 'builtin_log_oneline'
+draft_commit_description = '''
+concat(
+  coalesce(description, default_commit_description, "\n"),
+  surround(
+    "\nJJ: This commit contains the following changes:\n", "",
+    indent("JJ:   ", diff.stat(72)),
+  ),
+  "\nJJ: ignore-rest\n",
+  diff.git(),
+)
+'''

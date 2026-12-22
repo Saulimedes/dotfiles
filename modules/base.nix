@@ -201,6 +201,7 @@
     nil
 
     jujutsu
+    difftastic
     gh
     glab
     shellcheck
