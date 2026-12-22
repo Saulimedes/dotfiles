@@ -14,6 +14,7 @@
     <windowRule identifier="*">
       <action name="SetDecorations" decorations="border" />
     </windowRule>
+    <!--@primaryRules@-->
     <windowRule identifier="menu.kando.Kando" title="Kando Menu" skipTaskbar="yes" skipWindowSwitcher="yes">
       <action name="SetDecorations" decorations="none" />
     </windowRule>

@@ -7,6 +7,15 @@
 let
   bar = config.desktop.bar;
   barConfig = builtins.replaceStrings [ "@edge@" ] [ bar.edge ] (builtins.readFile ./config/sfwbar/sfwbar.config);
+  primaryRules = lib.optionalString (bar.output != null) (
+    lib.concatMapStrings (id: "<windowRule identifier=\"${id}\" type=\"normal\"><action name=\"MoveToOutput\" output=\"${bar.output}\" /></windowRule>") [
+      "[!m]*"
+      "m[!e]*"
+      "me[!n]*"
+      "men[!u]*"
+      "menu[!.]*"
+    ]
+  );
   barConfigFile = pkgs.writeText "sfwbar.config" barConfig;
   sfwbarPrimary = pkgs.writeShellScript "sfwbar-primary" ''
     out=${
@@ -138,7 +147,7 @@ in
 
   config = {
   xdg.configFile = extensionFiles // {
-    "labwc/rc.xml".source = ./config/labwc/rc.xml;
+    "labwc/rc.xml".text = builtins.replaceStrings [ "<!--@primaryRules@-->" ] [ primaryRules ] (builtins.readFile ./config/labwc/rc.xml);
     "labwc/menu.xml".source = ./config/labwc/menu.xml;
     "labwc/environment".source = ./config/labwc/environment;
     "labwc/autostart".source = ./config/labwc/autostart;
