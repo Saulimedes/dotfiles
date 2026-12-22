@@ -15,6 +15,13 @@
 (use-package majutsu
   :bind ("M-g j" . majutsu))
 
+(defun my/smerge-maybe ()
+  (save-excursion
+    (goto-char (point-min))
+    (when (re-search-forward "^<<<<<<< " nil t)
+      (smerge-mode 1))))
+(add-hook 'find-file-hook #'my/smerge-maybe)
+
 (use-package blamer
   :bind (("M-g B" . blamer-mode))
   :custom

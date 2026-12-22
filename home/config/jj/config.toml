@@ -4,7 +4,8 @@
 default-command = "log"
 pager = "less -FRX"
 editor = "emacsclient -t -a ''"
-diff-formatter = ["difft", "--color=always", "$left", "$right"]
+diff-formatter = ":git"
+merge-editor = "emacs"
 conflict-marker-style = "git"
 movement.edit = true
 
@@ -16,6 +17,11 @@ colocate = true
 
 [remotes.origin]
 auto-track-bookmarks = "*"
+
+[merge-tools.emacs]
+program = "emacsclient"
+merge-args = ["-t", "$output"]
+merge-tool-edits-conflict-markers = true
 
 [aliases]
 tug = ["bookmark", "move", "--from", "heads(::@- & bookmarks())", "--to", "heads(::@ & ~empty())"]

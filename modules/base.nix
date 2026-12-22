@@ -223,4 +223,6 @@
     awscli2
     age
   ];
+
+  services.tailscale.enable = true;
 }
