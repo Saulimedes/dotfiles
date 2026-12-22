@@ -180,11 +180,11 @@ in
       GroupOrder."0" = "Default";
       "Groups/0" = {
         Name = "Default";
-        "Default Layout" = "us-semi";
-        DefaultIM = "keyboard-us-de";
+        "Default Layout" = "eng";
+        DefaultIM = "keyboard-deu";
       };
-      "Groups/0/Items/0".Name = "keyboard-us-semi";
-      "Groups/0/Items/1".Name = "keyboard-us-de";
+      "Groups/0/Items/0".Name = "keyboard-eng";
+      "Groups/0/Items/1".Name = "keyboard-deu";
     };
     fcitx5.settings.globalOptions = {
       Behavior.ShareInputState = "All";

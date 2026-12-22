@@ -59,15 +59,15 @@
     variant = "altgr-weur";
     options = "ctrl:nocaps";
     extraLayouts = {
-      us-semi = {
+      eng = {
         description = "English";
         languages = [ "eng" ];
-        symbolsFile = ../home/config/xkb/symbols/us-semi;
+        symbolsFile = ../home/config/xkb/symbols/eng;
       };
-      us-de = {
+      deu = {
         description = "German";
         languages = [ "ger" ];
-        symbolsFile = ../home/config/xkb/symbols/us-de;
+        symbolsFile = ../home/config/xkb/symbols/deu;
       };
     };
   };
