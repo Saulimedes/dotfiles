@@ -209,7 +209,6 @@ in
       };
     };
     volume-osd = service "Volume notifications" "${volumeOsd}" { };
-    fcitx5 = service "Input method" "/run/current-system/sw/bin/fcitx5 --replace" { };
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     lid-screen = service "Screen off on closed lid" "${lidScreen}" { };
     swayidle =

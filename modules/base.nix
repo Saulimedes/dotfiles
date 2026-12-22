@@ -58,6 +58,18 @@
     layout = "us";
     variant = "altgr-weur";
     options = "ctrl:nocaps";
+    extraLayouts = {
+      us-semi = {
+        description = "English";
+        languages = [ "eng" ];
+        symbolsFile = ../home/config/xkb/symbols/us-semi;
+      };
+      us-de = {
+        description = "German";
+        languages = [ "ger" ];
+        symbolsFile = ../home/config/xkb/symbols/us-de;
+      };
+    };
   };
   console = {
     useXkbConfig = true;

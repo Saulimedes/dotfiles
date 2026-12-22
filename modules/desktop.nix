@@ -175,14 +175,37 @@ in
     enable = true;
     type = "fcitx5";
     fcitx5.waylandFrontend = true;
+    fcitx5.ignoreUserConfig = true;
     fcitx5.settings.inputMethod = {
       GroupOrder."0" = "Default";
       "Groups/0" = {
         Name = "Default";
-        "Default Layout" = "us";
-        DefaultIM = "keyboard-us";
+        "Default Layout" = "us-semi";
+        DefaultIM = "keyboard-us-de";
       };
-      "Groups/0/Items/0".Name = "keyboard-us";
+      "Groups/0/Items/0".Name = "keyboard-us-semi";
+      "Groups/0/Items/1".Name = "keyboard-us-de";
+    };
+    fcitx5.settings.globalOptions = {
+      "Hotkey/TriggerKeys" = {
+        "0" = "Shift+Shift_R";
+        "1" = "Shift+Shift_L";
+      };
+    };
+  };
+
+  systemd.user.services.fcitx5 = {
+    description = "Input method";
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    wantedBy = [ "graphical-session.target" ];
+    environment = {
+      XKB_CONFIG_ROOT = config.services.xserver.xkb.dir;
+      SKIP_FCITX_USER_PATH = "1";
+    };
+    serviceConfig = {
+      ExecStart = "${config.i18n.inputMethod.package}/bin/fcitx5 --replace";
+      Restart = "on-failure";
     };
   };
 

@@ -1,2 +1,2 @@
-XKB_DEFAULT_LAYOUT=us-semi,us-de
-XKB_DEFAULT_OPTIONS=ctrl:nocaps,grp:shifts_toggle
+XKB_DEFAULT_LAYOUT=us-semi
+XKB_DEFAULT_OPTIONS=ctrl:nocaps
