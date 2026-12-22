@@ -80,7 +80,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
 2. Get the repo (any directory, it gets copied to the new system):
    ```sh
    nix-shell -p git
-   git clone https://github.com/<you>/dotfiles && cd dotfiles && git checkout nixos
+   git clone https://github.com/<you>/dotfiles && cd dotfiles
    ```
 3. Optional: pre-seed the git identity so it is in place on first login (kept out of the public repo):
    ```sh
@@ -102,7 +102,7 @@ rebuilds are pure, the one network-dependent step (private fonts) is a best-effo
 ### B. Existing NixOS machine
 
 ```sh
-git clone https://github.com/<you>/dotfiles ~/dotfiles && cd ~/dotfiles && git checkout nixos
+git clone https://github.com/<you>/dotfiles ~/dotfiles && cd ~/dotfiles
 nix run .#build notipa1                              # build first: no root, no switch
 sudo nixos-rebuild switch --flake ~/dotfiles#notipa1 # then switch (hostname is picked automatically afterwards)
 ```
