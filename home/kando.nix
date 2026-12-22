@@ -111,7 +111,7 @@ let
               (elisp "Feeds" "rss_feed" "N" "(elfeed)")
             ]) // { icon = "emacs.svg"; iconTheme = "custom"; })
             (app "Files" "folder" "F" "luciole")
-            (submenu "Communication" "groups" "C" [
+            (submenu "Communication" "chat_bubble" "C" [
               (app "Telegram" "telegram.svg" "T" "Telegram" // { iconTheme = "custom"; })
               (app "Signal" "signal" "S" "signal-desktop" // brand)
               (app "Matrix" "matrix.svg" "M" "element-desktop" // { iconTheme = "custom"; })
