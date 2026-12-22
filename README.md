@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/images/dotfile_image.svg" alt="Dotfiles" width="430">
+  <img src=".github/images/nixfiles_image.svg" alt="Nixfiles" width="430">
 </p>
 
 <p align="center">
