@@ -874,6 +874,22 @@ let
       osd.window-switcher.style-thumbnail.item.active.border.width: 2
       EOF
 
+      cat > $out/colors.toml <<'EOF'
+      mode = "${if t.dark then "dark" else "light"}"
+      background = "${bg}"
+      foreground = "${fg}"
+      accent = "${accent}"
+      selection = "${sel}"
+      muted = "${muted}"
+      red = "${red}"
+      orange = "${orange}"
+      yellow = "${yellow}"
+      green = "${green}"
+      cyan = "${cyan}"
+      blue = "${blue}"
+      magenta = "${magenta}"
+      EOF
+
       cat > $out/luciole.toml <<'EOF'
       [colors]
       primary = "${accent}"
@@ -1093,6 +1109,7 @@ let
         makoctl reload 2>/dev/null || true
         mkdir -p "$cfg/luciole"
         cp --no-preserve=mode "$dir/luciole.toml" "$cfg/luciole/colors.toml"
+        cp --no-preserve=mode "$dir/colors.toml" "$cfg/theme/colors.toml"
         mkdir -p "$cfg/labwc"
         cp --no-preserve=mode "$dir/labwc.themerc" "$cfg/labwc/themerc-override"
         pkill -HUP -x labwc 2>/dev/null || true
