@@ -15,7 +15,7 @@
         mkdir -p "$dir"
         cd "$dir"
         [ -d .git ] || git init -q
-        nix flake init -t "dotfiles#$tpl"
+        nix flake init -t "nixfiles#$tpl"
         mkdir -p .ssh .gnupg pass .aws .kube .oci
         chmod 700 .ssh .gnupg
         if [ ! -f .ssh/id_ed25519 ]; then

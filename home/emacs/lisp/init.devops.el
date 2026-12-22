@@ -523,7 +523,7 @@
       (message "No Chart.yaml found in parent directories"))))
 
 (defun project-new (dir)
-  "Scaffold a project in DIR from the dotfiles flake template.
+  "Scaffold a project in DIR from the nixfiles flake template.
 Isolated GNUPGHOME, SSH key, AWS, kube, OCI and pass store live under DIR."
   (interactive "DProject directory: ")
   (make-directory dir t)

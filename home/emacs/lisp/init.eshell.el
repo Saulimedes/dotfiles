@@ -199,7 +199,7 @@
       ("kgw" . "kubectl get pod --watch ")
       ("kl" . "kubectl logs -f ")
       ("kw" . "watch kubectl get -f ")
-      ("nrs" . "sudo nixos-rebuild switch --flake ~/dotfiles ")
+      ("nrs" . "sudo nixos-rebuild switch --flake ~/nixfiles ")
       ("es" . "eix "))
     "Abbreviations for eshell, synced with zsh abbreviations.")
 

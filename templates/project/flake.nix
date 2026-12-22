@@ -3,20 +3,20 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs";
-    dotfiles = {
-      url = "dotfiles";
+    nixfiles = {
+      url = "nixfiles";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
   outputs =
-    { nixpkgs, dotfiles, ... }:
+    { nixpkgs, nixfiles, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      devShells.${system}.default = dotfiles.lib.mkProjectShell {
+      devShells.${system}.default = nixfiles.lib.mkProjectShell {
         inherit pkgs;
         name = "project";
         packages = with pkgs; [

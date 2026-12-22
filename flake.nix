@@ -43,7 +43,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
       lib = nixpkgs.lib;
 
-      dotfilesDir = "/home/becker/dotfiles";
+      dotfilesDir = "/home/becker/nixfiles";
 
       mkHost =
         hostname:

@@ -74,7 +74,7 @@ in
         "Pictures"
         "Videos"
         "Projects"
-        "dotfiles"
+        "nixfiles"
       ];
 
   home.activation.dotfilesIcon = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

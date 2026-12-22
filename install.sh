@@ -61,12 +61,12 @@ nixos-install --root /mnt --no-root-passwd --flake "path:/mnt/etc/nixos#$host"
 printf 'becker:%s\n' "$(cat "$userpw")" | nixos-enter --root /mnt -c chpasswd
 
 mkdir -p /mnt/home/becker
-mkdir -p /mnt/home/becker/dotfiles /mnt/home/becker/.config
-cp -a "$here"/. /mnt/home/becker/dotfiles/
+mkdir -p /mnt/home/becker/nixfiles /mnt/home/becker/.config
+cp -a "$here"/. /mnt/home/becker/nixfiles/
 if [[ -f $identity ]]; then
   mkdir -p /mnt/home/becker/.config/git
   cp "$identity" /mnt/home/becker/.config/git/identity
 fi
-nixos-enter --root /mnt -c "chown -R becker:users /home/becker/dotfiles /home/becker/.config"
+nixos-enter --root /mnt -c "chown -R becker:users /home/becker/nixfiles /home/becker/.config"
 
 echo "done. hosts/$host/hardware-configuration.nix was generated in $here, copy it back into the repo, then reboot."

@@ -32,7 +32,7 @@
       options = "--delete-older-than 14d";
     };
     registry.nixpkgs.flake = inputs.nixpkgs;
-    registry.dotfiles.to = {
+    registry.nixfiles.to = {
       type = "path";
       path = dotfilesDir;
     };

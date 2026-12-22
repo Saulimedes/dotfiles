@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Saulimedes/dotfiles/actions/workflows/check.yml"><img src="https://github.com/Saulimedes/dotfiles/actions/workflows/check.yml/badge.svg" alt="Check"></a>
+  <a href="https://github.com/Saulimedes/nixfiles/actions/workflows/check.yml"><img src="https://github.com/Saulimedes/nixfiles/actions/workflows/check.yml/badge.svg" alt="Check"></a>
   <img src="https://img.shields.io/badge/distro-NixOS-5277C3?logo=nixos&logoColor=white" alt="NixOS">
   <img src="https://img.shields.io/badge/wm-labwc-2E3440" alt="labwc">
   <img src="https://img.shields.io/badge/editor-emacs-7F5AB6?logo=gnuemacs&logoColor=white" alt="Emacs">
@@ -13,14 +13,14 @@
 ## Use
 
 ```sh
-sudo nixos-rebuild switch --flake ~/dotfiles
+sudo nixos-rebuild switch --flake ~/nixfiles
 nix run .#build [host]     # build only
 nix run .#update           # update, switch, gc
 theme set NAME | next | toggle
 project-new DIR [devops]
 ```
 
-The checkout must live at `~/dotfiles`; `home/emacs` is linked live.
+The checkout must live at `~/nixfiles`; `home/emacs` is linked live.
 
 ## Install
 
@@ -28,7 +28,7 @@ From the NixOS ISO as root:
 
 ```sh
 nix-shell -p git
-git clone https://github.com/Saulimedes/dotfiles && cd dotfiles
+git clone https://github.com/Saulimedes/nixfiles && cd nixfiles
 ./install.sh HOST DISK
 ```
 

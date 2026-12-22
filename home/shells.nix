@@ -44,8 +44,8 @@ let
     kgp = "kubectl get pod";
     kgs = "kubectl get service";
     kl = "kubectl logs -f";
-    nrs = "sudo nixos-rebuild switch --flake ~/dotfiles";
-    nrb = "nix run ~/dotfiles#build";
+    nrs = "sudo nixos-rebuild switch --flake ~/nixfiles";
+    nrb = "nix run ~/nixfiles#build";
     th = "theme";
     tht = "theme toggle";
     rsc = "rsync -avz --progress";
