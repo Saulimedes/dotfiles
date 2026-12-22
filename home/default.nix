@@ -41,7 +41,8 @@ in
       paths = [ inputs.psysonic.packages.${pkgs.stdenv.hostPlatform.system}.psysonic ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
-        wrapProgram $out/bin/psysonic --set PSYSONIC_PALETTE_FILE ${config.xdg.configHome}/theme/colors.toml
+        wrapProgram $out/bin/psysonic --set PSYSONIC_PALETTE_FILE ${config.xdg.configHome}/theme/colors.toml \
+          --set XDG_CURRENT_DESKTOP labwc:openbox
       '';
     })
     (pkgs.callPackage ../theme/extra-cursors.nix { })
