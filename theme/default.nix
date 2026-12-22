@@ -16,6 +16,37 @@ let
 
   papirus = pkgs.papirus-icon-theme;
 
+  # lib_ui submodule of tdesktop v7.2.9
+  telegramPalette = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/desktop-app/lib_ui/ae492d4015ce35daf697053776c79786ea7d9282/ui/colors.palette";
+    hash = "sha256-48xxz7N+awyTQNfM8GlogoDtYr5zw0TwLm11pARFvDA=";
+  };
+
+  # set keys win, links stay links, other literals: grays along bg..fg, colors by hue
+  telegramAwk = pkgs.writeText "telegram.awk" ''
+    function hex(s, i, n) { s = tolower(s); n = 0; for (i = 1; i <= length(s); i++) n = n * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1; return n }
+    function ch(c, i) { return hex(substr(c, 2 + 2 * i, 2)) }
+    function mix(a, b, w, i, o) { o = "#"; for (i = 0; i < 3; i++) o = o sprintf("%02x", int((ch(a, i) * w + ch(b, i) * (100 - w)) / 100)); return o }
+    function conv(v, rgb, a, r, g, b, mx, mn, d, h, c) {
+      rgb = substr(v, 1, 7); a = substr(v, 8); r = ch(v, 0); g = ch(v, 1); b = ch(v, 2)
+      if (a != "" && (rgb == "#000000" || tolower(rgb) == "#ffffff")) return v
+      mx = r > g ? (r > b ? r : b) : (g > b ? g : b); mn = r < g ? (r < b ? r : b) : (g < b ? g : b); d = mx - mn
+      if (d < 24) return mix(bg, fg, int(100 * (r + g + b) / 765)) a
+      h = mx == r ? 60 * (g - b) / d : mx == g ? 60 * (b - r) / d + 120 : 60 * (r - g) / d + 240
+      if (h < 0) h += 360
+      c = h < 15 || h >= 335 ? red : h < 40 ? orange : h < 70 ? yellow : h < 165 ? green : h < 195 ? cyan : h < 255 ? accent : magenta
+      return ((mx + mn) / 510 > 0.8 ? mix(c, bg, 25) : c) a
+    }
+    FNR == NR { set[$1] = $2; next }
+    /^[a-zA-Z]/ {
+      sub(/\/\/.*/, ""); gsub(/[ \t;]/, ""); k = substr($0, 1, index($0, ":") - 1); v = substr($0, index($0, ":") + 1)
+      if (k in set) v = set[k]
+      else if (v ~ /\|/) sub(/.*\|/, "", v)
+      else if (v ~ /^#/ && k !~ /^(mediaview|call|groupCall|wallet|premium|credits|toast|imageBg|videoPlay|youtube|trayCounter|mapPoint|stickerPanPremium|photoCrop|outdate)/) v = conv(v)
+      print k ": " v ";"
+    }
+  '';
+
   papirusColored =
     color:
     let
@@ -561,6 +592,73 @@ let
         ++ lib.optionals (!generated) [ ":region \"${region}\"" ":region-fg \"${regionFg}\"" ]
       );
       tint = col: w: "#${mix (lib.removePrefix "#" col) p.base00 w}";
+      telegram =
+        let
+          on = "#${onAccent}";
+          over = tint fg 8;
+          ripple = tint fg 14;
+          peers = [ red green yellow blue magenta "#${mix (noHash red) (noHash magenta) 50}" cyan orange ];
+        in
+        lib.listToAttrs (lib.concatLists (lib.imap1 (i: col: [
+          (lib.nameValuePair "historyPeer${toString i}NameFg" col)
+          (lib.nameValuePair "historyPeer${toString i}UserpicBg" col)
+        ]) peers))
+        // {
+          windowBg = bg; windowFg = fg; windowBgOver = over; windowBgRipple = ripple;
+          windowSubTextFg = muted; windowSubTextFgOver = muted; windowBoldFg = fg; windowBoldFgOver = fg;
+          windowBgActive = accent; windowFgActive = on; windowActiveTextFg = accent;
+          windowShadowFg = "#000000"; windowShadowFgFallback = over;
+          activeButtonBgOver = "#${accentHover}"; activeButtonBgRipple = "#${accentHover}";
+          activeButtonSecondaryFg = "${on}cc"; activeLineFg = accent; activeLineFgError = red;
+          lightButtonBgOver = tint accent 15; lightButtonBgRipple = tint accent 25;
+          attentionButtonFg = red; attentionButtonFgOver = red;
+          attentionButtonBgOver = tint red 15; attentionButtonBgRipple = tint red 25;
+          menuIconFg = muted; menuIconFgOver = fg; menuSubmenuArrowFg = muted;
+          menuFgDisabled = tint fg 40; menuSeparatorFg = tint fg 12;
+          scrollBarBg = "${fg}53"; scrollBarBgOver = "${fg}7a"; scrollBg = "${fg}1a"; scrollBgOver = "${fg}2c";
+          historyScrollBarBg = "${fg}53"; historyScrollBarBgOver = "${fg}7a";
+          historyScrollBg = "${fg}1a"; historyScrollBgOver = "${fg}2c";
+          smallCloseIconFg = muted; smallCloseIconFgOver = fg;
+          placeholderFgActive = tint fg 45; inputBorderFg = tint fg 20; filterInputBorderFg = accent;
+          checkboxFg = muted; sliderBgInactive = tint fg 20;
+          tooltipBg = over; tooltipFg = fg; tooltipBorderFg = tint fg 25;
+          titleButtonFg = muted; titleButtonBgOver = ripple; titleButtonFgOver = fg;
+          titleButtonCloseBgOver = red; titleButtonCloseFgOver = bg; titleFg = muted; titleFgActive = fg;
+          boxTextFgGood = green; boxTextFgError = red; boxTitleFg = fg; boxTitleAdditionalFg = muted;
+          dialogsBgActive = accent; dialogsDraftFg = red; dialogsDraftFgActive = "${on}cc";
+          dialogsSendingIconFg = muted; dialogsSentIconFg = green; dialogsSentIconFgOver = green;
+          dialogsSendingIconFgActive = "${on}99"; dialogsOnlineBadgeFgActive = on; dialogsUnreadBgMuted = muted;
+          searchedTextMatchBg = yellow; searchedTextMatchFg = bg;
+          searchedTextCurrentMatchBg = orange; searchedTextCurrentMatchFg = bg;
+          emojiIconFg = muted; stickerPreviewBg = "${bg}b0";
+          historyComposeAreaBg = bg; historyPeerUserpicFg = bg;
+          historyOutIconFg = accent; historyOutIconFgSelected = accent;
+          historySendingOutIconFg = muted; historySendingInIconFg = muted;
+          historyCallArrowInFg = green; historyCallArrowInFgSelected = green;
+          historyUnreadBarBg = over; historyUnreadBarFg = accent;
+          msgInBg = over; msgInBgSelected = tint accent 30;
+          msgOutBg = tint accent 22; msgOutBgSelected = tint accent 36;
+          msgSelectOverlay = "${accent}4c"; msgStickerOverlay = "${accent}7f";
+          msgInShadow = "#0000001a"; msgInShadowSelected = "#0000001a";
+          msgOutShadow = "#0000001a"; msgOutShadowSelected = "#0000001a";
+          msgOutServiceFg = accent; msgOutServiceFgSelected = accent;
+          msgInDateFg = muted; msgInDateFgSelected = muted; msgOutDateFg = muted; msgOutDateFgSelected = muted;
+          msgServiceFg = fg; msgServiceBg = "${tint fg 12}e6"; msgServiceBgSelected = "${tint accent 30}e6";
+          msgDateImgFg = "#ffffff"; msgImgReplyBarColor = "#ffffff";
+          msgOutReplyBarColor = accent; msgInMonoFg = cyan; msgOutMonoFg = cyan;
+          msgFileThumbLinkOutFg = accent; msgFileThumbLinkOutFgSelected = accent;
+          msgFileInBgOver = "#${accentHover}"; msgFileInBgSelected = accent;
+          msgFileOutBg = accent; msgFileOutBgSelected = accent;
+          msgWaveformInActiveSelected = accent; msgWaveformInInactive = tint fg 25;
+          msgWaveformInInactiveSelected = tint accent 50; msgWaveformOutActive = accent;
+          msgWaveformOutActiveSelected = accent; msgWaveformOutInactive = tint accent 50;
+          msgWaveformOutInactiveSelected = tint accent 55;
+          profileStatusFgOver = muted; mediaPlayerDisabledFg = tint accent 50;
+          sideBarBg = tint fg 6; sideBarBgActive = bg; sideBarBgRipple = ripple;
+          sideBarTextFg = muted; sideBarTextFgActive = accent; sideBarIconFg = muted; sideBarIconFgActive = accent;
+          sideBarBadgeBg = accent; sideBarBadgeBgMuted = muted; sideBarBadgeFg = on;
+          rankAdminFg = green; rankOwnerFg = magenta; currencyFg = accent;
+        };
       claudeJson = builtins.toJSON {
         name = "Nix";
         base = if t.dark then "dark" else "light";
@@ -643,7 +741,7 @@ let
         }
       );
     in
-    pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick pkgs.zip ]; } ''
       mkdir -p $out
       echo -n ${name} > $out/name
       echo -n ${cursor} > $out/cursor
@@ -890,6 +988,17 @@ let
       magenta = "${magenta}"
       EOF
 
+      mkdir tg
+      cat > tg/set <<'EOF'
+      ${lib.concatStrings (lib.mapAttrsToList (k: v: "${k} ${v}\n") telegram)}
+      EOF
+      awk -v bg='${bg}' -v fg='${fg}' -v accent='${accent}' -v red='${red}' -v orange='${orange}' \
+        -v yellow='${yellow}' -v green='${green}' -v cyan='${cyan}' -v magenta='${magenta}' \
+        -f ${telegramAwk} tg/set ${telegramPalette} > tg/colors.tdesktop-theme
+      magick -size 16x16 'xc:${bg}' tg/background.png
+      touch -t 198001010000 tg/colors.tdesktop-theme tg/background.png
+      (cd tg && zip -qX $out/telegram.tdesktop-theme colors.tdesktop-theme background.png)
+
       cat > $out/luciole.toml <<'EOF'
       [colors]
       primary = "${accent}"
@@ -1110,6 +1219,7 @@ let
         mkdir -p "$cfg/luciole"
         cp --no-preserve=mode "$dir/luciole.toml" "$cfg/luciole/colors.toml"
         cp --no-preserve=mode "$dir/colors.toml" "$cfg/theme/colors.toml"
+        cp --no-preserve=mode --remove-destination "$dir/telegram.tdesktop-theme" "$cfg/theme/telegram.tdesktop-theme"
         mkdir -p "$cfg/labwc"
         cp --no-preserve=mode "$dir/labwc.themerc" "$cfg/labwc/themerc-override"
         pkill -HUP -x labwc 2>/dev/null || true
