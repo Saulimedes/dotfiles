@@ -187,9 +187,12 @@ in
       "Groups/0/Items/1".Name = "keyboard-us-de";
     };
     fcitx5.settings.globalOptions = {
+      Behavior.ShareInputState = "All";
       "Hotkey/TriggerKeys" = {
-        "0" = "Shift+Shift_R";
-        "1" = "Shift+Shift_L";
+        "0" = "Alt+Shift_L";
+        "1" = "Shift+Alt_L";
+        "2" = "Shift+Shift_R";
+        "3" = "Shift+Shift_L";
       };
     };
   };
