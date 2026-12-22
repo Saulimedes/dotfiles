@@ -6,7 +6,15 @@
 }:
 let
   bar = config.desktop.bar;
-  barConfig = builtins.replaceStrings [ "@edge@" ] [ bar.edge ] (builtins.readFile ./config/sfwbar/sfwbar.config);
+  fcitxLayout = pkgs.writeShellScript "fcitx-layout" ''
+    p=
+    while :; do
+      c=$(/run/current-system/sw/bin/fcitx5-remote -n 2>/dev/null)
+      [ -n "$c" ] && [ "$c" != "$p" ] && echo "$c" && p=$c
+      sleep 0.5
+    done
+  '';
+  barConfig = builtins.replaceStrings [ "@edge@" "@fcitxLayout@" ] [ bar.edge "${fcitxLayout}" ] (builtins.readFile ./config/sfwbar/sfwbar.config);
   primaryRules = lib.optionalString (bar.output != null) (
     lib.concatMapStrings (id: "<windowRule identifier=\"${id}\" type=\"normal\"><action name=\"MoveToOutput\" output=\"${bar.output}\" /></windowRule>") [
       "[!m]*"
@@ -185,6 +193,9 @@ in
       history=0
     '';
   };
+
+  xdg.dataFile."icons/hicolor/scalable/status/flag-us-symbolic.svg".source = ./config/icons/flag-us-symbolic.svg;
+  xdg.dataFile."icons/hicolor/scalable/status/flag-de-symbolic.svg".source = ./config/icons/flag-de-symbolic.svg;
 
   xdg.dataFile."dbus-1/services/fr.emersion.mako.service".text = ''
     [D-BUS Service]

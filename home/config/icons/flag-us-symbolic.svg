@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="#bebebe">
+    <rect x="0" y="2" width="16" height="1.5"/>
+    <rect x="0" y="5" width="16" height="1.5"/>
+    <rect x="0" y="8" width="16" height="1.5"/>
+    <rect x="0" y="11" width="16" height="1.5"/>
+    <rect x="0" y="2" width="7" height="6.5"/>
+    <rect x="0" y="12.5" width="16" height="1.5" opacity="0.35"/>
+    <rect x="0" y="3.5" width="16" height="1.5" opacity="0.35"/>
+    <rect x="7" y="6.5" width="9" height="1.5" opacity="0.35"/>
+    <rect x="0" y="9.5" width="16" height="1.5" opacity="0.35"/>
+  </g>
+</svg>
