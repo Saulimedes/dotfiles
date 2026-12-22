@@ -111,10 +111,10 @@ let
               (elisp "Feeds" "rss_feed" "N" "(elfeed)")
             ]) // { icon = "emacs.svg"; iconTheme = "custom"; })
             (app "Files" "folder" "F" "luciole")
-            (submenu "Communication" "chat_bubble" "C" [
-              (app "Telegram" "send" "T" "Telegram")
-              (app "Signal" "forum" "S" "signal-desktop")
-              (app "Matrix" "grid_view" "M" "element-desktop")
+            (submenu "Communication" "forum" "C" [
+              (app "Telegram" "telegram" "T" "Telegram" // brand)
+              (app "Signal" "signal" "S" "signal-desktop" // brand)
+              (app "Matrix" "matrix" "M" "element-desktop" // brand)
               (app "Thunderbird" "thunderbird" "E" "thunderbird" // brand)
             ])
             (submenu "Window" "select_window" "W" [
