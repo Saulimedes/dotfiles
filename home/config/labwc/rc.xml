@@ -135,6 +135,7 @@
       <mousebind button="A-Left" action="Drag"><action name="Resize" /></mousebind>
     </context>
     <context name="All">
+      <mousebind button="Forward" action="Press"><action name="Execute" command="kando --menu Main" /></mousebind>
       <mousebind direction="W-Up" action="Scroll"><action name="GoToDesktop" to="left" /></mousebind>
       <mousebind direction="W-Down" action="Scroll"><action name="GoToDesktop" to="right" /></mousebind>
     </context>

@@ -33,6 +33,7 @@ cookie_args() {
 
 # drop duplicate media in albums (e.g. erome)
 unique_items() {
+    # shellcheck disable=SC2046
     yt-dlp $(cookie_args "$1") --flat-playlist -j "$1" 2>/dev/null | jq -r '.url // empty' | awk '
         { n++; if (!seen[$0]++) items = items (items ? "," : "") n }
         END { if (n > 1 && items) print items }'

@@ -1,0 +1,41 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check --no-build --show-trace
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          files=()
+          for f in install.sh home/bin/* home/emacs/install.sh; do
+            head -1 "$f" | grep -q '^#!.*sh' && files+=("$f")
+          done
+          shellcheck -S warning "${files[@]}"
+      - name: zsh syntax
+        run: |
+          sudo apt-get install -y zsh
+          for f in home/config/zsh/*.zsh; do zsh -n "$f"; done
+
+  elisp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y emacs-nox
+      - name: parse
+        run: |
+          for f in home/emacs/*.el home/emacs/lisp/*.el; do
+            emacs --batch --eval "(with-temp-buffer (insert-file-contents \"$f\") (goto-char (point-min)) (condition-case nil (while t (read (current-buffer))) (end-of-file nil)))"
+          done
