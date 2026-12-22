@@ -1,7 +1,5 @@
 #!/bin/sh
-# ec [FILE...] [@N]: open FILEs in the graphical Emacs (new frame, no waiting).
-# A last argument @N (a window number as shown in the modeline) opens them in
-# that window of the existing graphical frame instead. Shared by zsh, bash.
+# ec FILE... [@N]: open in GUI emacs, @N = window number
 win=
 n=$#
 if [ "$n" -gt 0 ]; then
@@ -21,7 +19,6 @@ fi
 
 if [ -n "$win" ]; then
   out=$(emacsclient -a '' -e "(my/focus-window $win)") || exit $?
-  # nil: no graphical frame yet, fall through and make one
   if [ "$out" != nil ]; then
     [ $# -gt 0 ] && exec emacsclient -n "$@"
     exit 0

@@ -1,17 +1,14 @@
 #!/bin/sh
 
-# Function to check if a command exists
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Check if podman is installed
 if ! command_exists podman; then
     echo "Error: podman is not installed. Please install podman and try again."
     exit 1
 fi
 
-# Check input arguments
 if [ $# -eq 2 ]; then
     cover_image="$1"
     audio_file="$2"
@@ -25,7 +22,6 @@ fi
 
 output_file="${audio_file%.*}_twitter.mp4"
 
-# Run ffmpeg using podman
 if [ -n "$cover_image" ]; then
     echo "Creating video from audio and cover image..."
     podman run --rm -v "$(pwd)":/tmp -w /tmp jrottenberg/ffmpeg \

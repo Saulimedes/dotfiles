@@ -1,5 +1,4 @@
 #!/bin/sh
-# Kill whatever is listening on a TCP/UDP port. Shared by zsh.
 if [ -z "$1" ]; then
   echo "Usage: killport <port>"
   exit 1

@@ -17,8 +17,7 @@ for arg in "$@"; do
     esac
 done
 
-# Sites that need their own login cookies (kept out of the repo, mode 600).
-# Prints extra yt-dlp args for a URL, nothing for other sites.
+# per-site cookies, kept out of the repo
 cookie_args() {
     case "$1" in
         *://*spankbang.com/*)
@@ -26,14 +25,13 @@ cookie_args() {
             [ -f "$f" ] && printf '%s\n' --no-cookies-from-browser --cookies "$f"
             ;;
         *://*pornhubpremium.com/*)
-            # the firefox premium login expired; brave's is valid
+            # firefox login expired
             printf '%s\n' --cookies-from-browser brave
             ;;
     esac
 }
 
-# Some sites (e.g. erome) list the same media file several times in one album.
-# Print a --playlist-items value that keeps only the first entry per media URL.
+# drop duplicate media in albums (e.g. erome)
 unique_items() {
     yt-dlp $(cookie_args "$1") --flat-playlist -j "$1" 2>/dev/null | jq -r '.url // empty' | awk '
         { n++; if (!seen[$0]++) items = items (items ? "," : "") n }

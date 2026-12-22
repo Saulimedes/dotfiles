@@ -25,11 +25,9 @@ cleanup() {
 
 trap cleanup SIGINT SIGTERM EXIT
 
-# Clear clipboard initially
 echo " " | copy
 
 while true; do
-    # Check clipboard
     CURRENT=$(paste)
     CURRENT="${CURRENT#"${CURRENT%%[![:space:]]*}"}"
     CURRENT="${CURRENT%"${CURRENT##*[![:space:]]}"}"
@@ -39,7 +37,6 @@ while true; do
         echo "Added: $CURRENT"
     fi
 
-    # Read input with timeout
     if read -t 1 -r INPUT; then
         case "$INPUT" in
             ":q")
@@ -51,7 +48,6 @@ while true; do
                 ;;
         esac
     elif [[ $? -eq 1 ]]; then
-        # Ctrl+D
         ABORTED=true
         break
     fi

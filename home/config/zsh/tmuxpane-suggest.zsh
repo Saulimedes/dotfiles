@@ -1,7 +1,4 @@
-# Tmux pane word suggestion strategy for zsh-autosuggestions.
-# Falls back to this when history has no match: suggests completing the
-# current word from text visible in any tmux pane (any window, any session).
-# Same accept mechanism as history suggestions (Ctrl-F / end-of-line).
+# zsh-autosuggestions fallback: complete from visible tmux panes
 
 zmodload zsh/datetime 2>/dev/null
 

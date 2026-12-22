@@ -1,5 +1,4 @@
 #!/bin/sh
-# Switch kubectl context (fzf-picked if no argument given). Shared by zsh.
 if ! command -v kubectl >/dev/null 2>&1; then
   echo "kubectl not found" >&2
   exit 1

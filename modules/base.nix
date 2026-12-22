@@ -75,7 +75,7 @@
     };
   };
 
-  # vpnc, sstp and fortisslvpn plugins are flagged insecure in nixpkgs
+  # insecure in nixpkgs
   networking.networkmanager = {
     enable = true;
     settings.connectivity = {

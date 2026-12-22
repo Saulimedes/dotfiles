@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage (live ISO, as root): ./install.sh HOST DISK    e.g. ./install.sh notipa1 /dev/nvme0n1
+# usage (live ISO, root): ./install.sh HOST DISK
 set -euo pipefail
 
 host=${1:?usage: ./install.sh HOST DISK}
@@ -15,7 +15,7 @@ export NIX_CONFIG='experimental-features = nix-command flakes'
 [[ -z $(lsblk -nro MOUNTPOINTS "$disk" | tr -d '[:space:]') ]] || { echo "$disk has mounted partitions" >&2; exit 1; }
 curl -fsI https://cache.nixos.org >/dev/null || { echo "no network" >&2; exit 1; }
 
-identity=/tmp/git-identity   # optional: "[user]\n  name = ..\n  email = .." for ~/.config/git/identity
+identity=/tmp/git-identity   # optional
 trap 'shred -u "$luks" "$userpw" "$identity" 2>/dev/null || true' EXIT
 umask 077
 

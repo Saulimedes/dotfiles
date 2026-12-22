@@ -95,12 +95,10 @@
   pushsafe = "!git pull --rebase && git push"
   yoda = "push --force-with-lease"
   zip = "!git archive --format=zip -o latest.zip HEAD"
-  # switch/restore (modern replacements for checkout/branch)
   sw = "switch"
   swc = "switch -c"
   rs = "restore"
   rss = "restore --staged"
-  # remote helpers
   set-origin = "remote set-url origin"
   to-ssh = "!f() { url=$(git remote get-url ${1:-origin} | sed 's|https://\\([^/]*\\)/|git@\\1:|'); git remote set-url ${1:-origin} \"$url\"; echo \"Set to $url\"; }; f"
   to-https = "!f() { url=$(git remote get-url ${1:-origin} | sed 's/git@\\([^:]*\\):/https:\\/\\/\\1\\//'); git remote set-url ${1:-origin} \"$url\"; echo \"Set to $url\"; }; f"

@@ -30,7 +30,6 @@ ai() {
   print -z "$result"
 }
 
-# ZLE widget: Ctrl+O toggles between original prompt and AI suggestion
 _ai_original=""
 _ai_suggestion=""
 
@@ -44,19 +43,16 @@ _ai_set_buffer() {
 }
 
 ai-command-widget() {
-  # Toggle back to original if we're showing the suggestion
   if [[ -n "$_ai_suggestion" && "$BUFFER" == "$_ai_suggestion" ]]; then
     _ai_set_buffer "$_ai_original"
     return
   fi
 
-  # Toggle back to suggestion if we're showing the original and have a cached result
   if [[ -n "$_ai_suggestion" && "$BUFFER" == "$_ai_original" ]]; then
     _ai_set_buffer "$_ai_suggestion"
     return
   fi
 
-  # New prompt — fetch from opencode
   if [ -z "$BUFFER" ]; then
     return
   fi

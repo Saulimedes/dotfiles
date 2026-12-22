@@ -8,14 +8,12 @@ Host 192.168.178.*
     StrictHostKeyChecking no
     UserKnownHostsFile /dev/null
 
-# Keep Alive
 TCPKeepAlive yes
 ServerAliveCountMax 6
 ServerAliveInterval 15
 
 StrictHostKeyChecking accept-new
 
-# Hardening
 MACs hmac-sha2-512,hmac-sha2-256
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr
 HostKeyAlgorithms ssh-ed25519,rsa-sha2-512,rsa-sha2-256

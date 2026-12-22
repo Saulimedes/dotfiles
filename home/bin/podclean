@@ -1,3 +1,2 @@
 #!/bin/sh
-# Prune stopped podman containers/images/volumes. Shared by zsh.
 podman system prune -af && podman volume prune -f

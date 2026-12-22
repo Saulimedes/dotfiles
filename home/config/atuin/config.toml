@@ -1,7 +1,7 @@
 ctrl_n_shortcuts = false
 search_mode = "daemon-fuzzy"
 filter_mode = "session-preload"
-# Only the bash up-arrow uses this (zsh and fish init with --disable-up-arrow)
+# bash up-arrow only
 filter_mode_shell_up_key_binding = "directory"
 workspaces = true
 style = "compact"
@@ -15,18 +15,15 @@ show_help = false
 inline_height = 20
 word_jump_mode = "emacs"
 
-# Never record these (unanchored regexes). The old top-level `ignored_commands`
-# only exists under [stats] and did not stop recording.
+# not recorded
 history_filter = [
   "^(cd|zoxide|ls|eza|nvim|ydl|ll|la|l|cdi|sync)( |$)",
 ]
 
 [search]
-# Ctrl-R again cycles through these, in this order (workspace is skipped
-# outside a git repo)
+# Ctrl-R cycle order
 filters = ["session-preload", "directory", "workspace", "host", "global"]
-# Show commands from every shell, not only the current one, so zsh and fish
-# share Ctrl-R results ("auto" hides what the other shell recorded)
+# share history across shells
 shells = "all"
 
 [ai]

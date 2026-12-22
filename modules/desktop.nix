@@ -157,7 +157,7 @@ in
 
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   services.flatpak.enable = true;
-  programs.dconf.enable = true; # theme switching writes GTK/portal settings here
+  programs.dconf.enable = true;
 
   xdg.mime.defaultApplications = {
     "text/plain" = "emacsclient.desktop";
