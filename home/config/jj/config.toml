@@ -1,2 +1,18 @@
 #:schema https://docs.jj-vcs.dev/latest/config-schema.json
 
+[ui]
+default-command = "log"
+editor = "emacsclient -t -a ''"
+diff-formatter = ":git"
+conflict-marker-style = "git"
+
+[git]
+colocate = true
+
+[remotes.origin]
+auto-track-bookmarks = "*"
+
+[aliases]
+tug = ["bookmark", "move", "--from", "heads(::@- & bookmarks())", "--to", "@-"]
+push = ["git", "push"]
+fetch = ["git", "fetch"]
