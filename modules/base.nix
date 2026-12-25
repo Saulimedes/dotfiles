@@ -110,6 +110,9 @@
     enable = true;
     nix-direnv.enable = true;
   };
+  services.pcscd.enable = true;
+  services.udev.packages = [ pkgs.yubikey-personalization ];
+
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;
@@ -180,6 +183,8 @@
     gopass
     pinentry-emacs
     pinentry-gnome3
+    yubikey-manager
+    paperkey
 
     curl
     wget

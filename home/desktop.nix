@@ -6,6 +6,9 @@
 }:
 let
   bar = config.desktop.bar;
+  sfwbar = pkgs.sfwbar.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./config/sfwbar/group-labels.patch ];
+  });
   fcitxLayout = pkgs.writeShellScript "fcitx-layout" ''
     p=
     while :; do
@@ -38,14 +41,25 @@ let
     else
       cp ${barConfigFile} "$cfg"
     fi
-    exec ${pkgs.sfwbar}/bin/sfwbar -f "$cfg"
+    exec ${sfwbar}/bin/sfwbar -f "$cfg"
+  '';
+  # shared by the OSD watchers
+  osdLib = ''
+    id=0
+    show() {
+      id=$(${pkgs.libnotify}/bin/notify-send -a osd -p -r "$id" -t 1500 "$(printf '%-8s%12s' "$1" "$2")" "$3")
+    }
+    meter() {
+      bar=
+      for ((i = 0; i < 20; i++)); do
+        if ((i < ($1 + 2) / 5)); then bar+=▌; else bar+=┊; fi
+      done
+    }
   '';
   volumeOsd = pkgs.writeShellScript "volume-osd" ''
+    ${osdLib}
     get() { ${pkgs.wireplumber}/bin/wpctl get-volume "$1"; }
-    sink=$(get @DEFAULT_AUDIO_SINK@) src=$(get @DEFAULT_AUDIO_SOURCE@) id=0
-    show() {
-      id=$(${pkgs.libnotify}/bin/notify-send -a osd -p -r "$id" -t 1500 -h int:value:"$3" -i "$2" "$1")
-    }
+    sink=$(get @DEFAULT_AUDIO_SINK@) src=$(get @DEFAULT_AUDIO_SOURCE@)
     ${pkgs.pulseaudio}/bin/pactl subscribe | ${pkgs.gnugrep}/bin/grep --line-buffered -E "'change' on (sink|source) #" |
       while read -r _; do
         s=$(get @DEFAULT_AUDIO_SINK@) m=$(get @DEFAULT_AUDIO_SOURCE@)
@@ -53,18 +67,49 @@ let
           sink=$s
           pct=$(echo "$s" | ${pkgs.gawk}/bin/awk '{ printf "%d", $2 * 100 + 0.5 }')
           case $s in
-            *MUTED*) show "Muted" audio-volume-muted "$pct" ;;
-            *) show "Volume $pct%" audio-volume-high "$pct" ;;
+            *MUTED*) meter 0; show VOLUME MUTE "$bar" ;;
+            *) meter "$pct"; show VOLUME "$pct%" "$bar" ;;
           esac
         elif [ "$m" != "$src" ]; then
           case "$m/$src" in
             *MUTED*/*MUTED*) ;;
-            *MUTED*/*) show "Mic muted" microphone-sensitivity-muted 0 ;;
-            */*MUTED*) show "Mic on" audio-input-microphone 100 ;;
+            *MUTED*/*) meter 0; show MIC OFF "$bar" ;;
+            */*MUTED*) meter 100; show MIC ON "$bar" ;;
           esac
           src=$m
         fi
       done
+  '';
+  layoutOsd = pkgs.writeShellScript "layout-osd" ''
+    ${osdLib}
+    ${fcitxLayout} | {
+      read -r _
+      while read -r layout; do
+        case $layout in
+          keyboard-deu) show LAYOUT DE "▶ DEUTSCH    ENGLISH" ;;
+          *) show LAYOUT EN "  DEUTSCH  ▶ ENGLISH" ;;
+        esac
+      done
+    }
+  '';
+  brightnessOsd = pkgs.writeShellScript "brightness-osd" ''
+    ${osdLib}
+    get() { ${pkgs.brightnessctl}/bin/brightnessctl -m -c backlight 2>/dev/null | ${pkgs.gawk}/bin/awk -F, '{ print $4 + 0; exit }'; }
+    last=$(get)
+    ${pkgs.coreutils}/bin/stdbuf -oL ${pkgs.systemd}/bin/udevadm monitor --udev --subsystem-match=backlight |
+      while read -r _; do
+        pct=$(get)
+        if [ -z "$pct" ] || [ "$pct" = "$last" ]; then continue; fi
+        last=$pct
+        meter "$pct"
+        show BRIGHT "$pct%" "$bar"
+      done
+  '';
+  retroNotification = ''
+    width=280
+    font=Pixel Code 12
+    text-alignment=center
+    border-size=4
   '';
   path = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:%h/.local/bin";
   wallpaper = "%h/.config/theme/current/wallpaper.png";
@@ -183,14 +228,17 @@ in
       border-size=2
       padding=10
       margin=8
+      height=200
       default-timeout=6000
       max-visible=4
       anchor=top-right
       include=${config.xdg.configHome}/theme/current/mako.conf
       [app-name=osd]
-      anchor=bottom-center
-      width=260
       history=0
+      ${retroNotification}
+      [desktop-entry="org.freedesktop.network-manager-applet"]
+      icons=0
+      ${retroNotification}
     '';
   };
 
@@ -212,7 +260,7 @@ in
   };
 
   systemd.user.services = {
-    sfwbar = service "Panel" (if bar.primaryOnly then "${sfwbarPrimary}" else "${pkgs.sfwbar}/bin/sfwbar") { Unit.StartLimitIntervalSec = 0; };
+    sfwbar = service "Panel" (if bar.primaryOnly then "${sfwbarPrimary}" else "${sfwbar}/bin/sfwbar") { Unit.StartLimitIntervalSec = 0; };
     mako = service "Notification daemon" "${pkgs.mako}/bin/mako" {
       Service = {
         Type = "dbus";
@@ -220,6 +268,8 @@ in
       };
     };
     volume-osd = service "Volume notifications" "${volumeOsd}" { };
+    layout-osd = service "Layout notifications" "${layoutOsd}" { };
+    brightness-osd = service "Brightness notifications" "${brightnessOsd}" { };
     swaybg = service "Wallpaper" "${pkgs.swaybg}/bin/swaybg -m fill -i ${wallpaper}" { Unit.StartLimitIntervalSec = 0; };
     lid-screen = service "Screen off on closed lid" "${lidScreen}" { };
     swayidle =

@@ -103,11 +103,15 @@ let
     flexoki-dark = adw true "flexoki-light" "teal" { scheme = "flexoki-dark"; accent = "3aa99f"; };
     flexoki-light = adw false "flexoki-dark" "teal" { scheme = "flexoki-light"; };
     gruvbox-material = adw true "gruvbox-light" "paleorange" { scheme = "gruvbox-material-dark-medium"; accent = "89b482"; };
-    kanagawa = adw true "silver" "yaru" { scheme = "kanagawa"; accent = "c8c093"; };
+    kanagawa = adw true "kanagawa-lotus" "yaru" { palette = palettes.kanagawa; };
+    kanagawa-dragon = adw true "kanagawa-lotus" "bluegrey" { palette = palettes.kanagawa-dragon; };
+    kanagawa-lotus = adw false "kanagawa" "indigo" { palette = palettes.kanagawa-lotus; };
+    nightfox = adw true "silver" "blue" { palette = palettes.nightfox; };
+    eldritch = adw true "silver" "green" { palette = palettes.eldritch; };
     one-dark = adw true "silver" "blue" { scheme = "onedark"; accent = "4497d1"; };
     starfield = adw false "black" "bluegrey" { palette = palettes.starfield; };
     "0x96f" = adw true "silver" "cyan" { scheme = "0x96f"; };
-    ayu-dark = adw true "silver" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
+    ayu-dark = adw true "ayu-light" "orange" { scheme = "ayu-dark"; accent = "ffb454"; };
     catppuccin-latte = adw false "catppuccin-mocha" "violet" { scheme = "catppuccin-latte"; accent = "8839ef"; };
     catppuccin-frappe = adw true "catppuccin-latte" "violet" { scheme = "catppuccin-frappe"; accent = "ca9ee6"; };
     catppuccin-macchiato = adw true "catppuccin-latte" "violet" { scheme = "catppuccin-macchiato"; accent = "c6a0f6"; };
@@ -116,6 +120,23 @@ let
     rose-pine-dawn = adw false "rose-pine" "pink" { scheme = "rose-pine-dawn"; };
     poimandres = adw true "silver" "teal" { palette = palettes.poimandres; };
     sugarplum = adw true "silver" "violet" { palette = palettes.sugarplum; };
+    everforest = adw true "everforest-light" "green" { scheme = "everforest"; accent = "a7c080"; };
+    everforest-light = adw false "everforest" "green" { palette = palettes.everforest-light; };
+    monokai = adw true "silver" "green" { scheme = "monokai"; accent = "a6e22e"; };
+    github-dark = adw true "github-light" "blue" { scheme = "github-dark"; };
+    github-light = adw false "github-dark" "blue" { scheme = "github"; };
+    material-palenight = adw true "silver" "indigo" { scheme = "material-palenight"; accent = "c792ea"; };
+    ayu-light = adw false "ayu-dark" "orange" { scheme = "ayu-light"; accent = "fa8d3e"; };
+    ayu-mirage = adw true "ayu-light" "yellow" { scheme = "ayu-mirage"; accent = "ffd173"; };
+    zenburn = adw true "silver" "paleorange" { scheme = "zenburn"; accent = "f0dfaf"; };
+    mcdonalds = adw true "silver" "yellow" { palette = palettes.mcdonalds; };
+    blade = adw true "alucard" "cyan" { palette = palettes.blade; };
+    buffy = adw true "alucard" "pink" { palette = palettes.buffy; };
+    lincoln = adw true "alucard" "yellow" { palette = palettes.lincoln; };
+    morbius = adw true "alucard" "red" { palette = palettes.morbius; };
+    van-helsing = adw true "alucard" "violet" { palette = palettes.van-helsing; };
+    nosferatu = adw true "alucard" "blue" { palette = palettes.nosferatu; };
+    clu = adw true "tokyo-night-light" "yellow" { palette = palettes.clu; };
     nord-light = {
       scheme = "nord-light";
       dark = false;
@@ -367,6 +388,105 @@ let
       base04 = "6c664b"; base05 = "1f1f1f"; base06 = "2c2b31"; base07 = "2c2b31";
       base08 = "cb3a2a"; base09 = "a34d14"; base0A = "846e15"; base0B = "14710a";
       base0C = "036a96"; base0D = "644ac9"; base0E = "a3144d"; base0F = "644ac9";
+    };
+    everforest-light = {
+      base00 = "fdf6e3"; base01 = "f4f0d9"; base02 = "e6e2cc"; base03 = "939f91";
+      base04 = "829181"; base05 = "5c6a72"; base06 = "4f5b62"; base07 = "333c43";
+      base08 = "f85552"; base09 = "f57d26"; base0A = "dfa000"; base0B = "8da101";
+      base0C = "35a77c"; base0D = "3a94c5"; base0E = "df69ba"; base0F = "829181";
+      accent = "8da101";
+    };
+    # values from the "McDonalds Theme" VS Code extension
+    mcdonalds = {
+      base00 = "4f0000"; base01 = "5e0000"; base02 = "782f00"; base03 = "944f00";
+      base04 = "ffde5d"; base05 = "ffef00"; base06 = "ffde5d"; base07 = "ffffff";
+      base08 = "ff0014"; base09 = "ff7c00"; base0A = "ffd700"; base0B = "ffde5d";
+      base0C = "ffffff"; base0D = "ffa600"; base0E = "ff7c00"; base0F = "ffcb00";
+      accent = "ffcb00";
+      bar = "bd0000";
+    };
+    kanagawa = {
+      base00 = "1f1f28"; base01 = "2a2a37"; base02 = "223249"; base03 = "727169";
+      base04 = "c8c093"; base05 = "dcd7ba"; base06 = "dcd7ba"; base07 = "dcd7ba";
+      base08 = "e46876"; base09 = "ffa066"; base0A = "e6c384"; base0B = "98bb6c";
+      base0C = "7aa89f"; base0D = "7e9cd8"; base0E = "957fb8"; base0F = "d27e99";
+      accent = "c8c093";
+    };
+    kanagawa-dragon = {
+      base00 = "181616"; base01 = "282727"; base02 = "393836"; base03 = "737c73";
+      base04 = "a6a69c"; base05 = "c5c9c5"; base06 = "c5c9c5"; base07 = "dcd7ba";
+      base08 = "c4746e"; base09 = "b6927b"; base0A = "c4b28a"; base0B = "8a9a7b";
+      base0C = "8ea4a2"; base0D = "8ba4b0"; base0E = "a292a3"; base0F = "b98d7b";
+      accent = "8ba4b0";
+    };
+    kanagawa-lotus = {
+      base00 = "f2ecbc"; base01 = "e5ddb0"; base02 = "c9cbd1"; base03 = "8a8980";
+      base04 = "716e61"; base05 = "545464"; base06 = "43436c"; base07 = "43436c";
+      base08 = "c84053"; base09 = "cc6d00"; base0A = "77713f"; base0B = "6f894e";
+      base0C = "597b75"; base0D = "4d699b"; base0E = "624c83"; base0F = "b35b79";
+    };
+    nightfox = {
+      base00 = "192330"; base01 = "212e3f"; base02 = "2b3b51"; base03 = "738091";
+      base04 = "aeafb0"; base05 = "cdcecf"; base06 = "d6d6d7"; base07 = "dfdfe0";
+      base08 = "c94f6d"; base09 = "f4a261"; base0A = "dbc074"; base0B = "81b29a";
+      base0C = "63cdcf"; base0D = "719cd6"; base0E = "9d79d6"; base0F = "d67ad2";
+    };
+    eldritch = {
+      base00 = "212337"; base01 = "292e42"; base02 = "3b4261"; base03 = "7081d0";
+      base04 = "abb4da"; base05 = "ebfafa"; base06 = "ebfafa"; base07 = "ffffff";
+      base08 = "f16c75"; base09 = "f7c67f"; base0A = "f1fc79"; base0B = "37f499";
+      base0C = "04d1f9"; base0D = "a48cf2"; base0E = "f265b5"; base0F = "bf4f8e";
+      accent = "37f499";
+    };
+    # Dracula Pro variants, from community ports
+    blade = {
+      base00 = "212c2a"; base01 = "2b3b38"; base02 = "415854"; base03 = "70a99f";
+      base04 = "8fbdb5"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "80ffea";
+    };
+    buffy = {
+      base00 = "2a212c"; base01 = "382c3b"; base02 = "544158"; base03 = "9f70a9";
+      base04 = "b58fbd"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "ff80bf";
+    };
+    lincoln = {
+      base00 = "2c2a21"; base01 = "3b382c"; base02 = "585441"; base03 = "a99f70";
+      base04 = "bdb58f"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "ffff80";
+    };
+    morbius = {
+      base00 = "2c2121"; base01 = "3b2c2c"; base02 = "584141"; base03 = "a97079";
+      base04 = "bd8f96"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "ff9580";
+    };
+    van-helsing = {
+      base00 = "0b0d0f"; base01 = "1a1f24"; base02 = "414d58"; base03 = "708ca9";
+      base04 = "8fa5bd"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "9580ff";
+    };
+    nosferatu = {
+      base00 = "272935"; base01 = "323443"; base02 = "414458"; base03 = "6071a4";
+      base04 = "8c99bf"; base05 = "f8f8f2"; base06 = "fcfcf9"; base07 = "ffffff";
+      base08 = "ff9580"; base09 = "ffca80"; base0A = "ffff80"; base0B = "8aff80";
+      base0C = "80ffea"; base0D = "9580ff"; base0E = "ff80bf"; base0F = "9580ff";
+      accent = "80bfff";
+    };
+    clu = {
+      base00 = "000000"; base01 = "120e00"; base02 = "3d3006"; base03 = "8f7a2a";
+      base04 = "c7ab4a"; base05 = "ffe58a"; base06 = "fff0b8"; base07 = "fffbe6";
+      base08 = "ff3d3d"; base09 = "ff8a00"; base0A = "fff27a"; base0B = "b8f52b";
+      base0C = "5ee6c8"; base0D = "ffd200"; base0E = "ff7a45"; base0F = "a87f0a";
+      seg = "3d3006";
     };
     yorha = {
       base00 = "d1cdb7"; base01 = "dcd8c0"; base02 = "bab5a1"; base03 = "77725f";

@@ -34,10 +34,51 @@ fetch = ["git", "fetch"]
 [template-aliases]
 'format_short_id(id)' = 'id.shortest(4)'
 'format_short_signature(signature)' = '""'
-'format_short_signature_oneline(signature)' = 'signature.name()'
+log_clean = '''
+if(root,
+  format_root_commit(self),
+  label(
+    separate(" ",
+      if(current_working_copy, "working_copy"),
+      if(immutable, "immutable", "mutable"),
+      if(conflict, "conflicted"),
+    ),
+    separate(" ",
+      format_short_change_id_with_change_offset(self),
+      label("timestamp", committer.timestamp().local().format("%d %b")),
+      bookmarks,
+      tags,
+      working_copies,
+      format_commit_labels(self),
+      if(empty, empty_commit_marker),
+      if(description,
+        description.first_line(),
+        label(if(empty, "empty"), description_placeholder),
+      ),
+    ) ++ "\n",
+  )
+)
+'''
 
 [templates]
-log = 'builtin_log_oneline'
+log = 'log_clean'
+log_node = '''
+coalesce(
+  if(!self, label("elided", "~")),
+  label(
+    separate(" ",
+      if(current_working_copy, "working_copy"),
+      if(immutable, "immutable", "mutable"),
+      if(conflict, "conflicted"),
+    ),
+    coalesce(
+      if(current_working_copy, "@"),
+      if(conflict, "×"),
+      "│",
+    ),
+  ),
+)
+'''
 draft_commit_description = '''
 concat(
   coalesce(description, default_commit_description, "\n"),

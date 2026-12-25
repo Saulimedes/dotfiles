@@ -2,6 +2,7 @@
   path = ~/.config/git/identity
 [user]
   useConfigOnly = true
+  signingkey = 395FA306115290C6F571FE784E8AB05B4BCA9229
 [core]
   whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
   sshCommand = ssh
@@ -33,6 +34,7 @@
   requireForce = false
 [tag]
   sort = version:refname
+  forceSignAnnotated = true
 [color "diff"]
   meta = yellow bold
   frag = magenta bold
@@ -72,6 +74,7 @@
   force = "push --force"
   harder = "reset --hard"
   last = "log -1 HEAD --stat"
+  l = "!f() { if jj --ignore-working-copy root >/dev/null 2>&1; then jj --config ui.pager='less -FRXS' log -r '::(@ | bookmarks())'; else git log --graph --oneline --decorate; fi; }; f"
   lg1 = "log --graph --all --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%cr)%C(reset) %C(white)%s%C(reset) %C(bold white)— %cn%C(reset)%C(bold yellow)%d%C(reset)' --abbrev-commit --date=relative"
   lg2 = "log --graph --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%cr)%C(reset) %C(white)%s%C(reset) %C(bold white)— %cn%C(reset)%C(bold yellow)%d%C(reset)' --abbrev-commit --date=relative"
   lg3 = "!git --no-pager log -15 --reverse --oneline --decorate --all --pretty=tformat:'%C(bold blue)%h%C(reset) %C(bold green)(%cr)%C(reset) %C(white)%s%C(reset) %C(bold yellow)- %cn%C(reset)'"
@@ -103,7 +106,7 @@
   to-ssh = "!f() { url=$(git remote get-url ${1:-origin} | sed 's|https://\\([^/]*\\)/|git@\\1:|'); git remote set-url ${1:-origin} \"$url\"; echo \"Set to $url\"; }; f"
   to-https = "!f() { url=$(git remote get-url ${1:-origin} | sed 's/git@\\([^:]*\\):/https:\\/\\/\\1\\//'); git remote set-url ${1:-origin} \"$url\"; echo \"Set to $url\"; }; f"
 [gpg]
-  program = gpg
+  program = git-gpg
 [diff]
   prompt = false
   mnemonicprefix = true
@@ -118,3 +121,5 @@
   relativePaths = true
 [init]
   defaultBranch = main
+[commit]
+  gpgsign = true

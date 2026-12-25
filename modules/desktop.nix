@@ -80,6 +80,11 @@ in
   programs.thunderbird = {
     enable = true;
     policies.DisableTelemetry = true;
+    # smartcard keys are only usable through the system gpg
+    policies.Preferences."mail.openpgp.allow_external_gnupg" = {
+      Value = true;
+      Status = "default";
+    };
     policies.Preferences."mail.tabs.drawInTitlebar" = {
       Value = true;
       Status = "default";
@@ -189,11 +194,12 @@ in
     fcitx5.settings.globalOptions = {
       Behavior.ShareInputState = "All";
       "Behavior/DisabledAddons"."0" = "notificationitem";
+      # default is lone Shift_L
+      Hotkey.AltTriggerKeys = "";
       "Hotkey/TriggerKeys" = {
         "0" = "Alt+Shift_L";
         "1" = "Shift+Alt_L";
-        "2" = "Shift+Shift_R";
-        "3" = "Shift+Shift_L";
+        # no Shift+Shift_*: fcitx matches a lone Shift too
       };
     };
   };

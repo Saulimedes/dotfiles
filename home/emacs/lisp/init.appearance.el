@@ -109,7 +109,8 @@ theme accent; the other hues map to the theme's own hues."
         (set-frame-parameter f (quote background-color) (face-background (quote default) f t))
         (set-frame-parameter f (quote foreground-color) (face-foreground (quote default) f t))))
     (when (fboundp (quote my/tab-hide-brackets)) (my/tab-hide-brackets))
-    (when (fboundp (quote my/fix-menu-face)) (my/fix-menu-face))))
+    (when (fboundp (quote my/fix-menu-face)) (my/fix-menu-face))
+    (when (fboundp (quote my/ml-window-faces)) (my/ml-window-faces))))
 (my/apply-nix-theme)
 
 (defun my/fix-menu-face (&rest _)
@@ -167,19 +168,6 @@ theme accent; the other hues map to the theme's own hues."
   (highlight-indent-guides-delay 0.1))
 
 ;; hand-built so each segment's bar and text hover as one
-
-(defun my/number-to-roman (n)
-  "Convert N to an uppercase Roman numeral string."
-  (if (zerop n)
-      "0"
-    (let ((table '((1000 . "M") (900 . "CM") (500 . "D") (400 . "CD")
-                   (100 . "C") (90 . "XC") (50 . "L") (40 . "XL")
-                   (10 . "X") (9 . "IX") (5 . "V") (4 . "IV") (1 . "I")))
-          (result ""))
-      (dolist (pair table result)
-        (while (>= n (car pair))
-          (setq result (concat result (cdr pair))
-                n (- n (car pair))))))))
 
 (defface my/ml-hover
   '((t :inherit (bold font-lock-keyword-face)))
@@ -250,10 +238,49 @@ in where it has none."
     (define-key m [mode-line mouse-1] #'my/ml-vcs-click)
     m))
 
-(defun my/ml-window-number ()
-  (if (bound-and-true-p winum-mode)
-      (my/number-to-roman (winum-get-number))
-    ""))
+(defface my/ml-win-number '((t :inherit mode-line-emphasis)) "Window number.")
+(defface my/ml-win-name '((t)) "Buffer name.")
+(defface my/ml-win-number-inactive '((t :inherit shadow)) "Window number, unselected.")
+(defface my/ml-win-name-inactive '((t :inherit shadow)) "Buffer name, unselected.")
+
+(defun my/ml-window-faces ()
+  "Color the window block like tmux's window list."
+  (when my/nix-theme-colors
+    (cl-flet ((c (k) (plist-get my/nix-theme-colors k)))
+      (pcase-dolist (`(,face ,fg ,bg ,weight)
+                     `((my/ml-win-number ,(c :base00) ,(c :base0B) bold)
+                       (my/ml-win-name ,(c :base05) ,(c :base02) normal)
+                       (my/ml-win-number-inactive ,(c :base0C) ,(c :base02) normal)
+                       (my/ml-win-name-inactive ,(c :base04) unspecified normal)))
+        (set-face-attribute face nil :inherit 'unspecified
+                            :foreground fg :background bg :weight weight)))))
+(my/ml-window-faces)
+
+(defun my/ml-window ()
+  "[number]STATE block styled as a tmux window, then buffer and position."
+  (let* ((active (mode-line-window-selected-p))
+         (name (if active 'my/ml-win-name 'my/ml-win-name-inactive))
+         (state (my/ml-state-label))
+         (flag (cond (buffer-read-only " \ue0a2")
+                     ((and buffer-file-name (buffer-modified-p)) "*")))
+         (sep (propertize " | " 'face 'shadow)))
+    (concat
+     (when (bound-and-true-p winum-mode)
+       (propertize (format " %d " (winum-get-number))
+                   'face (if active 'my/ml-win-number 'my/ml-win-number-inactive)))
+     (unless (string-empty-p state)
+       (propertize (concat " " state " ")
+                   'face (if active (list (my/ml-state-face) name) name)))
+     " "
+     (apply #'propertize (buffer-name)
+            (list 'face (if active 'bold 'shadow)
+                  'mouse-face 'my/ml-hover
+                  'help-echo "Buffer name\nmouse-1: Previous buffer\nmouse-3: Next buffer"
+                  'local-map my/ml-buffer-map))
+     (when flag (propertize flag 'face (if active 'warning 'shadow)))
+     sep
+     (propertize (format-mode-line "%l:%c %p") 'face 'shadow)
+     " ")))
 
 (defun my/ml-state-label ()
   (if (bound-and-true-p meow-mode)
@@ -303,21 +330,12 @@ in where it has none."
       cs)))
 
 (defun my/ml-left ()
-  (let ((state (my/ml-state-label)))
-    (concat
-     (my/ml-seg (string-trim (concat (my/ml-window-number) " " state))
-                (my/ml-state-face) 'bold)
-     (my/ml-seg (concat (cond (buffer-read-only "\ue0a2 ")
-                              ((and buffer-file-name (buffer-modified-p)) "● "))
-                        (buffer-name))
-                'my/ml-state-normal 'bold
-                (list 'help-echo "Buffer name\nmouse-1: Previous buffer\nmouse-3: Next buffer"
-                      'local-map my/ml-buffer-map))
-     (my/ml-seg (format-mode-line "%l:%c %p") 'shadow)
-     (when-let* ((proj (my/ml-project)))
-       (my/ml-seg proj 'shadow))
-     (when-let* ((diag (my/ml-diagnostics)))
-       (my/ml-seg diag 'error)))))
+  (concat
+   (my/ml-window)
+   (when-let* ((proj (my/ml-project)))
+     (my/ml-seg proj 'shadow))
+   (when-let* ((diag (my/ml-diagnostics)))
+     (my/ml-seg diag 'error))))
 
 (defun my/ml-right ()
   (concat
@@ -354,7 +372,7 @@ in where it has none."
                     'local-map my/ml-mode-map))))
 
 (defun my/ml-render ()
-  (let ((right (my/ml-right)))
+  (let ((right (string-trim-right (my/ml-right))))
     (concat (my/ml-left)
             (propertize " " 'display
                         `((space :align-to (- (+ right right-fringe right-margin)
@@ -372,7 +390,7 @@ in where it has none."
 (use-package spacious-padding
   :config
   (setq spacious-padding-widths
-        '(:internal-border-width 12
+        '(:internal-border-width 0
           :header-line-width 4
           :mode-line-width 0
           :tab-width 4

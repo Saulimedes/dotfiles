@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  services.openssh.settings.PasswordAuthentication = lib.mkForce true;
+  services.openssh.enable = lib.mkForce false;
 
   imports = [
     ./hardware-configuration.nix

@@ -114,7 +114,7 @@ let
             ((submenu "Communication" "chat.svg" "C" [
               (app "Telegram" "telegram.svg" "T" "Telegram" // { iconTheme = "custom"; })
               (app "Signal" "signal" "S" "signal-desktop" // brand)
-              (app "Matrix" "matrix.svg" "M" "element-desktop" // { iconTheme = "custom"; })
+              (app "Matrix" "matrix.svg" "M" "cinny" // { iconTheme = "custom"; })
               (app "Thunderbird" "thunderbird" "E" "thunderbird" // brand)
             ]) // { iconTheme = "custom"; })
             (submenu "Window" "select_window" "W" [

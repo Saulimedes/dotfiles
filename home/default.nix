@@ -85,6 +85,16 @@ in
     run ${theme.script}/bin/theme apply || true
   '';
 
+  # clone once; syncing stays manual
+  home.activation.privateNotes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -d "$HOME/Documents/org/.git" ]; then
+      SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gnupg/S.gpg-agent.ssh" \
+      GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
+        ${pkgs.git}/bin/git clone git@github.com:Saulimedes/org.git "$HOME/Documents/org" \
+        >/dev/null 2>&1 || echo "notes: private repo not cloned (no SSH access, or directory not empty)"
+    fi
+  '';
+
   home.activation.privateFonts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -d "$HOME/.local/share/fonts/.git" ]; then
       GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \

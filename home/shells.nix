@@ -28,6 +28,7 @@ let
     g = "git";
     gdc = "git diff --cached";
     gdf = "git diff --name-only";
+    gc = "git commit -m \"%\"";
     gf = "git fetch";
     gm = "git merge";
     gp = "git pull";
@@ -88,6 +89,7 @@ in
       export SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gnupg/S.gpg-agent.ssh"
       [ -z "$CLAUDECODE" ] && export GPG_TTY=$(tty)
       path=($HOME/.local/bin $HOME/.krew/bin $HOME/.cargo/bin $path)
+      ABBR_SET_EXPANSION_CURSOR=1 # cursor lands on %
       bindkey -e
       eval "$(${pkgs.zoxide}/bin/zoxide init --cmd cd zsh)"
       eval "$(${pkgs.direnv}/bin/direnv hook zsh)"

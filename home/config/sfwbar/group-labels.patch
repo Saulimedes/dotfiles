@@ -1,0 +1,52 @@
+--- a/src/gui/taskbarpopup.c	2026-12-22 17:20:13.079665196 +0100
++++ b/src/gui/taskbarpopup.c	2026-12-22 17:20:13.092665310 +0100
+@@ -168,6 +168,33 @@
+     gtk_label_set_max_width_chars(GTK_LABEL(priv->label), title_width);
+ }
+ 
++// one window: its title, several: app (n)
++static void taskbar_popup_set_label ( TaskbarPopupPrivate *priv )
++{
++  GList *children;
++  window_t *win;
++  gchar *text;
++  guint n;
++
++  children = gtk_container_get_children(GTK_CONTAINER(
++        base_widget_get_child(priv->tgroup)));
++  n = g_list_length(children);
++  win = n==1? flow_item_get_source(children->data) : NULL;
++
++  if(win && win->title && *win->title)
++    text = g_strdup(win->title);
++  else if(n>1)
++    text = g_strdup_printf("%s (%u)", priv->appid, n);
++  else
++    text = g_strdup(priv->appid);
++
++  if(g_strcmp0(gtk_label_get_text(GTK_LABEL(priv->label)), text))
++    gtk_label_set_text(GTK_LABEL(priv->label), text);
++
++  g_free(text);
++  g_list_free(children);
++}
++
+ static void taskbar_popup_update ( GtkWidget *self )
+ {
+   TaskbarPopupPrivate *priv;
+@@ -184,13 +211,11 @@
+   if(priv->icon)
+     taskbar_item_set_image(priv->icon, priv->appid);
+ 
+-  if(priv->label)
+-    if(g_strcmp0(gtk_label_get_text(GTK_LABEL(priv->label)), priv->appid))
+-      gtk_label_set_text(GTK_LABEL(priv->label), priv->appid);
+-
+   gtk_widget_unset_state_flags(priv->button, GTK_STATE_FLAG_PRELIGHT);
+ 
+   flow_grid_update(priv->tgroup);
++  if(priv->label)
++    taskbar_popup_set_label(priv);
+   flow_item_set_active(self, flow_grid_n_children(priv->tgroup)>0);
+   priv->single = (flow_grid_n_children(priv->tgroup)==1);
+   window_collapse_popups(priv->popover);
